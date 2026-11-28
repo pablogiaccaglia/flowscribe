@@ -178,9 +178,91 @@ def extract_inventory(source: str) -> dict:
             other[path].append(fn)
     hosts = sorted({h.rstrip("/") for h in _HOSTS.findall(source)})
     return {
+        "sockets": extract_sockets(source),
+        "server_sent_events": {
+            "request_headers": {"Accept": "text/event-stream"},
+            "events": ["result", "error"],
+            "note": "The stream ends with one `event: result` (JSON body) or `event: error` "
+            "(JSON with detail).",
+        },
+        "feature_flags": extract_flags(source),
         "endpoints": sorted(endpoints.values(), key=lambda e: (e["path"], e["method"])),
         "other_paths": [
             {"path": p, "app_functions": [f for f in fns if f]} for p, fns in sorted(other.items())
         ],
         "hosts": hosts,
     }
+
+
+# Websocket clients: where each lives in the bundle and how far its message handling reaches.
+SOCKETS = [
+    {"name": "sync", "path": "/api/v1/sync/ws", "anchor": "[SyncSocketClient] Starting", "scope": "module"},
+    {"name": "meeting_evidence", "path": "/api/v1/sync/ws/meeting",
+     "anchor": "[MeetingEvidenceSocket] Closing", "scope": "handleMessage"},
+    {"name": "voice_actions_realtime", "path": "/api/v1/voice-actions/realtime",
+     "anchor": '"/api/v1/voice-actions/realtime"', "scope": "module"},
+]
+
+
+def _socket_scope(source: str, bundle, spec: dict) -> str | None:
+    pos = source.find(spec["anchor"])
+    if pos < 0:
+        return None
+    if spec["scope"] == "module":
+        return bundle.module_body(bundle.module_at(pos))
+    # Search outward from the anchor for the class methods that send and receive frames.
+    lo, hi = max(0, pos - 20000), pos + 20000
+    region = source[lo:hi]
+    parts = []
+    for name in ("handleMessage(e){", "handleOpen(){"):
+        at = region.find(name)
+        if at >= 0:
+            parts.append(balanced(region, at + len(name) - 1))
+    return "".join(parts) or None
+
+
+def extract_sockets(source: str) -> list[dict]:
+    from tools.extract.webpack import Bundle
+
+    bundle = Bundle(source)
+    out = []
+    for spec in SOCKETS:
+        scope = _socket_scope(source, bundle, spec)
+        if scope is None:
+            out.append({"name": spec["name"], "path": spec["path"], "found": False})
+            continue
+        sent = sorted(set(re.findall(r'send\((?:JSON\.stringify\()?\{type:"([\w.:-]+)"', scope)))
+        received = sorted(set(re.findall(r'case"([\w.:-]+)":', scope)))
+        out.append({
+            "name": spec["name"], "path": spec["path"], "found": True,
+            "auth": "Sec-WebSocket-Protocol: access_token, <token>",
+            "client_frames": sent, "server_frames": received,
+        })
+    return out
+
+
+_FLAG_ENUM_ANCHOR = 'e.UseCandidateAsr="use-candidate-asr"'
+
+
+def extract_flags(source: str) -> list[dict]:
+    """Feature flag names, their wire keys and the defaults the app ships with."""
+    pos = source.find(_FLAG_ENUM_ANCHOR)
+    if pos < 0:
+        return []
+    start = source.rfind("function(e){return ", 0, pos)
+    end = source.find(",e}", pos)
+    names = re.findall(r'e\.(\w+)="([\w.:-]+)"', source[start:end])
+    defaults: dict[str, dict] = {}
+    for m in re.finditer(r"\[[\w$]+\.TO\.(\w+)\]:(\{)", source):
+        try:
+            body = balanced(source, m.start(2))
+        except ValueError:
+            continue
+        if len(body) < 200 and "enabled:" in body:
+            enabled = re.search(r"enabled:!([01])", body)
+            variant = re.search(r'variant:"([\w-]+)"', body)
+            defaults.setdefault(m.group(1), {
+                "default_enabled": (enabled.group(1) == "0") if enabled else None,
+                "default_variant": variant.group(1) if variant else None,
+            })
+    return [{"name": n, "key": k, **defaults.get(n, {})} for n, k in names]

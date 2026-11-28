@@ -2963,6 +2963,1442 @@
    "streaming": false
   }
  ],
+ "feature_flags": [
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "hub-upgrade-cta-copy",
+   "name": "HubUpgradeCtaCopy"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-meeting-images",
+   "name": "NotetakerMeetingImages"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "in-app-downgrade-flow",
+   "name": "InAppDowngradeFlow"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "enabled-flag",
+   "name": "EnabledFlag"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "disabled-flag",
+   "name": "DisabledFlag"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "payload-flag",
+   "name": "PayloadFlag"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "accessibility-drag-guidance",
+   "name": "AccessibilityDragGuidance"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "attribution-items",
+   "name": "AttributionItems"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "log-ipc-events",
+   "name": "LogIPCEvents"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "use-staging-backend",
+   "name": "UseStagingBackend"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "use-candidate-asr",
+   "name": "UseCandidateAsr"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "grpc-http-race",
+   "name": "GrpcHttpRace"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "ide-file-names-out-of-ax-context",
+   "name": "IdeFileNamesOutOfAxContext"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "sampling-rate",
+   "name": "SamplingRate"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "stream-text",
+   "name": "StreamText"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "use-opus",
+   "name": "UseOpus"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "opus-desktop-experiment",
+   "name": "OpusDesktopExperiment"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "use-msgpack",
+   "name": "UseMsgPack"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "kill-orphan",
+   "name": "KillOrphan"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "kill-detached-helper",
+   "name": "KillDetachedHelper"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "is-async-helper-write-queue-enabled",
+   "name": "IsAsyncHelperWriteQueueEnabled"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "skip-url-search",
+   "name": "SkipURLSearch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "member-self-serve-data-export",
+   "name": "MemberSelfServeDataExport"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "member-self-serve-scoped-data-export",
+   "name": "MemberSelfServeScopedDataExport"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "member-self-serve-usage-data-erasure",
+   "name": "MemberSelfServeUsageDataErasure"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "slack-tagging",
+   "name": "SlackTagging"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "refer-promo-offer",
+   "name": "ReferPromoOffer"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "hide-referrals",
+   "name": "HideReferrals"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "email-sign",
+   "name": "EmailSignature"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "failed-paste-notification",
+   "name": "FailedPasteNotification"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "audio-quality-notification",
+   "name": "AudioQualityNotification"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "style-personalization",
+   "name": "StylePersonalization"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "styles-notification-experiment",
+   "name": "StylesNotificationExperiment"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "weekly-soft-limit-notification-copy",
+   "name": "WeeklySoftLimitNotificationCopy"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-weekly-word-limit-exp",
+   "name": "DesktopWeeklyWordLimitExp"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-upgrade-modal",
+   "name": "DesktopUpgradeModal"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "my-voice",
+   "name": "MyVoice"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "paste-sound",
+   "name": "PasteSound"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "shift-insert",
+   "name": "ShiftInsert"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "cpu-profiling",
+   "name": "CpuProfiling"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "focus-change-detector-enabled",
+   "name": "FocusChangeDetectorEnabled"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "focus-change-detector-app-change",
+   "name": "FocusChangeDetectorAppChange"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "auto-add-to-dict-sound",
+   "name": "AutoAddToDictSound"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictionary-phrase-learning",
+   "name": "DictionaryPhraseLearning"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "resurrected-user-flow",
+   "name": "ResurrectedUserFlow"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "hub-top-apps",
+   "name": "HubTopApps"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "insights-redesign",
+   "name": "InsightsRedesign"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "resume-abandoned-checkout-v1",
+   "name": "ResumeAbandonedCheckout"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "trial-end-value-summary",
+   "name": "TrialEndValueSummary"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "trial-end-v2-power",
+   "name": "TrialEndV2Power"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "trial-end-v2-light",
+   "name": "TrialEndV2Light"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "trial-opt-in-v2",
+   "name": "TrialOptIn"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "daily-streak",
+   "name": "DailyStreak"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "event-loop-blocked-logs",
+   "name": "EventLoopBlockedLogs"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "gpu-crash-guard",
+   "name": "GpuCrashGuard"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "macos-27-panel-nonactivation",
+   "name": "Macos27PanelNonactivation"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "flow-bar-compact-idle-window",
+   "name": "FlowBarCompactIdleWindow"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "disable-profiling",
+   "name": "DisableProfiling"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "tiy-hold-hotkey-modal",
+   "name": "TIYHoldHotkeyModal"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "activation-nudge-tooltip",
+   "name": "ActivationNudgeTooltip"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "onboarding-shortcut-test-tooltip",
+   "name": "OnboardingShortcutTooltip"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "is-audio-interruption-monitoring-enabled",
+   "name": "AudioInterruptionMonitoring"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "fn-hardware-fallback",
+   "name": "FnHardwareFallback"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "fn-conflict-notice",
+   "name": "FnConflictNotice"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "fn-conflict-granola-settings-link",
+   "name": "FnConflictGranolaSettingsLink"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "fn-listener-telemetry",
+   "name": "FnListenerTelemetry"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "keyboard-tap-listen-only-fallback",
+   "name": "KeyboardTapListenOnlyFallback"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dock-read-gate",
+   "name": "DockReadGate"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "auto-hide-dock-follow",
+   "name": "AutoHideDockFollow"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meet-probe-expiry",
+   "name": "MeetProbeExpiry"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "idle-reader-trim",
+   "name": "IdleReaderTrim"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "app-switch-light-context",
+   "name": "AppSwitchLightContext"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meeting-scan-session-browser",
+   "name": "MeetingScanSessionBrowser"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meet-poller-bound-browser",
+   "name": "MeetPollerBoundBrowser"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meeting-click-witness-off",
+   "name": "MeetingClickWitnessOff"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "shortcut-conflict-detection",
+   "name": "ShortcutConflictDetection"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "granola-introduction-telemetry",
+   "name": "GranolaIntroductionTelemetry"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "desktop-microphone-quiz",
+   "name": "DesktopMicrophoneQuiz"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "nonsense-transcription-toast",
+   "name": "NonsenseTranscriptionToast"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "auto-cleanup-v0",
+   "name": "AutoCleanupV0"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "try-popo-onboarding",
+   "name": "TryPopoOnboarding"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-trial-extension",
+   "name": "DesktopTrialExtension"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "about-yourself-variant",
+   "name": "AboutYourselfVariant"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "nudge-new-users",
+   "name": "NudgeNewUsers"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "scratchpad",
+   "name": "Scratchpad"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "scratchpad-watcher",
+   "name": "ScratchpadWatcher"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "cloud-sync",
+   "name": "CloudSync"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meeting-recorder-windows-acting",
+   "name": "MeetingRecorderWindowsActing"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-consent-chat",
+   "name": "NotetakerConsentChat"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-consent-flow-bar-card",
+   "name": "NotetakerConsentFlowBarCard"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-retention",
+   "name": "NotetakerRetention"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-meeting-quote",
+   "name": "NotetakerMeetingQuote"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-search-popup",
+   "name": "NotetakerSearchPopup"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-live-translation-kill-switch",
+   "name": "NotetakerLiveTranslationKillSwitch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-join-screen-read-kill-switch",
+   "name": "NotetakerJoinScreenReadKillSwitch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-conf-room-zeroing-kill-switch",
+   "name": "NotetakerConfRoomZeroingKillSwitch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-conf-room-headphones-guard-kill-switch",
+   "name": "NotetakerConfRoomHeadphonesGuardKillSwitch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-prep-note-reuse",
+   "name": "NotetakerPrepNoteReuse"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-internal-tester",
+   "name": "NotetakerInternalTester"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-semantic-autostop",
+   "name": "NotetakerSemanticAutostop"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-history-limit",
+   "name": "NotetakerHistoryLimit"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "defer-updates-while-active",
+   "name": "DeferUpdatesWhileActive"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "preread-config",
+   "name": "PrereadConfig"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "notetaker-windows",
+   "name": "NotetakerWindows"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "post-first-meeting-calendar-connect-modal",
+   "name": "PostFirstMeetingCalendarConnectModal"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "post-calendar-connect-auto-start-prompt",
+   "name": "PostCalendarConnectAutoStartPrompt"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "post-meeting-notetaker-nudge-experiment",
+   "name": "PostMeetingNotetakerNudge"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "calendar-reminder-default-timing",
+   "name": "CalendarReminderDefaultTiming"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-milestone-notetaker-nudge-experiment",
+   "name": "DictationMilestoneNotetakerNudge"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notes-app-dictation-notetaker-nudge",
+   "name": "NotesAppDictationNotetakerNudge"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "competitor-aware-detection-nudge",
+   "name": "CompetitorAwareDetectionNudge"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "auto-open-notepad-all-meetings",
+   "name": "AutoOpenNotepadAllMeetings"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "quick-summary-live-speaker-labels",
+   "name": "QuickSummaryLiveSpeakerLabels"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "auto-start-uncalendared-detection",
+   "name": "AutoStartUncalendaredDetection"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meet-card-through-join",
+   "name": "MeetCardThroughJoin"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "browser-card-evidence-wait",
+   "name": "BrowserCardEvidenceWait"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "browser-card-never-show-kill-switch",
+   "name": "BrowserCardNeverShowKillSwitch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "summary-model-comparison",
+   "name": "SummaryModelComparison"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-business-allowed",
+   "name": "NotetakerBusinessAllowed"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-microsoft-calendar",
+   "name": "NotetakerMicrosoftCalendar"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "connectors_access",
+   "name": "ConnectorsAccess"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-outlook-launch-modal",
+   "name": "NotetakerOutlookLaunchModal"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-refined-speaker-edit",
+   "name": "NotetakerRefinedSpeakerEdit"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meeting-room-evidence",
+   "name": "MeetingRoomEvidence"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-drawer-hover-open",
+   "name": "NotetakerDrawerHoverOpen"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "flow-bar-live-hover",
+   "name": "FlowBarLiveHover"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "folder-suggestions",
+   "name": "FolderSuggestions"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "full-seat-request",
+   "name": "FullSeatRequest"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "ask-anything-connector-actions",
+   "name": "AskAnythingConnectorActions"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "ask-edit-receipts",
+   "name": "AskEditReceipts"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "org-insights",
+   "name": "OrgInsights"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "windows-audio-silent-sink",
+   "name": "WindowsAudioSilentSink"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "pause-idle-videos",
+   "name": "PauseIdleVideos"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-silent-start-notice",
+   "name": "DictationSilentStartNotice"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "never-store-usage-outbox",
+   "name": "NeverStoreUsageOutbox"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-audio-device-clock",
+   "name": "DictationAudioDeviceClock"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-mic-device-clock",
+   "name": "NotetakerMicDeviceClock"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-instant-mic-start",
+   "name": "DictationInstantMicStart"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-long-backlog-recovery",
+   "name": "DictationLongBacklogRecovery"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-transcript-incomplete-notice",
+   "name": "DictationTranscriptIncompleteNotice"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "windows-shortcut-masking-v2",
+   "name": "WindowsShortcutMaskingV2"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-system-audio-probe",
+   "name": "NotetakerSystemAudioProbe"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-capture-recovery",
+   "name": "NotetakerCaptureRecovery"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-system-silence-floor",
+   "name": "NotetakerSystemSilenceFloor"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-system-audio-dropped-card",
+   "name": "NotetakerSystemAudioDroppedCard"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-capture-time-placement",
+   "name": "NotetakerCaptureTimePlacement"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-streaming-speaker-labels-desktop",
+   "name": "NotetakerStreamingSpeakerLabelsDesktop"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "ask-anything-nudges",
+   "name": "AskAnythingNudges"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meeting-voice-relink",
+   "name": "MeetingVoiceRelink"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "owner-voiceprint-shadow",
+   "name": "OwnerVoiceprintShadow"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-windows-system-capture-restart",
+   "name": "NotetakerWindowsSystemCaptureRestart"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-windows-system-capture-time",
+   "name": "NotetakerWindowsSystemCaptureTime"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-live-meeting-cache",
+   "name": "NotetakerLiveMeetingCache"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-summary-pipeline",
+   "name": "NotetakerSummaryPipeline"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-capture-startup-concurrency",
+   "name": "NotetakerCaptureStartupConcurrency"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-chat-config",
+   "name": "NotetakerChatConfig"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "todos",
+   "name": "Todos"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "wispr-memory-config",
+   "name": "WisprMemory"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-nudge-experiments",
+   "name": "NotetakerNudgeExperiments"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "automations",
+   "name": "Automations"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "internal-meeting-recorder-share",
+   "name": "InternalMeetingRecorderShare"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "attribute-names",
+   "name": "AttributeNames"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "granola-import",
+   "name": "GranolaImport"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "off",
+   "key": "paste-failed-cmdv-hint",
+   "name": "PasteFailedCmdVHint"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "otter-import",
+   "name": "OtterImport"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "zoom-import",
+   "name": "ZoomImport"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "fireflies-import",
+   "name": "FirefliesImport"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "sentry-transaction-success-rate",
+   "name": "SentryTransactionSuccessRate"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "onboarding-microphone-enforcement",
+   "name": "OnboardingMicrophoneEnforcement"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "onboarding-calendar-connect-screen-refresh",
+   "name": "OnboardingCalendarConnectScreenRefresh"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "onboarding-meeting-types-page",
+   "name": "OnboardingMeetingTypesPage"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "onboarding-product-priority-v1",
+   "name": "OnboardingProductPriority"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "onboarding-notetaker-setup-screens-experiment",
+   "name": "OnboardingNotetakerSetupScreens"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-reset-tutorial",
+   "name": "ResetTutorial"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "polish-provider",
+   "name": "PolishProvider"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "auto-polish-on-short-text",
+   "name": "AutoPolishOnShortText"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "tiy-onboarding-toasts",
+   "name": "TIYOnboardingToasts"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "moveable-flow-bar-launch-modal",
+   "name": "MoveableFlowBarLaunchModal"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "canto-2-launch",
+   "name": "Canto2Launch"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "test-with-external-users",
+   "name": "TestWithExternalUsers"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "post-onboarding-auto-enable",
+   "name": "PostOnboardingAutoEnable"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "instruct-mode-experiment",
+   "name": "InstructModeExperiment"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "instruct-models",
+   "name": "InstructModels"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "auto-detect-instruct-mode",
+   "name": "AutoDetectInstructMode"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "jabra-wear-detection",
+   "name": "JabraWearDetection"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "internal-data-sharing",
+   "name": "InternalDataSharing"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "instruct-internal-data-sharing",
+   "name": "InstructInternalDataSharing"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "onboarding-redesign",
+   "name": "OnboardingRedesign"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": "control",
+   "key": "price-experiment-mvp",
+   "name": "PriceExperimentMvp"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "smart-polling",
+   "name": "SmartPolling"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "enable-sync-ws",
+   "name": "EnableSyncWS"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "sync-ws-health-gated-polling",
+   "name": "SyncWsHealthGatedPolling"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "grpc-timeouts",
+   "name": "GrpcTimeouts"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "ble-mic-ring",
+   "name": "BLEMicRing"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "transforms-personal-profile",
+   "name": "TransformsPersonalProfile"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "instruct-voice",
+   "name": "InstructVoice"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "can-drag-flow-bar",
+   "name": "CanDragFlowBar"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "extension-system",
+   "name": "ExtensionSystem"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dictation-post-release-measure",
+   "name": "DictationPostReleaseMeasure"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "domain-capture",
+   "name": "DomainCapture"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "proactive-incident-alerts",
+   "name": "ProactiveIncidentAlerts"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "localization-framework",
+   "name": "LocalizationFramework"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "team-consolidation",
+   "name": "TeamConsolidation"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "coding-cli-detection",
+   "name": "CodingCliDetection"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "meeting-silent-roster",
+   "name": "MeetingSilentRoster"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-airpods-audio-diagnostics",
+   "name": "NotetakerAirpodsAudioDiagnostics"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "tap-watchdog",
+   "name": "TapWatchdog"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "remote-viewer-paste",
+   "name": "RemoteViewerPaste"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "chrome-paste-drop-workaround",
+   "name": "ChromePasteDropWorkaround"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "dark-mode",
+   "name": "DarkMode"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "ui-zoom",
+   "name": "UiZoom"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "linkedin-apps",
+   "name": "LinkedInApps"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "app-deny-list-enforcement",
+   "name": "AppDenyListEnforcement"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "student-plan-free",
+   "name": "StudentPlanFree"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "growth-in-app-upgrade",
+   "name": "GrowthInAppUpgrade"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "student-tailored",
+   "name": "StudentTailored"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "student-referral-challenge",
+   "name": "StudentReferralChallenge"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "trailing-boundary-nbsp",
+   "name": "TrailingBoundaryNbsp"
+  },
+  {
+   "default_enabled": true,
+   "default_variant": null,
+   "key": "hipaa-cloud-sync-gating",
+   "name": "HipaaCloudSyncGating"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "notetaker-hipaa-coexistence",
+   "name": "NotetakerHipaaCoexistence"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-deeplink-device-code-enforce",
+   "name": "DeeplinkDeviceCodeEnforce"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "pro-team-leaderboard",
+   "name": "ProTeamLeaderboard"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-workos-session-migration",
+   "name": "DesktopWorkosSessionMigration"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-workos-capable-auth",
+   "name": "DesktopWorkosCapableAuth"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "solo-team-invite-modal",
+   "name": "SoloTeamInviteModal"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "rich-text-snippets",
+   "name": "RichTextSnippets"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "department-scoped-snippets",
+   "name": "DepartmentScopedSnippets"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "department-scoped-dictionary",
+   "name": "DepartmentScopedDictionary"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "enterprise-snippet-governance",
+   "name": "EnterpriseSnippetGovernance"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-disable-system-trust-store",
+   "name": "DisableSystemTrustStore"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "monthly-to-annual-desktop-nudge",
+   "name": "MonthlyToAnnualDesktopNudge"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "windows-caps-lock-shortcut",
+   "name": "WindowsCapsLockShortcut"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "windows-mouse-onboarding",
+   "name": "WindowsMouseOnboarding"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "hinglish-picker-note",
+   "name": "HinglishPickerNote"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "tiy-practice-refresh",
+   "name": "TIYPracticeRefresh"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "language-auto-add",
+   "name": "LanguageAutoAdd"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "desktop-feature-flags-disk-cache",
+   "name": "DesktopFeatureFlagsDiskCache"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "degraded-network-notification",
+   "name": "DegradedNetworkNotification"
+  },
+  {
+   "default_enabled": false,
+   "default_variant": null,
+   "key": "network-policy-block-notification",
+   "name": "NetworkPolicyBlockNotification"
+  }
+ ],
  "hosts": [
   "https://admin.wisprflow.ai/app/settings/organization",
   "https://admin.wisprflow.ai/app/users",
@@ -3259,6 +4695,95 @@
     "C"
    ],
    "path": "/llm/dictation"
+  }
+ ],
+ "server_sent_events": {
+  "events": [
+   "result",
+   "error"
+  ],
+  "note": "The stream ends with one `event: result` (JSON body) or `event: error` (JSON with detail).",
+  "request_headers": {
+   "Accept": "text/event-stream"
+  }
+ },
+ "sockets": [
+  {
+   "auth": "Sec-WebSocket-Protocol: access_token, <token>",
+   "client_frames": [],
+   "found": true,
+   "name": "sync",
+   "path": "/api/v1/sync/ws",
+   "server_frames": [
+    "access.changed",
+    "automations.changed",
+    "calendar.changed",
+    "enterprise.membership_changed",
+    "enterprise.settings_changed",
+    "enterprise.subscription_changed",
+    "entitlements.changed",
+    "flow_state_job.completed",
+    "folders.changed",
+    "gap_too_large",
+    "heartbeat",
+    "incident_banner.updated",
+    "learned_preferences.changed",
+    "meeting.changed",
+    "meeting.speaker_map_changed",
+    "meeting.transcript_changed",
+    "meeting_import.changed",
+    "meetings_shared.changed",
+    "notes.changed",
+    "notification.created",
+    "preferences.changed",
+    "reconnect_resync",
+    "shared_dictionary.changed",
+    "subscription.changed",
+    "todos.changed",
+    "unread_shares.changed",
+    "voice_profile.ready"
+   ]
+  },
+  {
+   "auth": "Sec-WebSocket-Protocol: access_token, <token>",
+   "client_frames": [
+    "resume"
+   ],
+   "found": true,
+   "name": "meeting_evidence",
+   "path": "/api/v1/sync/ws/meeting",
+   "server_frames": [
+    "ack",
+    "heartbeat",
+    "nudge",
+    "nudge_feedback_ack",
+    "reject",
+    "speaker_map"
+   ]
+  },
+  {
+   "auth": "Sec-WebSocket-Protocol: access_token, <token>",
+   "client_frames": [
+    "audio.append",
+    "audio.commit",
+    "session.close",
+    "session.update",
+    "text.input",
+    "tool.result"
+   ],
+   "found": true,
+   "name": "voice_actions_realtime",
+   "path": "/api/v1/voice-actions/realtime",
+   "server_frames": [
+    "done",
+    "error",
+    "session.ready",
+    "text.delta",
+    "text.final",
+    "tool.call",
+    "transcript.delta",
+    "transcript.final"
+   ]
   }
  ]
 }

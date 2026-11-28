@@ -7,8 +7,7 @@ its progress, the decisions and the open questions live. Resume any session from
 ## Where things stand (28 Nov 2026)
 
 Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phase 2 (extractor
-and inventory) is under way: the schema and the endpoint inventory are generated; headers, sockets, flags and
-the meeting-upload question remain. The protocol facts the work rests on are in
+and inventory) is done. Phase 3 (auth) is next, starting from the device-code endpoints. The protocol facts the work rests on are in
 [Protocol facts established](#protocol-facts-established).
 
 ## Decisions
@@ -22,6 +21,7 @@ the meeting-upload question remain. The protocol facts the work rests on are in
 | Write tests | On Pablo's account, only `flowscribe-test-*` objects, deleted afterwards | Pablo, 28 Nov |
 | Install | GitHub only: `uv tool install git+https://github.com/pablogiaccaglia/flowscribe` (PyPI name taken) | Pablo, 28 Nov |
 | Wispr identifiers | Sign-in client ID and legacy backend key read from the installed app at run time; never committed | Pablo, 28 Nov |
+| Long recordings | `flowscribe transcribe` uses the dictation route; `--speakers` (and `flowscribe meetings upload`) uses the meeting pipeline, keeping the meeting unless `--no-keep` | Pablo, 28 Nov |
 | Not implemented | `sandbox-user/*` and staff-only endpoints (`api/v1/internal/*`, `admin.wisprflow.ai`, sync `admin/test-publish`, `notification/create`, `notification/send-ios`) are documented only; no bulk or multi-account helpers for referral, promo or trial | Claude's limit, told to Pablo 28 Nov |
 
 Defaults chosen without Pablo (revisit freely):
@@ -63,11 +63,11 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | 2.1 | Read `app.asar` without npx (`src/flowscribe/appbundle.py`) | done | Reads the 1.6.1655 archive directly; unpacking to disk turned out unnecessary |
 | 2.2 | Generate the complete `flow.proto` from the protobuf-ts definitions (messages, enums, service) | done | `src/flowscribe/proto/flow_api.proto`: 36 messages, 14 enums, 2 RPCs, 0 unresolved; 70/70 prototype fields match; same 184 request bytes |
 | 2.3 | Endpoint table: method, host, path, path params, body fields, calling function | done | `docs/reference/generated/endpoints.json`: 211 calls with method; 55 further paths without a method yet (wrappers, sockets), resolved per area in phases 6-10 |
-| 2.4 | Headers the app sends on REST calls, and how each host is chosen | todo | |
-| 2.5 | Socket protocols: sync websocket, realtime voice actions, SSE stream endpoints | todo | |
-| 2.6 | Feature flags that change routing or behaviour | todo | |
-| 2.7 | Meeting-upload investigation: can an uploaded file get the notetaker's speaker-labelled transcript | todo | |
-| 2.8 | Version diff: rerun on a new app version and report what changed | todo | |
+| 2.4 | Headers the app sends on REST calls, and how each host is chosen | done | Live 28 Nov: `/api/v1/user/profile` and `/meetings/weekly-quota` give 200 with the plain token, 401 with `Bearer` |
+| 2.5 | Socket protocols: sync websocket, realtime voice actions, SSE stream endpoints | done | `endpoints.json` `sockets`: sync (27 server events), meeting evidence (6), voice-actions realtime (6 client, 8 server); SSE `result`/`error` |
+| 2.6 | Feature flags that change routing or behaviour | done | 239 flags with shipped defaults in `endpoints.json`; routing-relevant ones noted below |
+| 2.7 | Meeting-upload investigation: can an uploaded file get the notetaker's speaker-labelled transcript | done | Yes, in code: sync meeting, `refine/reset` reserves a job, `upload-url` or multipart Ogg upload, poll `status`, fetch `refined-transcript`; quota 150/week. Live proof is step 8.2 |
+| 2.8 | Version diff: rerun on a new app version and report what changed | done | `tools/extract/changes.py` writes `docs/reference/changelog-by-app-version.md` on a version change; logic covered by a unit test, first real entry on the next app update |
 
 ### Phase 3: auth
 
@@ -191,6 +191,27 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   schema is stale.
 - **Unary `Transcribe`.** The service also has a unary `Transcribe(Request) returns (Response)`. It may avoid the
   stream's commit deadline for long files; test it in phase 5.
+- **REST conventions.** Base URL `https://api.wisprflow.ai` (production; the app maps "staging" to
+  `api-east.wisprflow.ai` and "local" to `127.0.0.1:8000`). Headers: `Content-Type: application/json`,
+  `Authorization: <access token>` with no `Bearer` prefix (the gRPC stream does use `Bearer`), and
+  `Cache-Control: no-cache, no-store, must-revalidate`, `Pragma: no-cache`, `Expires: 0`. The app also adds
+  Sentry trace headers, which flowscribe leaves out. Bodies are sent only for POST, PUT, PATCH and DELETE.
+- **Device-code sign-in exists.** `GET /device/poll?device_code=…` and `/device/stream?device_code=…`, both
+  unauthenticated, always on the production host. Phase 3 starts from these.
+- **Meeting pipeline.** Server-side refine (Soniox appears in its error codes) gives a speaker map, a refined
+  transcript and a summary. Steps seen in the app: `POST /api/v1/meetings/sync` registers the meeting (client
+  UUID); `refine/reset` reserves a job; `POST meetings/{id}/upload-url` with `{content_type, size_bytes, job_id,
+  context?, dictation_context?}` returns a presigned URL, or multipart via `audio-uploads/{start,urls,complete}`
+  with `content_type: audio/ogg`, `mode: primary`, parts carrying `sha256_b64`; then poll
+  `GET meetings/{id}/status?client_status=…` and `GET meetings/{id}/refined-transcript` (returns a URL).
+  `GET meetings/weekly-quota` gave `{counted: 0, limit: 150}` for Pablo on 28 Nov.
+- **Sockets.** Websockets authenticate with the subprotocol pair `access_token, <token>`. Frame vocabularies are
+  in `docs/reference/generated/endpoints.json`. The meeting socket's `finish` and `autostop_disarm` frames are
+  sent outside the methods the extractor scopes to; phase 10 completes that list.
+- **Flags that matter for flowscribe.** `use-candidate-asr` (A/B ASR host), `grpc-http-race` (HTTP fallback
+  racing the stream), `use-opus` and `opus-desktop-experiment` (Opus audio), `grpc-timeouts` (commit and ping
+  timeouts), `enable-sync-ws`, `canto-2-launch`. The app keeps the account's current values in
+  `feature-flags-cache.json` in its data folder (private; never commit).
 - **Possible device-code login.** `/device/poll` is called without auth; it may be a device-code sign-in, which
   would simplify flowscribe's own login (phase 3).
 

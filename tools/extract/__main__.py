@@ -91,6 +91,27 @@ def main() -> int:
     if args.check:
         print("up to date" if not changed else f"{len(changed)} file(s) out of date", file=sys.stderr)
         return 1 if changed else 0
+    if changed:
+        from tools.extract.changes import describe_changes
+
+        old_inv_path = GENERATED / "endpoints.json"
+        old_inv = json.loads(old_inv_path.read_text()) if old_inv_path.exists() else {}
+        old_meta_path = GENERATED / "app.json"
+        old_version = (
+            json.loads(old_meta_path.read_text())["app_version"] if old_meta_path.exists() else "none"
+        )
+        notes = describe_changes(old_inv, inventory, PROTO.read_text() if PROTO.exists() else "", proto)
+        if notes and old_version != app.version:
+            log = ROOT / "docs/reference/changelog-by-app-version.md"
+            head = log.read_text() if log.exists() else (
+                "# Changes between Wispr Flow app versions\n\n"
+                "Each section lists what `tools/extract` found changed in the app's protocol and API\n"
+                "when it was rerun on a new desktop app version. Newest first.\n\n"
+            )
+            title, _, rest = head.partition("\n\n")
+            intro, _, older = rest.partition("\n\n")
+            entry = f"## {old_version} to {app.version} ({meta['extracted']})\n\n" + "\n".join(notes)
+            log.write_text(f"{title}\n\n{intro}\n\n{entry}\n{older}")
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)

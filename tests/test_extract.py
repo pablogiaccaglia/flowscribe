@@ -92,3 +92,24 @@ def test_inventory_reads_calls_bodies_and_queries() -> None:
     assert "/api/v1/meetings/{id}/status" in by_path
     assert by_path["/api/v1/support/pre-login-feedback"]["auth"] is False
     assert [o["path"] for o in inv["other_paths"]] == ["/api/v1/sync/ws"]
+
+
+def test_flags_and_changes() -> None:
+    from tools.extract.changes import describe_changes
+    from tools.extract.endpoints import extract_flags
+
+    src = ('X=function(e){return e.Alpha="alpha",e.UseCandidateAsr="use-candidate-asr",e}({});'
+           'D={[et.TO.Alpha]:{enabled:!0,variant:"test"},[et.TO.UseCandidateAsr]:{enabled:!1}}')
+    flags = extract_flags(src)
+    assert flags == [
+        {"name": "Alpha", "key": "alpha", "default_enabled": True, "default_variant": "test"},
+        {"name": "UseCandidateAsr", "key": "use-candidate-asr", "default_enabled": False,
+         "default_variant": None},
+    ]
+    old = {"endpoints": [{"method": "GET", "path": "/a", "body_fields": []}], "feature_flags": flags[:1]}
+    new = {"endpoints": [{"method": "GET", "path": "/b", "body_fields": []}], "feature_flags": flags}
+    old_proto, new_proto = "message M {\n  string a = 1;\n}\n", "message M {\n  string b = 2;\n}\n"
+    notes = describe_changes(old, new, old_proto, new_proto)
+    assert "- added: `GET /b`" in notes and "- removed: `GET /a`" in notes
+    assert "- added: `use-candidate-asr`" in notes
+    assert "- added: `M.b (string) = 2`" in notes and "- removed: `M.a (string) = 1`" in notes
