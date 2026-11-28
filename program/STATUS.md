@@ -127,7 +127,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | # | Step | State | Evidence |
 |---|---|---|---|
 | 8.1 | Writes for every area of phase 7 | todo | |
-| 8.2 | Meeting and live-transcript upload flows | todo | |
+| 8.2 | Meeting and live-transcript upload flows | done | `flow.meetings.upload()`, `transcribe --speakers`, `meetings upload`, MCP `speakers=true`; live 28 Nov: two-voice test clip came back as Speaker 1 / Speaker 2 with summary in under a minute; all 3 test meetings deleted. Live-transcript upload not done |
 | 8.3 | `flowscribe debug cleanup` for `flowscribe-test-*` leftovers | todo | |
 
 ### Phase 9: billing, referral, promo, trial, enterprise
@@ -149,7 +149,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 |---|---|---|---|
 | 11.1 | Full CLI tree with `--json` and `--yes` | done | transcribe, polish, command, instruct, meetings, dictionary, account, api (all 197 methods), auth; live 28 Nov; guarded call refused without `--yes` |
 | 11.2 | MCP server with background transcription jobs and agent instructions | done | 10 tools; in-process tests against fakes; live over real stdio (handshake, tool list, a live call, a refused call) |
-| 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | doing | Manifest written; install line to verify after push; fresh-session agent test still to do |
+| 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | doing | `uv tool install git+…` and the README's `uvx` MCP line verified from GitHub 28 Nov; fresh-session agent test still to do |
 
 ### Phase 12: docs
 
@@ -157,7 +157,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 |---|---|---|---|
 | 12.1 | `docs/reference/*` complete to the stopping rule | todo | |
 | 12.2 | Library, CLI and MCP guides | todo | |
-| 12.3 | README; checked as GitHub renders it | doing | Written 28 Nov; render check on GitHub still to do |
+| 12.3 | README; checked as GitHub renders it | done | 20 internal links resolve; GitHub Markdown API renders it (12 sections, 2 tables, 7 code blocks) |
 
 ### Phase 13: audit and release
 
@@ -252,6 +252,16 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   enterprise writes, seat requests, HIPAA agreement) need `confirm=True`.
 - **Default ordering decided (Claude):** CLI and MCP (phase 11) come before writes (phase 8), because they
   make the finished read and dictation work usable; writes follow with the `flowscribe-test-` safeguards.
+
+- **Meeting upload (live 28 Nov).** Register with `POST meetings/sync` (`id`, `title`, `created_at`,
+  `modified_at` required); `POST meetings/{id}/refine/reset {job_id, audio_stop_seq: 1}`;
+  `POST meetings/{id}/upload-url {content_type: "audio/ogg", size_bytes, job_id, audio_snapshot_identity}`
+  where the identity is `sha256:<hex digest of the bytes>:stop:1` (job id and identity must come together);
+  the answer is an S3 presigned POST `{url, fields, expires_at}`; then `GET meetings/{id}/status?
+  client_status=…` (one of `awaiting_audio`, `transcribing`, `summarizing`, `complete`, `failed`,
+  `abandoned`) until `refine_status` is `complete`. The status answer links to the transcript (presigned
+  URL); the sync pull inlines it. Summaries contain `<@speaker:N>` placeholders, rendered with names.
+  `DELETE meetings/{id}` marks the meeting deleted.
 
 ## Open items
 

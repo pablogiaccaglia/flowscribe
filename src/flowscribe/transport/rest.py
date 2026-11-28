@@ -95,6 +95,11 @@ class RestClient:
             base_url=self.base_url, transport=transport, timeout=timeout, headers={"User-Agent": USER_AGENT}
         )
 
+    @property
+    def http(self) -> httpx.Client:
+        """The underlying HTTP client, for presigned uploads and downloads (sent without auth headers)."""
+        return self._http
+
     def close(self) -> None:
         self._http.close()
 

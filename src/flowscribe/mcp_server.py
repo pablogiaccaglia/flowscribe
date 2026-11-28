@@ -89,21 +89,29 @@ class Job:
     text: str = ""
     warnings: list[str] = field(default_factory=list)
     error: str | None = None
+    summary: str = ""
+    meeting_id: str | None = None
 
 
 _jobs: dict[str, Job] = {}
 _pool = ThreadPoolExecutor(max_workers=1)  # one stream at a time, like the desktop app
 
 
-def _run_job(job: Job, options: DictationOptions) -> None:
+def _run_job(job: Job, options: DictationOptions, speakers: bool = False, keep: bool = True) -> None:
     job.state = "running"
 
     def progress(n: int, total: int, piece) -> None:
         job.pieces_done, job.pieces_total = n, total
 
     try:
-        result = flow().dictation.transcribe_file(job.path, options, on_progress=progress)
-        job.text, job.warnings, job.state = result.text, result.warnings, "done"
+        if speakers:
+            meeting = flow().meetings.upload(job.path, keep=keep)
+            job.text, job.summary = meeting.transcript_text(), meeting.summary
+            job.meeting_id = meeting.id if keep else None
+        else:
+            result = flow().dictation.transcribe_file(job.path, options, on_progress=progress)
+            job.text, job.warnings = result.text, result.warnings
+        job.state = "done"
     except Exception as exc:  # reported through flow_transcribe_status
         job.error, job.state = str(exc), "failed"
     finally:
@@ -114,9 +122,18 @@ def _run_job(job: Job, options: DictationOptions) -> None:
     "flow_transcribe_file",
     "Call this to transcribe an audio or video file (any format ffmpeg reads) "
     "through Wispr Flow. Returns a job id at once; poll flow_transcribe_status for the text. `languages` "
-    "takes codes such as ['it', 'en'] (default: the account's languages); `raw` skips Wispr's formatting.",
+    "takes codes such as ['it', 'en'] (default: the account's languages); `raw` skips Wispr's formatting. "
+    "`speakers=true` uses the notetaker's meeting pipeline instead: a speaker-labelled transcript and a "
+    "summary. It uses one unit of the weekly meeting quota and leaves a meeting in the person's Wispr Flow "
+    "app unless keep=false; ask the person before using it.",
 )
-def flow_transcribe_file(path: str, languages: list[str] | None = None, raw: bool = False) -> dict:
+def flow_transcribe_file(
+    path: str,
+    languages: list[str] | None = None,
+    raw: bool = False,
+    speakers: bool = False,
+    keep: bool = True,
+) -> dict:
     file = Path(path).expanduser()
     if not file.is_absolute():
         raise ValueError("give an absolute path")
@@ -124,7 +141,7 @@ def flow_transcribe_file(path: str, languages: list[str] | None = None, raw: boo
         raise FileNotFoundError(f"no such file: {file}")
     job = Job(uuid.uuid4().hex[:12], str(file))
     _jobs[job.id] = job
-    _pool.submit(_run_job, job, DictationOptions(languages=languages, formatting=not raw))
+    _pool.submit(_run_job, job, DictationOptions(languages=languages, formatting=not raw), speakers, keep)
     return {"job_id": job.id, "state": job.state}
 
 
@@ -148,6 +165,10 @@ def flow_transcribe_status(job_id: str) -> dict:
     if job.state == "done":
         out["text_untrusted"] = job.text
         out["warnings"] = job.warnings
+        if job.summary:
+            out["summary_untrusted"] = job.summary
+        if job.meeting_id:
+            out["meeting_id"] = job.meeting_id
     if job.error:
         out["error"] = job.error
     return out

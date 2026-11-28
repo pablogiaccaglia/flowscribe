@@ -35,6 +35,7 @@ under five minutes.
 | Job | Command | Python | MCP tool |
 |---|---|---|---|
 | Transcribe a file of any length | `flowscribe transcribe FILE` | `flow.dictation.transcribe_file()` | `flow_transcribe_file` |
+| Transcribe with speakers and a summary | `flowscribe transcribe --speakers FILE` | `flow.meetings.upload()` | `flow_transcribe_file(speakers=true)` |
 | Rewrite text with Polish | `flowscribe polish TEXT` | `flow.text.polish()` | `flow_polish` |
 | Apply an instruction ("make it formal") | `flowscribe command INSTR TEXT` | `flow.text.command()` | `flow_command` |
 | Free instruction (translate, summarise) | `flowscribe instruct INSTR [TEXT]` | `flow.text.instruct()` | `flow_instruct` |
@@ -43,12 +44,18 @@ under five minutes.
 | Call any endpoint by name | `flowscribe api METHOD [args]` | `flow.api.METHOD()` | (not exposed) |
 | Sign in, check the sign-in | `flowscribe auth login` / `status` | `flowscribe.auth` | `flow_account_status` |
 
-Long files are cut at pauses into pieces of at most four minutes, because the dictation stream refuses
-longer uploads. Each piece is checked against the server's own report of how much audio it received, so a
-piece the server cut short shows up as a warning instead of a silent gap. The transcript is one continuous
-text without speaker labels, because it comes from the dictation service. Speaker-labelled transcripts of
-recordings go through the notetaker's meeting pipeline, which comes in a later release (see
-[program/STATUS.md](program/STATUS.md)).
+Files are transcribed in one of two ways.
+
+- **Dictation (the default).** The file is cut at pauses into pieces of at most four minutes, because the
+  dictation stream refuses longer uploads, and the texts are joined. Each piece is checked against the
+  server's own report of how much audio it received, so a piece the server cut short shows up as a warning
+  instead of a silent gap. The result is one continuous text without speaker labels. It uses no quota and
+  leaves nothing in the account.
+- **Meeting (`--speakers`).** The file is uploaded to Wispr's notetaker as a meeting, the way the app
+  uploads a recorded call. The server separates the speakers and returns a transcript with a label and a
+  timestamp on each line, plus a summary. Each upload counts against the account's weekly meeting quota
+  (150 on the account tested), and the meeting appears in the Wispr Flow app unless `--no-keep` deletes it
+  once the transcript is read.
 
 ## Install
 
@@ -80,6 +87,9 @@ By default flowscribe uses its own session when it has one and the app's otherwi
 ```sh
 # Transcribe a recording; writes meeting.txt next to it (and meeting.raw.txt before formatting)
 flowscribe transcribe ~/Downloads/meeting.m4a --also-raw
+
+# Speaker labels and a summary, written as meeting.md; the meeting is deleted from Wispr afterwards
+flowscribe transcribe ~/Downloads/meeting.m4a --speakers --no-keep
 
 # Italian and English, printed instead of written to a file
 flowscribe transcribe interview.mp4 --lang it en --stdout

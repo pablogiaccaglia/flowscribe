@@ -8,9 +8,19 @@ and pushed nothing).
 
 from __future__ import annotations
 
+import datetime as dt
+import hashlib
 import json
+import re
+import subprocess
+import time
+import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+
+import httpx
 
 from flowscribe.api.endpoints import Endpoints
 from flowscribe.errors import ProtocolError
@@ -94,10 +104,22 @@ def speaker_names(speaker_map: dict | None) -> dict[int, str]:
     return names
 
 
-def parse_meeting(raw: dict) -> Meeting:
+def _transcript_rows(value: str | None, http: httpx.Client | None = None) -> list[str]:
+    """The refined transcript as JSON Lines. The sync pull inlines it; the status answer gives a
+    short-lived download link instead, which is fetched here (it needs no sign-in)."""
+    if not value:
+        return []
+    if value.startswith("http"):
+        resp = (http or httpx).get(value, timeout=60)
+        resp.raise_for_status()
+        value = resp.text
+    return value.splitlines()
+
+
+def parse_meeting(raw: dict, http: httpx.Client | None = None) -> Meeting:
     names = speaker_names(raw.get("speaker_map"))
     lines = []
-    for row in (raw.get("refined_transcript") or "").splitlines():
+    for row in _transcript_rows(raw.get("refined_transcript"), http):
         if not row.strip():
             continue
         try:
@@ -111,13 +133,18 @@ def parse_meeting(raw: dict) -> Meeting:
             or names.get(sid if isinstance(sid, int) else -1)
             or (f"Speaker {sid}" if sid is not None else "Speaker")
         )
-        lines.append(TranscriptLine(item.get("timestamp", ""), item.get("text", ""), sid, label))
+        lines.append(TranscriptLine(item.get("timestamp", ""), (item.get("text") or "").strip(), sid, label))
+    summary = re.sub(
+        r"<@speaker:(\d+)>",
+        lambda m: names.get(int(m.group(1)), f"Speaker {m.group(1)}"),
+        raw.get("summary") or "",
+    )
     return Meeting(
         raw.get("id", ""),
         raw.get("title") or "",
         raw.get("created_at") or "",
         raw.get("ended_at"),
-        raw.get("summary") or "",
+        summary,
         raw.get("notes") or "",
         raw.get("refine_status"),
         lines,
@@ -154,6 +181,106 @@ class Meetings:
     def quota(self) -> dict:
         """`{counted, limit, remaining, week_started_at, resets_at}`."""
         return self.rest.get("/api/v1/meetings/weekly-quota")
+
+    def delete(self, meeting_id: str) -> None:
+        self.rest.delete(f"/api/v1/meetings/{meeting_id}")
+
+    def upload(
+        self,
+        path: str | Path,
+        *,
+        title: str | None = None,
+        keep: bool = True,
+        timeout: float = 3600,
+        poll_seconds: float = 10,
+        on_status: Callable[[str], None] | None = None,
+    ) -> Meeting:
+        """Transcribe a recording through the notetaker's meeting pipeline: speaker labels and a summary.
+
+        The steps follow the desktop app (1.6.1655), proven live on 28 Nov 2026:
+
+        1. The file is encoded to Ogg Opus (mono, 48 kHz, 32 kbit/s), the format the app uploads.
+        2. `POST /api/v1/meetings/sync` registers a new meeting (`id`, `title`, `created_at`, `modified_at`).
+        3. `POST /api/v1/meetings/{id}/refine/reset` reserves a processing job
+           (`job_id`, `audio_stop_seq: 1`).
+        4. `POST /api/v1/meetings/{id}/upload-url` with the size, the job and the audio's identity
+           (`sha256:<hex digest>:stop:1`) returns an S3 presigned POST, to which the file is sent.
+        5. `GET /api/v1/meetings/{id}/status` is polled until `refine_status` is `complete`.
+
+        The meeting counts against the weekly quota and appears in the Wispr Flow app; `keep=False` deletes
+        it once the transcript is read.
+        """
+        source = Path(path)
+        if not source.is_file():
+            raise FileNotFoundError(f"no such file: {source}")
+        audio = encode_opus(source)
+        meeting_id, job_id = str(uuid.uuid4()), str(uuid.uuid4())
+        now = dt.datetime.now(dt.UTC).isoformat().replace("+00:00", "Z")
+        record = {
+            "id": meeting_id,
+            "title": title or source.stem,
+            "created_at": now,
+            "modified_at": now,
+            "ended_at": now,
+            "finalized": True,
+            "is_recording": False,
+        }
+        report = on_status or (lambda _msg: None)
+        out = self.rest.post("/api/v1/meetings/sync", {"meetings": [record]}) or {}
+        if meeting_id not in (out.get("acked") or []):
+            raise ProtocolError(f"the server did not accept the new meeting: {out.get('rejected')}")
+        report("meeting registered")
+        try:
+            self.rest.post(
+                f"/api/v1/meetings/{meeting_id}/refine/reset", {"job_id": job_id, "audio_stop_seq": 1}
+            )
+            identity = f"sha256:{hashlib.sha256(audio).hexdigest()}:stop:1"
+            target = self.rest.post(
+                f"/api/v1/meetings/{meeting_id}/upload-url",
+                {
+                    "content_type": "audio/ogg",
+                    "size_bytes": len(audio),
+                    "job_id": job_id,
+                    "audio_snapshot_identity": identity,
+                },
+            )
+            fields = target.get("fields") or {}
+            resp = self.rest.http.post(
+                target["url"],
+                data=fields,
+                timeout=600,
+                files={"file": ("audio.ogg", audio, fields.get("Content-Type", "audio/ogg"))},
+            )
+            if resp.status_code >= 300:
+                raise ProtocolError(f"the audio upload failed with HTTP {resp.status_code}")
+            report(f"uploaded {len(audio) / 1e6:.1f} MB")
+            deadline = time.time() + timeout
+            state = ""
+            while time.time() < deadline:
+                status = self.rest.get(f"/api/v1/meetings/{meeting_id}/status", client_status="transcribing")
+                if status.get("refine_status") != state:
+                    state = status.get("refine_status") or ""
+                    report(f"refine status: {state or 'waiting'}")
+                if state == "complete":
+                    return parse_meeting(
+                        {
+                            "id": meeting_id,
+                            "title": record["title"],
+                            "created_at": now,
+                            "ended_at": now,
+                            **status,
+                        },
+                        self.rest.http,
+                    )
+                if state in ("failed", "abandoned"):
+                    raise ProtocolError(f"the meeting pipeline reported {state}")
+                time.sleep(poll_seconds)
+            raise ProtocolError(
+                f"the meeting was not processed within {timeout:.0f} s; it stays in the account"
+            )
+        finally:
+            if not keep:
+                self.delete(meeting_id)
 
 
 # Dictionary -------------------------------------------------------------------------------------------
@@ -275,3 +402,33 @@ class Account:
 
     def usage_data_erasure_status(self) -> Any:
         return self.rest.get("/api/v1/support/usage-data-erasure/self")
+
+
+def encode_opus(path: Path) -> bytes:
+    """Encode any audio or video file to mono 48 kHz Ogg Opus at 32 kbit/s, as the app uploads meetings."""
+    proc = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-nostdin",
+            "-i",
+            str(path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "48000",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            "32k",
+            "-f",
+            "ogg",
+            "-",
+        ],
+        capture_output=True,
+    )
+    if proc.returncode != 0 or not proc.stdout:
+        raise ProtocolError(f"ffmpeg could not encode {path}: {proc.stderr.decode(errors='replace')[-300:]}")
+    return proc.stdout

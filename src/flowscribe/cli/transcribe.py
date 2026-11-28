@@ -7,12 +7,69 @@ import json
 import sys
 from pathlib import Path
 
+from flowscribe.api.areas import Meeting
 from flowscribe.auth import Credentials
+from flowscribe.client import Flow
 from flowscribe.dictation import EDITING, STYLES, Dictation, DictationOptions
 from flowscribe.errors import FlowError
 
 
+def meeting_markdown(meeting: Meeting, timestamps: bool = True) -> str:
+    parts = [f"# {meeting.title}"]
+    if meeting.summary:
+        parts.append(f"## Summary\n\n{meeting.summary.strip()}")
+    parts.append("## Transcript\n\n" + meeting.transcript_text(timestamps))
+    return "\n\n".join(parts) + "\n"
+
+
+def run_speakers(args: argparse.Namespace) -> int:
+    """Transcribe through the meeting pipeline: speaker labels and a summary, one meeting per file."""
+    status = 0
+    with Flow(args.source) as flow:
+        for path in args.files:
+            try:
+                print(f"{path.name}: uploading as a meeting", file=sys.stderr)
+                meeting = flow.meetings.upload(
+                    path,
+                    title=getattr(args, "title", None) or path.stem,
+                    keep=not args.no_keep,
+                    on_status=lambda msg, n=path.name: print(f"  {n}: {msg}", file=sys.stderr),
+                )
+            except (FlowError, FileNotFoundError) as exc:
+                print(f"error: {path.name}: {exc}", file=sys.stderr)
+                status = 1
+                continue
+            if args.json:
+                print(
+                    json.dumps(
+                        {
+                            "file": str(path),
+                            "meeting_id": meeting.id,
+                            "kept": not args.no_keep,
+                            "summary": meeting.summary,
+                            "transcript": [vars(line) for line in meeting.lines],
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+                continue
+            text = meeting_markdown(meeting)
+            if args.stdout:
+                sys.stdout.write(text)
+                continue
+            target = (args.out_dir or path.parent) / f"{path.stem}.md"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+            print(
+                f"  wrote {target}" + ("" if args.no_keep else f" (meeting {meeting.id} kept in Wispr Flow)"),
+                file=sys.stderr,
+            )
+    return status
+
+
 def run(args: argparse.Namespace) -> int:
+    if args.speakers:
+        return run_speakers(args)
     dictation = Dictation(Credentials(args.source))
     options = DictationOptions(
         languages=args.lang,
@@ -111,4 +168,12 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--style", choices=sorted(STYLES), help="writing style for the formatter")
     p.add_argument("--word", action="append", metavar="WORD", help="extra vocabulary word (repeatable)")
     p.add_argument("--piece-seconds", type=float, default=240.0, help="longest piece sent in one stream")
+    p.add_argument(
+        "--speakers",
+        action="store_true",
+        help="use the notetaker's meeting pipeline: speaker labels and a summary, written as NAME.md "
+        "(counts against the weekly meeting quota and creates a meeting in Wispr Flow)",
+    )
+    p.add_argument("--no-keep", action="store_true", help="with --speakers: delete the meeting afterwards")
+    p.add_argument("--title", help="with --speakers: meeting title (default: the file name)")
     p.set_defaults(func=run)

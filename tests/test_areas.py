@@ -42,10 +42,11 @@ def test_parse_meeting_renders_transcript() -> None:
         "title": "Sync",
         "refined_transcript": "\n".join(json.dumps(x) for x in lines) + "\n",
         "speaker_map": SPEAKER_MAP,
-        "summary": "S",
+        "summary": "(<@speaker:1>) sends quotes; <@speaker:3> approves",
     }
     meeting = parse_meeting(raw)
     assert meeting.transcript_text() == "[00:01:02] Ada: Hello\n[00:01:15] Speaker 3: Hi\nLinus T: Bye"
+    assert meeting.summary == "(Ada) sends quotes; Speaker 3 approves"
 
 
 def test_pull_all_follows_cursors_and_stops_on_repeats(tmp_path: Path) -> None:
@@ -99,3 +100,80 @@ def test_generated_methods_build_paths_and_queries(tmp_path: Path) -> None:
         "name": "flowscribe-test-x",
         "description": "d",
     }
+
+
+def test_meeting_upload_pipeline(tmp_path: Path) -> None:
+    import hashlib
+    import subprocess
+
+    clip = tmp_path / "talk.wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=1", str(clip)], check=True
+    )
+    transcript = "\n".join(
+        json.dumps({"timestamp": "00:00", "text": f" line {i}", "speaker": {"id": i % 2 + 1}})
+        for i in range(3)
+    )
+    calls: list[tuple[str, str]] = []
+    state: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path, host = request.url.path, request.url.host
+        calls.append((request.method, path))
+        if path == "/api/v1/meetings/sync":
+            meeting = json.loads(request.content)["meetings"][0]
+            state["id"] = meeting["id"]
+            assert meeting["title"] == "flowscribe-test-unit" and meeting["finalized"] is True
+            return httpx.Response(200, json={"acked": [meeting["id"]], "rejected": []})
+        if path.endswith("/refine/reset"):
+            state["job"] = json.loads(request.content)["job_id"]
+            return httpx.Response(200, json=None)
+        if path.endswith("/upload-url"):
+            body = json.loads(request.content)
+            state["identity"], state["size"] = body["audio_snapshot_identity"], body["size_bytes"]
+            assert body["job_id"] == state["job"] and body["content_type"] == "audio/ogg"
+            return httpx.Response(
+                200,
+                json={
+                    "url": "https://s3.test/bucket",
+                    "fields": {"key": "k", "Content-Type": "audio/ogg"},
+                    "expires_at": "x",
+                },
+            )
+        if host == "s3.test" and path == "/bucket":
+            assert b'name="key"' in request.content and "authorization" not in request.headers
+            boundary = request.headers["content-type"].split("boundary=")[1].encode()
+            part = next(p for p in request.content.split(b"--" + boundary) if b'name="file"' in p)
+            state["uploaded"] = part.split(b"\r\n\r\n", 1)[1].rsplit(b"\r\n", 1)[0]
+            return httpx.Response(204)
+        if path.endswith("/status"):
+            return httpx.Response(
+                200,
+                json={
+                    "refine_status": "complete",
+                    "summary": "S",
+                    "refined_transcript": "https://s3.test/t.jsonl",
+                    "speaker_map": SPEAKER_MAP,
+                },
+            )
+        if host == "s3.test" and path == "/t.jsonl":
+            return httpx.Response(200, text=transcript)
+        if request.method == "DELETE":
+            return httpx.Response(200, json=None)
+        raise AssertionError(f"unexpected {request.method} {request.url}")
+
+    from flowscribe.api.areas import Meetings
+
+    with rest(tmp_path, handler) as client:
+        meeting = Meetings(client, Endpoints(client)).upload(
+            clip, title="flowscribe-test-unit", keep=False, poll_seconds=0
+        )
+    # Ogg streams get a random serial number, so the identity is checked against the bytes actually sent.
+    assert state["identity"] == f"sha256:{hashlib.sha256(state['uploaded']).hexdigest()}:stop:1"
+    assert state["size"] == len(state["uploaded"]) and state["uploaded"][:4] == b"OggS"
+    assert meeting.summary == "S" and meeting.transcript_text(timestamps=False).splitlines() == [
+        "Ada: line 0",
+        "Linus: line 1",
+        "Ada: line 2",
+    ]
+    assert calls[-1] == ("DELETE", f"/api/v1/meetings/{state['id']}")
