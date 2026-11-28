@@ -65,6 +65,8 @@ uv tool install git+https://github.com/pablogiaccaglia/flowscribe
 flowscribe --version
 ```
 
+To install one release instead of the latest commit, add its tag: `…/flowscribe@v0.1.0`.
+
 ## Signing in
 
 flowscribe can sign in to Wispr in two ways, and `flowscribe auth status` shows the state of both.
