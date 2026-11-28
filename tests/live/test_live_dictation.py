@@ -90,6 +90,8 @@ def test_matches_app_history(dictation: Dictation) -> None:
         scores.append((similarity(asr, piece.raw), similarity(formatted, piece.text)))
     raw_mean = sum(s[0] for s in scores) / len(scores)
     final_mean = sum(s[1] for s in scores) / len(scores)
-    print(f"{len(scores)} dictations: raw {raw_mean:.3f}, final {final_mean:.3f}, "
-          f"worst final {min(s[1] for s in scores):.3f}")
+    print(
+        f"{len(scores)} dictations: raw {raw_mean:.3f}, final {final_mean:.3f}, "
+        f"worst final {min(s[1] for s in scores):.3f}"
+    )
     assert final_mean >= 0.93 and raw_mean >= 0.93

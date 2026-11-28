@@ -16,7 +16,8 @@ flowscribe is a public repository, so anyone can read whatever is committed to i
 ## Account safety
 
 - Live write tests only create, change and delete objects whose name starts with `flowscribe-test-`, so they leave everything else in the account untouched.
-- Never refresh the desktop app's own token, because flowscribe keeps a separate session of its own.
+- Never refresh the desktop app's own token: WorkOS rotates refresh tokens, so an outside refresh would sign
+  the app out. flowscribe refreshes only its own, separate session.
 - Calls that spend money, change the account's plan, erase data or leave an enterprise run only when given `confirm=True`, and the
   MCP server does not expose them at all.
 - The `sandbox-user/*` endpoints and the staff-only endpoints are documented, but flowscribe never implements them.

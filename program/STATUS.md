@@ -8,7 +8,9 @@ its progress, the decisions and the open questions live. Resume any session from
 
 Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phases 2-4
 (extractor, auth, transport) are done and live-checked. Phase 5 (dictation) is nearly done: the microphone
-helper and the Opus check remain. The protocol facts the work rests on are in
+helper and the Opus check remain. Phase 6 (text services) is done apart from the free-form transform; phase 7
+(account reads) is next. The end-to-end check on the 85-minute meeting recording matched the prototype at 0.983
+(formatted) and 0.987 (raw) word similarity. The protocol facts the work rests on are in
 [Protocol facts established](#protocol-facts-established).
 
 ## Decisions
@@ -103,10 +105,10 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 6.1 | Command mode | todo | |
-| 6.2 | Polish | todo | |
-| 6.3 | Transform: apply, stream, suggestions, voice prompts | todo | |
-| 6.4 | Instruct mode and the remaining `llm/*` endpoints | todo | |
+| 6.1 | Command mode | done | `text.command`, `route_command`; live 28 Nov |
+| 6.2 | Polish | done | `text.polish` with toggle instructions; live 28 Nov (custom toggle followed in 1 of 2 calls) |
+| 6.3 | Transform: apply, stream, suggestions, voice prompts | doing | Suggestions and apply work live; the free-form stream validates but returned no steps (open item below) |
+| 6.4 | Instruct mode and the remaining `llm/*` endpoints | done | instruct, format_non_english, check_sensibility, completion, demo chat, `/llm/asr` live; `/llm/formatting` answers 500; `classify_intent`, `asr_audio_chunks`, `voice_profile` not yet exercised |
 
 ### Phase 7: account data, read paths
 
@@ -230,6 +232,24 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   `{grant_type: "refresh_token", client_id, refresh_token}`, public client, `User-Agent: wispr-desktop-main/<v>`
   in the app. The client ID is the access token's `client_id` claim (the bundle's fallback is empty). Refresh
   tokens rotate, so refreshing the app's session from outside would break the app.
+
+- **Text services (28 Nov, live).** Required fields were read from the server's validation answers (it is
+  a FastAPI-style backend; no public OpenAPI schema at the usual paths). Polish `instructions` is
+  `{default: {label: bool}, custom: {instruction: true}}`; transforms take named blocks
+  `{name, description, content}` and a `trajectory` of items tagged by `kind` (`user_prompt` takes `message`).
+  `/llm/completion` proxies OpenRouter models; `/llm/chat` is the onboarding demo (`slack_demo`,
+  `whatsapp_demo`, `chat_gpt_demo`); `/llm/asr` transcribes a base64 WAV in one call.
+- **Empty-body probing is only for compute endpoints.** An endpoint without required fields would run on
+  `{}` (for example archiving every notification), so writes are learned from the app's code instead.
+
+## Open items
+
+- **Free-form transform returns no steps.** `POST /api/v1/transform/apply/dynamic/stream` with one editable
+  block and a `user_prompt` validated and answered `{steps: []}` twice (with and without `source`). Unknown
+  cause; candidates: an account feature flag, a block format only the scratchpad uses, or a field the app adds
+  from its scratchpad state. Next step: read the scratchpad's caller of `applyTransformDynamic` in phase 7.
+- **`/llm/asr` length limit.** Tested on a 4 s clip only; test 1, 5 and 20 minutes before offering it as a
+  file route.
 
 ## Open questions
 
