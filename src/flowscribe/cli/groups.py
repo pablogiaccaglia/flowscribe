@@ -126,6 +126,49 @@ def dictionary_list(args):
 
 
 @_guard
+def dictionary_add(args):
+    entry = _flow(args).dictionary.add(args.word, replacement=args.replacement, snippet=args.snippet)
+    print(f"added {entry.word}" + (f" -> {entry.replacement}" if entry.replacement else ""), file=sys.stderr)
+
+
+@_guard
+def dictionary_remove(args):
+    removed = _flow(args).dictionary.remove(args.word)
+    print(f"removed {args.word}" if removed else f"{args.word} is not in the dictionary", file=sys.stderr)
+    return 0 if removed else 1
+
+
+@_guard
+def cleanup_tests(args):
+    """Remove objects the live tests create (`flowscribe-test-*`): dictionary words, meetings, folders."""
+    f = _flow(args)
+    words = [e for e in f.dictionary.list() if e.word.startswith("flowscribe-test-")]
+    meetings = [m for m in f.meetings.list() if m.title.startswith("flowscribe-test-")]
+    for e in words:
+        print(f"{'would remove' if args.dry_run else 'removing'} dictionary word {e.word}", file=sys.stderr)
+        if not args.dry_run:
+            f.dictionary.remove(e.word)
+    for m in meetings:
+        print(f"{'would delete' if args.dry_run else 'deleting'} meeting {m.id} ({m.title})", file=sys.stderr)
+        if not args.dry_run:
+            f.meetings.delete(m.id)
+    folders = [
+        x
+        for x in (f.folders.list() or {}).get("folders", [])
+        if str(x.get("name", "")).startswith("flowscribe-test-")
+    ]
+    for x in folders:
+        print(
+            f"{'would delete' if args.dry_run else 'deleting'} folder {x['id']} ({x['name']})",
+            file=sys.stderr,
+        )
+        if not args.dry_run:
+            f.api.delete_folder(x["id"])
+    if not (words or meetings or folders):
+        print("nothing to clean up", file=sys.stderr)
+
+
+@_guard
 def account(args):
     f = _flow(args)
     profile = f.account.profile()
@@ -221,7 +264,21 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=dictionary_list)
 
+    p = dsub.add_parser("add", help="add a word, a replacement or a snippet")
+    p.add_argument("word")
+    p.add_argument("--replacement", help="write this instead whenever the word is heard")
+    p.add_argument("--snippet", action="store_true", help="the word is a spoken shortcut for --replacement")
+    p.set_defaults(func=dictionary_add)
+    p = dsub.add_parser("remove", help="remove a word")
+    p.add_argument("word")
+    p.set_defaults(func=dictionary_remove)
+
     add("account", account, "who is signed in, how, and the meeting quota")
+    p = sub.add_parser(
+        "cleanup-tests", help="remove flowscribe-test-* words, meetings and folders left by live tests"
+    )
+    p.add_argument("--dry-run", action="store_true", help="only list what would be removed")
+    p.set_defaults(func=cleanup_tests)
 
     p = sub.add_parser(
         "api",

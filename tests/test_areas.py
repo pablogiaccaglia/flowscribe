@@ -177,3 +177,54 @@ def test_meeting_upload_pipeline(tmp_path: Path) -> None:
         "Ada: line 2",
     ]
     assert calls[-1] == ("DELETE", f"/api/v1/meetings/{state['id']}")
+
+
+def test_dictionary_add_and_remove_upsert_single_entries(tmp_path: Path) -> None:
+    from flowscribe.api.areas import Dictionary
+
+    store: list[dict] = [
+        {
+            "id": "e1",
+            "word": "Contoso",
+            "replacement": None,
+            "is_snippet": False,
+            "is_manual": True,
+            "frequency_used": 3,
+            "is_deleted": False,
+            "team_dictionary_id": Dictionary.PERSONAL_TEAM_ID,
+        }
+    ]
+    writes: list[list[dict]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=store)
+        body = json.loads(request.content)
+        writes.append(body)
+        for entry in body:
+            store[:] = [e for e in store if e["id"] != entry["id"]] + [entry]
+        return httpx.Response(200, json=True)
+
+    with rest(tmp_path, handler) as client:
+        d = Dictionary(client, Endpoints(client))
+        added = d.add("flowscribe-test-word")
+        assert [e.word for e in d.list()] == ["Contoso", "flowscribe-test-word"]
+        new = writes[0][0]
+        required = {
+            "id",
+            "word",
+            "is_manual",
+            "created_at",
+            "modified_at",
+            "is_deleted",
+            "frequency_used",
+            "is_snippet",
+            "team_dictionary_id",
+        }
+        assert required <= set(new) and len(writes[0]) == 1 and new["id"] == added.id
+        d.add("flowscribe-test-word", replacement="FS")  # existing word: updated, not duplicated
+        assert len(writes[1]) == 1 and writes[1][0]["id"] == added.id and writes[1][0]["replacement"] == "FS"
+        assert d.remove("flowscribe-test-word") and writes[2][0]["is_deleted"] is True
+        assert [e.word for e in d.list()] == ["Contoso"] and not d.remove("missing")
+        with pytest.raises(ValueError):
+            d.add("x", snippet=True)

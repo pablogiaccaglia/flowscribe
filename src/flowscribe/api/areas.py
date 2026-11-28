@@ -319,6 +319,72 @@ class Dictionary:
             if include_deleted or not r.get("is_deleted")
         ]
 
+    PERSONAL_TEAM_ID = "00000000-0000-0000-0000-000000000000"
+
+    def _write(self, entries: list[dict]) -> Any:
+        """`POST /api/v1/dictionary/personal` takes the changed entries only and upserts them by `id`."""
+        return self.rest.post("/api/v1/dictionary/personal", entries)
+
+    def add(self, word: str, *, replacement: str | None = None, snippet: bool = False) -> DictionaryEntry:
+        """Add a word (or, with `replacement`, a replacement; with `snippet=True`, a snippet).
+
+        The desktop app picks the change up at its next dictionary sync.
+        """
+        word = word.strip()
+        if not word:
+            raise ValueError("the word is empty")
+        if snippet and not replacement:
+            raise ValueError("a snippet needs the text it expands to (replacement)")
+        existing = next((e for e in self.list() if e.word.lower() == word.lower()), None)
+        if existing:
+            return self.update(existing, replacement=replacement, snippet=snippet)
+        now = _now()
+        entry = {
+            "id": str(uuid.uuid4()),
+            "word": word,
+            "replacement": replacement,
+            "replacement_html": None,
+            "is_manual": True,
+            "created_at": now,
+            "modified_at": now,
+            "is_deleted": False,
+            "frequency_used": 0,
+            "last_used": None,
+            "source": "manual",
+            "is_snippet": bool(snippet),
+            "team_dictionary_id": self.PERSONAL_TEAM_ID,
+        }
+        self._write([entry])
+        return DictionaryEntry(entry["id"], word, replacement, bool(snippet), True, 0, entry)
+
+    def update(
+        self, entry: DictionaryEntry, *, replacement: str | None = None, snippet: bool | None = None
+    ) -> DictionaryEntry:
+        raw = {**entry.raw, "replacement": replacement, "is_deleted": False, "modified_at": _now()}
+        if snippet is not None:
+            raw["is_snippet"] = snippet
+        raw.setdefault("team_dictionary_id", self.PERSONAL_TEAM_ID)
+        self._write([raw])
+        return DictionaryEntry(
+            raw["id"],
+            raw["word"],
+            replacement,
+            bool(raw.get("is_snippet")),
+            bool(raw.get("is_manual")),
+            int(raw.get("frequency_used") or 0),
+            raw,
+        )
+
+    def remove(self, word: str) -> bool:
+        """Remove a word (marks it deleted, as the app does). Returns False when it was not there."""
+        entry = next((e for e in self.list() if e.word.lower() == word.strip().lower()), None)
+        if entry is None:
+            return False
+        raw = {**entry.raw, "is_deleted": True, "modified_at": _now()}
+        raw.setdefault("team_dictionary_id", self.PERSONAL_TEAM_ID)
+        self._write([raw])
+        return True
+
     def team(self) -> Any:
         """The team dictionary (`/dictionary/team`; the app may use `/dictionary/shared` instead)."""
         return self.rest.get("/api/v1/dictionary/team")
@@ -432,3 +498,7 @@ def encode_opus(path: Path) -> bytes:
     if proc.returncode != 0 or not proc.stdout:
         raise ProtocolError(f"ffmpeg could not encode {path}: {proc.stderr.decode(errors='replace')[-300:]}")
     return proc.stdout
+
+
+def _now() -> str:
+    return dt.datetime.now(dt.UTC).isoformat().replace("+00:00", "Z")

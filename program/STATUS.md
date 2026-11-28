@@ -126,15 +126,15 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 8.1 | Writes for every area of phase 7 | todo | |
+| 8.1 | Writes for every area of phase 7 | doing | Dictionary add/update/remove (hand-written) and folder create/rename/delete (generated) live-tested 28 Nov on `flowscribe-test-*` objects; other areas' writes reachable via `flow.api`, not yet live-tested |
 | 8.2 | Meeting and live-transcript upload flows | done | `flow.meetings.upload()`, `transcribe --speakers`, `meetings upload`, MCP `speakers=true`; live 28 Nov: two-voice test clip came back as Speaker 1 / Speaker 2 with summary in under a minute; all 3 test meetings deleted. Live-transcript upload not done |
-| 8.3 | `flowscribe debug cleanup` for `flowscribe-test-*` leftovers | todo | |
+| 8.3 | `flowscribe debug cleanup` for `flowscribe-test-*` leftovers | done | `flowscribe cleanup-tests [--dry-run]`: dictionary words, meetings, folders; live 28 Nov |
 
 ### Phase 9: billing, referral, promo, trial, enterprise
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 9.1 | Thin single calls with `confirm=True`; read calls tested live, spending calls marked not observed | todo | |
+| 9.1 | Thin single calls with `confirm=True`; read calls tested live, spending calls marked not observed | done | Generated layer: guarded writes need `confirm=True`/`--yes` (unit test); reads probed live (subscription, pricing by IP, portal, promos, referral 200; leaderboard 403); no spending call run |
 
 ### Phase 10: sockets
 
@@ -262,6 +262,11 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   `abandoned`) until `refine_status` is `complete`. The status answer links to the transcript (presigned
   URL); the sync pull inlines it. Summaries contain `<@speaker:N>` placeholders, rendered with names.
   `DELETE meetings/{id}` marks the meeting deleted.
+
+- **Dictionary writes (live 28 Nov).** `POST /api/v1/dictionary/personal` takes a bare list of the changed
+  entries and upserts them by `id`. Required per entry: `id`, `word`, `is_manual`, `created_at`, `modified_at`,
+  `is_deleted`, `frequency_used`, `is_snippet`, `team_dictionary_id` (the all-zero UUID for personal words).
+  Removing is an upsert with `is_deleted: true`.
 
 ## Open items
 

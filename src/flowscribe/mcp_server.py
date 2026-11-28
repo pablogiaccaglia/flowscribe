@@ -260,6 +260,17 @@ def flow_dictionary_list() -> dict:
     }
 
 
+@tool(
+    "flow_dictionary_add",
+    "Call this to add a word Wispr should recognise (a name, a product, a term) to the personal dictionary. "
+    "With `replacement`, Wispr writes that text whenever it hears the word. This changes the person's "
+    "account and syncs to their Wispr Flow app, so add only what the person asked for.",
+)
+def flow_dictionary_add(word: str, replacement: str | None = None) -> dict:
+    entry = flow().dictionary.add(word, replacement=replacement)
+    return {"added": entry.word, "replacement": entry.replacement}
+
+
 @tool("flow_notes_list", "Call this to list the account's notes.")
 def flow_notes_list() -> dict:
     return {
