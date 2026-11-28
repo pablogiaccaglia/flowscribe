@@ -13,6 +13,13 @@ are done apart from the items below, each recorded in its step row:
 - **6.3.** The free-form transform validates but returns no steps; see [Open items](#open-items).
 - **8.1.** Writes beyond the dictionary and folders are reachable through `flow.api` but not live-tested.
 - **10.2.** The realtime voice-actions socket and the meeting evidence socket are not exercised.
+- **Calls without client code.** About 30 paths the app calls outside its API client have no client code
+  yet (Zoom and Fireflies imports, summary language, multipart and live-transcript uploads, meeting reports,
+  the suggestion stream, trial extension, onboarding, `wispr-memory`, Gmail send, enterprise consent notices,
+  seat requests, `/llm/dictation`); see `program/AUDIT-2026-11-28.md`, finding F2.
+
+An audit later on 28 Nov (`program/AUDIT-2026-11-28.md`) checked every request, decision and commitment
+against the real state and fixed what it found, including a missing live write suite.
 
 An independent review on 28 Nov found one high-severity issue (an unguarded account deletion) and several
 bugs; all are fixed, each with a regression test. Before the release, the 64 unit tests and the 13 live
