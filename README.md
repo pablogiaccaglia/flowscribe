@@ -170,9 +170,9 @@ and finally the formatted text. Everything else is JSON over HTTPS. One detail d
 REST API wants the access token itself in the `Authorization` header, while the stream wants
 `Bearer <token>`.
 
-The full facts, with what was observed live and when, are in
-[program/STATUS.md](program/STATUS.md#protocol-facts-established). The generated inventory is in
-[docs/reference/generated/](docs/reference/generated/), and the wire schema is in
+The [protocol reference](docs/reference/README.md) describes every service in full: sign-in, the
+dictation stream, meetings and their upload pipeline, the text services, the websockets, and a catalogue of
+all 211 REST calls. Each page says what was observed live and when. The wire schema is in
 [src/flowscribe/proto/flow_api.proto](src/flowscribe/proto/flow_api.proto).
 
 ## Safety rules built in

@@ -155,8 +155,8 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 12.1 | `docs/reference/*` complete to the stopping rule | todo | |
-| 12.2 | Library, CLI and MCP guides | todo | |
+| 12.1 | `docs/reference/*` complete to the stopping rule | done | Index with conventions; auth, dictation-stream, meetings, text-services, sockets written; rest-api and feature-flags generated (`tools/extract/gen_reference.py`); 53 internal links resolve |
+| 12.2 | Library, CLI and MCP guides | done | Folded into the README's usage sections (default chosen by Claude: separate guides would repeat them) |
 | 12.3 | README; checked as GitHub renders it | done | 20 internal links resolve; GitHub Markdown API renders it (12 sections, 2 tables, 7 code blocks) |
 
 ### Phase 13: audit and release
