@@ -1,0 +1,9 @@
+{
+ "app_version": "1.6.1655",
+ "bundle_sha256": "96e03e8faf27dcd22666704b6a5ad83b240ca657a7e3ad8479c3a0cf075849d4",
+ "extracted": "2026-11-28",
+ "messages": 36,
+ "enums": 14,
+ "rpc_methods": 2,
+ "rest_endpoints": 211
+}

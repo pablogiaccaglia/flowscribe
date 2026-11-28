@@ -1,0 +1,3264 @@
+{
+ "endpoints": [
+  {
+   "app_functions": [
+    "getAccess"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/access",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "trackPaywallViewed"
+   ],
+   "auth": true,
+   "body_fields": [
+    "platform",
+    "timestamp"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/attribution/paywall-viewed",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addAutomationCalendarEvent"
+   ],
+   "auth": true,
+   "body_fields": [
+    "title",
+    "start",
+    "end",
+    "attendees",
+    "description"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/automations/add-calendar",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendAutomationEmail"
+   ],
+   "auth": true,
+   "body_fields": [
+    "to",
+    "subject",
+    "body"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/automations/send-email",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "syncAutomations"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/automations/sync",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "fetchCalendarEventsByExternalIds"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/calendar/events/batch",
+   "query": [
+    "ids"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "setEventNotetakerControls"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "PATCH",
+   "path": "/api/v1/calendar/events/{id}/notetaker-controls",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getNotetakerDomainPolicy"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/calendar/events/{id}/notetaker-policy",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getCalendarEventPreread"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/calendar/events/{id}/preread",
+   "query": [
+    "useAgenticPreread",
+    "trigger"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getNotetakerDomainPolicy"
+   ],
+   "auth": true,
+   "body_fields": [
+    "externalIds",
+    "trigger"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/calendar/notetaker-notices",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "submitPrereadFeedback"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/calendar/preread/feedback",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "syncAgenticPrereads"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/calendar/prereads/agentic_sync",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "manualCalendarResync"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/calendar/resync",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "syncCalendar"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/calendar/sync",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getConnectors"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/connectors",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "initiateConnectorConnection"
+   ],
+   "auth": true,
+   "body_fields": [
+    "key"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/connectors/connect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getConnectionRequestStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/connectors/connection/{id}/status",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "disconnectConnector"
+   ],
+   "auth": true,
+   "body_fields": [
+    "key"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/connectors/disconnect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createContact"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    409,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/contacts",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getContacts"
+   ],
+   "auth": true,
+   "body_fields": [
+    "contactIds"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/contacts/batch",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "searchContacts"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/contacts/search",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getContact"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/contacts/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateContact"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "PATCH",
+   "path": "/api/v1/contacts/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getUserDictionary"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/dictionary/personal",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateUserDictionary"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/dictionary/personal",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addTeamDictionaryWord"
+   ],
+   "auth": true,
+   "body_fields": [
+    "word",
+    "replacement",
+    "replacement_html",
+    "is_manual",
+    "frequency_used",
+    "source",
+    "is_snippet"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/dictionary/team",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "bulkCreateTeamDictionaryItems"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/dictionary/team/bulk",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteTeamDictionaryWord"
+   ],
+   "auth": true,
+   "body_fields": [
+    "word_id",
+    "word",
+    "replacement",
+    "replacement_html",
+    "is_snippet"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/dictionary/team/update",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteTeamDictionaryWord"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/dictionary/team/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getEnterprise"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "checkEligibility"
+   ],
+   "auth": true,
+   "body_fields": [
+    "email"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/check-eligibility",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "confirmMeetingConsent"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/consent/confirm",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "contactTeamAdmins"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/contact-admin",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createEnterpriseNew"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/create",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getDomainInfo"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/domain-info",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getTeamInvitations"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/invitations",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "inviteToTeam"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/invitations",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "acceptEnterpriseInvite"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/invitations/accept",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "bulkInviteUsers"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/invitations/bulk",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMyInvitations"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/invitations/my",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "revokeInvitation"
+   ],
+   "auth": true,
+   "body_fields": [
+    "enterprise_id"
+   ],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/enterprise/invitations/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getTeamInviteLink"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/invite-link",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "acceptTeamInviteLink"
+   ],
+   "auth": true,
+   "body_fields": [
+    "code"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/invite-link/accept",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getJoinRequests"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/join-requests",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "acceptJoinRequest"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/join-requests/accept",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "bulkAcceptJoinRequest"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/join-requests/bulk-accept",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteJoinRequest"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/join-requests/delete",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMyJoinRequests"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/join-requests/my",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getTeamMembers"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/members",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "rejoin"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/rejoin",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "inviteSelf"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/enterprise/self-invite",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateEnterpriseSettings"
+   ],
+   "auth": true,
+   "body_fields": [
+    "settings"
+   ],
+   "expected_statuses": [],
+   "method": "PATCH",
+   "path": "/api/v1/enterprise/settings",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listEnterpriseTeams"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/enterprise/{id}/teams",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listFolders"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/folders",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createFolder"
+   ],
+   "auth": true,
+   "body_fields": [
+    "name",
+    "description"
+   ],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listFolderGrantTargets"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "GET",
+   "path": "/api/v1/folders/grant-targets",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMeetingRuleDomain"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404,
+    429
+   ],
+   "method": "GET",
+   "path": "/api/v1/folders/meeting-rule-domain",
+   "query": [
+    "meeting_id"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listMeetingRules",
+    "listSeriesRules",
+    "listDomainRules"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "GET",
+   "path": "/api/v1/folders/meeting-rules",
+   "query": [
+    "kinds"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteFolder"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "DELETE",
+   "path": "/api/v1/folders/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "renameFolder"
+   ],
+   "auth": true,
+   "body_fields": [
+    "name",
+    "description"
+   ],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "PATCH",
+   "path": "/api/v1/folders/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addFolderGrant"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/grants",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "removeFolderGrant"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "DELETE",
+   "path": "/api/v1/folders/{id}/grants/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "removeMeetingRule",
+    "removeSeriesRule",
+    "removeDomainRule"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "DELETE",
+   "path": "/api/v1/folders/{id}/meeting-rules",
+   "query": [
+    "kind",
+    "match_value"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addMeetingRule"
+   ],
+   "auth": true,
+   "body_fields": [
+    "kind",
+    "match_value",
+    "ends_at"
+   ],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/meeting-rules",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addDomainRule"
+   ],
+   "auth": true,
+   "body_fields": [
+    "anchor_meeting_id",
+    "domain",
+    "include_past"
+   ],
+   "expected_statuses": [
+    404,
+    409,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/meeting-rules/domain",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addSeriesRule"
+   ],
+   "auth": true,
+   "body_fields": [
+    "anchor",
+    "scope"
+   ],
+   "expected_statuses": [
+    404,
+    409,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/meeting-rules/series",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listFolderMeetings"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/folders/{id}/meetings",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addFolderMeeting"
+   ],
+   "auth": true,
+   "body_fields": [
+    "meeting_id"
+   ],
+   "expected_statuses": [
+    404,
+    422,
+    503
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/meetings",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "removeFolderMeeting"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "DELETE",
+   "path": "/api/v1/folders/{id}/meetings/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listFolderMembers"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/folders/{id}/members",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "addFolderMembers"
+   ],
+   "auth": true,
+   "body_fields": [
+    "emails"
+   ],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/members",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "leaveFolder"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/folders/{id}/members/leave",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "removeFolderMember"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "DELETE",
+   "path": "/api/v1/folders/{id}/members/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getInsightsStats"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/insights",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getInsightsHeatmap"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/insights/heatmap",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMeetingsInsights"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/insights/meetings",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "uploadPolish"
+   ],
+   "auth": true,
+   "body_fields": [
+    "user_id",
+    "instruct_chat_sessions",
+    "instruct_history_records"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/instruct_history/upload",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getInternalExtensionBundle"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/internal/extensions/bundle",
+   "query": [
+    "version"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getLearnedPreferences"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/learned-preferences",
+   "query": [
+    "source"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "generateLearnedPreferences"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/learned-preferences/generate",
+   "query": [
+    "source"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "disconnectLinkedIn"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/linkedin/disconnect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getLinkedInStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/linkedin/status",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMyDepartmentId"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/me/active-cost-center",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listSharedMeetingNotes"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meetings/shared",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "resolveSharedMeetingNotesBatch"
+   ],
+   "auth": true,
+   "body_fields": [
+    "slugs",
+    "supports_name_chips"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meetings/shared/batch",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "resolveSharedMeetingNote"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/meetings/shared/{id}",
+   "query": [
+    "supports_name_chips"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getSharedNoteShareState"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/meetings/shared/{id}/share",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getSharedMeetingNoteTranscript"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/meetings/shared/{id}/transcript",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "syncMeetings"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meetings/sync",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getNotetakerWeeklyQuota"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meetings/weekly-quota",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteMeeting"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/meetings/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "clearCandidateSummary"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/meetings/{id}/candidate-summary",
+   "query": [
+    "outcome",
+    "candidate_position"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createMeetingFolderSuggestion"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/folder-suggestion",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "registerMeetingMedia"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404,
+    409,
+    422
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/media",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "meetingMediaUrls"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/media/urls",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteMeetingMedia"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404
+   ],
+   "method": "DELETE",
+   "path": "/api/v1/meetings/{id}/media/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "searchMeetingPeople"
+   ],
+   "auth": true,
+   "body_fields": [
+    "query",
+    "limit"
+   ],
+   "expected_statuses": [
+    404,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/people",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createMeetingPostMeetingChips"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404,
+    429,
+    503
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/post-meeting-chips",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createMeetingQuickSummary"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    413,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/quick-summary",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getRefinedTranscriptUrl"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    429
+   ],
+   "method": "GET",
+   "path": "/api/v1/meetings/{id}/refined-transcript",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMeetingShareState"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/meetings/{id}/share",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "upsertMeetingShare"
+   ],
+   "auth": true,
+   "body_fields": [
+    "visibility"
+   ],
+   "expected_statuses": [],
+   "method": "PUT",
+   "path": "/api/v1/meetings/{id}/share",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "bulkAddMeetingShareRecipients"
+   ],
+   "auth": true,
+   "body_fields": [
+    "recipients"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/share/recipients",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteMeetingShareRecipient"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/meetings/{id}/share/recipients/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "assignSpeakerContact"
+   ],
+   "auth": true,
+   "body_fields": [
+    "refinedSpeakerId",
+    "contactId",
+    "current_job_id",
+    "expected_refined_uploaded_at"
+   ],
+   "expected_statuses": [
+    404,
+    409,
+    422,
+    429
+   ],
+   "method": "PUT",
+   "path": "/api/v1/meetings/{id}/speaker-contact",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMeetingStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meetings/{id}/status",
+   "query": [
+    "client_status"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "submitSummaryFeedback"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/summary-feedback",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "withdrawSummaryFeedback"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/meetings/{id}/summary-feedback/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "reassignMeetingTranscriptSpeakers"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    409,
+    422,
+    429
+   ],
+   "method": "PATCH",
+   "path": "/api/v1/meetings/{id}/transcript-speakers",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "splitMeetingTranscriptSpeaker"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404,
+    409,
+    422,
+    429
+   ],
+   "method": "POST",
+   "path": "/api/v1/meetings/{id}/transcript-speakers/split",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMemoryContext"
+   ],
+   "auth": true,
+   "body_fields": [
+    "context"
+   ],
+   "expected_statuses": [
+    403
+   ],
+   "method": "POST",
+   "path": "/api/v1/memory/context",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "syncNotes"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/notes/sync",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listNotetakerChats"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/notetaker-chats",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "uploadNotetakerChats"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/notetaker-chats/upload",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getNotetakerChatMessages"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "GET",
+   "path": "/api/v1/notetaker-chats/{id}/messages",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getNotifications"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/notification",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "archiveNotifications"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/notification/archive",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "archiveAllNotifications"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/notification/archive_all",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createNotification"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/notification/create",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendMobileDownloadLink"
+   ],
+   "auth": true,
+   "body_fields": [
+    "country_code",
+    "number"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/notification/send-ios",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getCheckoutSessionUrl"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/payment/create-checkout-session",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createEnterpriseCheckoutSession"
+   ],
+   "auth": true,
+   "body_fields": [
+    "plan",
+    "seats",
+    "add_billing_info"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/payment/create_enterprise_checkout_session",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getCustomerPortalUrl"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/payment/customer-portal",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "adoptEnterprise"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    404
+   ],
+   "method": "POST",
+   "path": "/api/v1/payment/enterprise/adopt",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "pricingByCurrency"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/payment/pricing/by-currency",
+   "query": [
+    "currency"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "pricingByIp"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/payment/pricing/by-ip",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getSubscription"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/payment/subscription",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "startSubscriptionWatch"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/payment/subscription-watch/start",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "changeSubscriptionCancellation"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/payment/subscription/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "switchPlan"
+   ],
+   "auth": true,
+   "body_fields": [
+    "plan"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/payment/switch-plan",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "uploadPolish"
+   ],
+   "auth": true,
+   "body_fields": [
+    "user_id",
+    "polish_records"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/polish/upload",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "applyPromoCode"
+   ],
+   "auth": true,
+   "body_fields": [
+    "code"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/promos/campaign/apply",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getPendingPromo"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/promos/campaign/pending",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getReferralsInfo"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/referral/",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "checkEligibility"
+   ],
+   "auth": true,
+   "body_fields": [
+    "dub_click_id",
+    "referrer_code",
+    "check_credits"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/referral/apply",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendInvites"
+   ],
+   "auth": true,
+   "body_fields": [
+    "emails"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/referral/refer",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "regenerateReferralCode"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/referral/regenerate",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getStudentChallengeLeaderboard"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/referral/student-challenge/leaderboard",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createAndSignInSandboxUser"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/sandbox-user/create-and-signin",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "destroySandboxUser"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/sandbox-user/destroy",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listSkills"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [
+    403,
+    404,
+    429
+   ],
+   "method": "GET",
+   "path": "/api/v1/skills",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createSkill"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/skills",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteSkill"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/skills/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateSkill"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "PATCH",
+   "path": "/api/v1/skills/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "shareSkill"
+   ],
+   "auth": true,
+   "body_fields": [
+    "scope"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/skills/{id}/share",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendUserFeedback"
+   ],
+   "auth": true,
+   "body_fields": [
+    "to",
+    "body",
+    "attachments",
+    "comment",
+    "subject",
+    "imageData",
+    "imageType"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/support/image-feedback",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendInstructFeedback"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/support/instruct-feedback",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendPreLoginFeedback"
+   ],
+   "auth": false,
+   "body_fields": [
+    "body",
+    "name",
+    "email",
+    "comment",
+    "subject",
+    "imageData",
+    "imageType",
+    "platform"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/support/pre-login-feedback",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "deleteAccount"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/support/users",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "checkSync"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/sync/check",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "publishSyncTestEvent"
+   ],
+   "auth": true,
+   "body_fields": [
+    "user_id",
+    "event_type"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/sync/ws/admin/test-publish",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "joinTeam"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/teams/{id}/join",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "syncTodos"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/todos/sync",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "applyTransformSuggestion"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/transform/apply/suggestion",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getTransformSuggestions"
+   ],
+   "auth": true,
+   "body_fields": [
+    "content",
+    "count"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/transform/suggestions",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getVoiceProfilePrompts"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/transform/transforms-voice-prompts",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "listUnreadShares"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/unread-shares",
+   "query": [
+    "limit"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "markUnreadSharesAnnounced"
+   ],
+   "auth": true,
+   "body_fields": [
+    "meeting_ids"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/unread-shares/announced",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "markUnreadSharesRead"
+   ],
+   "auth": true,
+   "body_fields": [
+    "meeting_ids"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/unread-shares/read",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "revokeHipaaBaa"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "DELETE",
+   "path": "/api/v1/user/hipaa-baa",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getHipaaBaaStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/user/hipaa-baa",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "signHipaaBaa"
+   ],
+   "auth": true,
+   "body_fields": [
+    "legal_name"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/user/hipaa-baa",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getMcpConnection"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/user/mcp_connection",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "saveOnboardingAnswers"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/user/onboarding-answers",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getUserPreferences"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/user/preferences",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateUserPreferences"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/user/preferences",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getUserProfile"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/user/profile",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateUserProfile"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "PUT",
+   "path": "/api/v1/user/profile",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "registerDevice"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/user/register_device",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getRegisteredDevices"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/user/registered_devices",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getContext"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/user_context",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "updateContext"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "PUT",
+   "path": "/api/v1/user_context",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "uploadUserVoicePreferences"
+   ],
+   "auth": true,
+   "body_fields": [
+    "voice_preferences"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/user_voice_preferences/upload",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "pollDeviceCode"
+   ],
+   "auth": false,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/device/poll",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getGeoRegion"
+   ],
+   "auth": false,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/geo",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getContextStats"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/history/context-stats",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "reportTranscript"
+   ],
+   "auth": true,
+   "body_fields": [
+    "userEmail",
+    "transcriptEntityId",
+    "status",
+    "asrText",
+    "formattedText",
+    "serverFinalizedText",
+    "pastedText",
+    "feedback",
+    "audio",
+    "logs",
+    "usedFallbackAsr",
+    "usedFallbackFormatting",
+    "architecture",
+    "region",
+    "imageData",
+    "imageName",
+    "imageType",
+    "selectedLanguages"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/history/report",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getUserStats"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/history/stats",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getEnterpriseUserStats"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/history/stats/enterprise",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getEnterprisePodiums"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/history/stats/enterprise/podiums",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getEnterpriseWeeklyRanks"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/history/stats/enterprise/weekly-ranks",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "uploadHistory"
+   ],
+   "auth": true,
+   "body_fields": [
+    "history"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/history/upload",
+   "query": [
+    "<computed>"
+   ],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "transcribeOpenAI"
+   ],
+   "auth": true,
+   "body_fields": [
+    "audio",
+    "language",
+    "prompt"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/asr",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "transcribeOpenAIAudioChunks"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/asr_audio_chunks",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "chat"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/chat",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "checkSensibility"
+   ],
+   "auth": true,
+   "body_fields": [
+    "transcript",
+    "before_text",
+    "after_text",
+    "app_context"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/check_sensibility",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "classifyIntent"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/classify_intent",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "commandMode"
+   ],
+   "auth": true,
+   "body_fields": [
+    "full_text",
+    "selected_text",
+    "instruction"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/command_mode",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "commandModeRoute"
+   ],
+   "auth": true,
+   "body_fields": [
+    "full_text",
+    "selected_text",
+    "instruction"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/command_mode_route",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "completion"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/completion",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "extractProperNouns"
+   ],
+   "auth": true,
+   "body_fields": [
+    "textbox_text"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/extract_asr_words",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "extractEditedWords"
+   ],
+   "auth": true,
+   "body_fields": [
+    "potential_words",
+    "candidates",
+    "source"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/extract_edited_words",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "formatNonEnglish"
+   ],
+   "auth": true,
+   "body_fields": [
+    "app_type",
+    "content",
+    "detected_language",
+    "user_languages"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/format_non_english",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "formatEnglish"
+   ],
+   "auth": true,
+   "body_fields": [
+    "model_name",
+    "content"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/formatting",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "instructMode"
+   ],
+   "auth": true,
+   "body_fields": [
+    "instruction",
+    "screen_context",
+    "provider_config",
+    "user_voice_preference",
+    "session_history",
+    "selected_text",
+    "before_text",
+    "after_text",
+    "app_name",
+    "app_url"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/instruct_mode",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "extractProperNounsFromScreenCapture"
+   ],
+   "auth": true,
+   "body_fields": [
+    "image"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/ocr",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "polishText"
+   ],
+   "auth": true,
+   "body_fields": [
+    "selected_text",
+    "instructions",
+    "provider_config",
+    "writing_samples",
+    "custom_prompt",
+    "user_voice_preference"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/polish_text",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "createVoiceProfile"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/llm/voice_profile",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "fetchLatestVoiceProfile"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/llm/voice_profile/latest",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "fetchVoiceProfileWithStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/llm/voice_profile{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendMicQuizEmail"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/marketing/mic-quiz/email-results",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendMicQuizV2Email"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/marketing/mic-quiz/email-results-v2",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "warmup"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/warmup",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "requestFullSeat"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "<computed: Ne.SEAT_REQUESTS_ENDPOINT>",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "startUsageDataErasure"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "<computed: Ne.USAGE_DATA_ERASURE_SELF_ENDPOINT>",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getTeamDictionary"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "<computed: e>",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "sendConnectorAction",
+    "postConsentNoticeRequest"
+   ],
+   "auth": true,
+   "body_fields": [
+    "legal_name"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "<computed: e>",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getUsageDataErasureStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "<computed: n",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "completeOnboarding"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "<computed: s>",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "claimTrialExtension"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "<computed: t>",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getFullSeatRequest"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "{id}/me",
+   "query": [],
+   "streaming": false
+  }
+ ],
+ "hosts": [
+  "https://admin.wisprflow.ai/app/settings/organization",
+  "https://admin.wisprflow.ai/app/users",
+  "https://api-east.wisprflow.ai",
+  "https://api.wisprflow.ai",
+  "https://aria-web.wispr.ai",
+  "https://auth-api.wisprflow.com",
+  "https://cdn.wisprflow.com",
+  "https://cloud.flowvoice.ai",
+  "https://cloud.wisprflow.ai",
+  "https://dl.wisprflow.com",
+  "https://docs.wisprflow.ai",
+  "https://inference-info.wisprflow.com/dictation_url.txt",
+  "https://notes.wisprflow.ai",
+  "https://ph.wisprflow.ai",
+  "https://staging.aria-web.wispr.ai",
+  "https://www.wisprflow.ai/privacy-policy",
+  "wss://api-east.wisprflow.ai",
+  "wss://api.wisprflow.ai"
+ ],
+ "other_paths": [
+  {
+   "app_functions": [
+    "sendGmailAction"
+   ],
+   "path": "/api/v1/automations/actions/gmail/send"
+  },
+  {
+   "app_functions": [
+    "getContact",
+    "updateContact"
+   ],
+   "path": "/api/v1/contacts/{contact_id}"
+  },
+  {
+   "app_functions": [
+    "requestDataExport",
+    "getDataExportStatus"
+   ],
+   "path": "/api/v1/data-export"
+  },
+  {
+   "app_functions": [
+    "cancelDataExport"
+   ],
+   "path": "/api/v1/data-export/cancel"
+  },
+  {
+   "app_functions": [
+    "getTeamDictionary"
+   ],
+   "path": "/api/v1/dictionary/shared"
+  },
+  {
+   "app_functions": [
+    "claimConsentNotice"
+   ],
+   "path": "/api/v1/enterprise/consent/notice/claim"
+  },
+  {
+   "app_functions": [
+    "confirmConsentNotice"
+   ],
+   "path": "/api/v1/enterprise/consent/notice/confirm"
+  },
+  {
+   "app_functions": [
+    "releaseConsentNotice"
+   ],
+   "path": "/api/v1/enterprise/consent/notice/release"
+  },
+  {
+   "app_functions": [
+    "getMyDepartmentId"
+   ],
+   "path": "/api/v1/enterprise/seat-requests"
+  },
+  {
+   "app_functions": [
+    "Jc"
+   ],
+   "path": "/api/v1/internal/labs/extensions"
+  },
+  {
+   "app_functions": [
+    "connection"
+   ],
+   "path": "/api/v1/internal/labs/extensions/token"
+  },
+  {
+   "app_functions": [
+    "getFirefliesImportCatalog"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/catalog{id}"
+  },
+  {
+   "app_functions": [
+    "connectFirefliesImport"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/connect"
+  },
+  {
+   "app_functions": [
+    "getFirefliesImportConnection"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/connection"
+  },
+  {
+   "app_functions": [
+    "disconnectFirefliesImport"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/disconnect"
+  },
+  {
+   "app_functions": [
+    "confirmFirefliesImportRun"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/runs"
+  },
+  {
+   "app_functions": [
+    "getFirefliesImportRun"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/runs/{id}"
+  },
+  {
+   "app_functions": [
+    "cancelFirefliesImportRun"
+   ],
+   "path": "/api/v1/meeting-import/fireflies/runs/{id}/cancel"
+  },
+  {
+   "app_functions": [
+    "getZoomImportCatalog"
+   ],
+   "path": "/api/v1/meeting-import/zoom/catalog{id}"
+  },
+  {
+   "app_functions": [
+    "connectZoomImport"
+   ],
+   "path": "/api/v1/meeting-import/zoom/connect"
+  },
+  {
+   "app_functions": [
+    "getZoomImportConnection"
+   ],
+   "path": "/api/v1/meeting-import/zoom/connection"
+  },
+  {
+   "app_functions": [
+    "disconnectZoomImport"
+   ],
+   "path": "/api/v1/meeting-import/zoom/disconnect"
+  },
+  {
+   "app_functions": [
+    "confirmZoomImportRun"
+   ],
+   "path": "/api/v1/meeting-import/zoom/runs"
+  },
+  {
+   "app_functions": [
+    "getZoomImportRun"
+   ],
+   "path": "/api/v1/meeting-import/zoom/runs/{id}"
+  },
+  {
+   "app_functions": [
+    "cancelZoomImportRun"
+   ],
+   "path": "/api/v1/meeting-import/zoom/runs/{id}/cancel"
+  },
+  {
+   "app_functions": [
+    "summaryLanguageCall"
+   ],
+   "path": "/api/v1/meetings/shared/{id}/summary-language"
+  },
+  {
+   "app_functions": [
+    "n"
+   ],
+   "path": "/api/v1/meetings/{id}/audio-uploads/{id}"
+  },
+  {
+   "app_functions": [
+    "getLiveTranscriptUploadUrl"
+   ],
+   "path": "/api/v1/meetings/{id}/live-transcript/upload-url"
+  },
+  {
+   "app_functions": [
+    "getMeetingRefineCanaryDiagnostics"
+   ],
+   "path": "/api/v1/meetings/{id}/refine/canary-diagnostics"
+  },
+  {
+   "app_functions": [
+    "getMeetingStatus"
+   ],
+   "path": "/api/v1/meetings/{id}/refine/reset"
+  },
+  {
+   "app_functions": [
+    "sendMeetingReport"
+   ],
+   "path": "/api/v1/meetings/{id}/report"
+  },
+  {
+   "app_functions": [
+    "getSpeakerObservationsUploadUrl"
+   ],
+   "path": "/api/v1/meetings/{id}/speaker-observations/upload-url"
+  },
+  {
+   "app_functions": [
+    "summaryLanguageCall"
+   ],
+   "path": "/api/v1/meetings/{id}/summary-language"
+  },
+  {
+   "app_functions": [
+    "getMeetingUploadUrl"
+   ],
+   "path": "/api/v1/meetings/{id}/upload-url"
+  },
+  {
+   "app_functions": [
+    "assignSpeakerContact"
+   ],
+   "path": "/api/v1/meetings/{meeting_id}/speaker-contact"
+  },
+  {
+   "app_functions": [
+    "getNotetakerChatMessages"
+   ],
+   "path": "/api/v1/notetaker-chats/{chat_id}/messages"
+  },
+  {
+   "app_functions": [
+    "cancelDataExport"
+   ],
+   "path": "/api/v1/support/usage-data-erasure/self"
+  },
+  {
+   "app_functions": [
+    "dt"
+   ],
+   "path": "/api/v1/sync/ws"
+  },
+  {
+   "app_functions": [
+    "connectWithToken"
+   ],
+   "path": "/api/v1/sync/ws/meeting"
+  },
+  {
+   "app_functions": [
+    "applyTransformDynamicStream"
+   ],
+   "path": "/api/v1/transform/apply/dynamic/stream"
+  },
+  {
+   "app_functions": [
+    "applyTransformStream"
+   ],
+   "path": "/api/v1/transform/apply/stream"
+  },
+  {
+   "app_functions": [
+    "claimTrialExtension"
+   ],
+   "path": "/api/v1/user/claim_trial_extension"
+  },
+  {
+   "app_functions": [
+    "completeOnboarding"
+   ],
+   "path": "/api/v1/user/onboarding_complete"
+  },
+  {
+   "app_functions": [
+    "p"
+   ],
+   "path": "/api/v1/voice-actions/realtime"
+  },
+  {
+   "app_functions": [],
+   "path": "/api/v1/wispr-memory"
+  },
+  {
+   "app_functions": [
+    "C"
+   ],
+   "path": "/llm/dictation"
+  }
+ ]
+}

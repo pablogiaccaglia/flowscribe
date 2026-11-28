@@ -6,7 +6,9 @@ its progress, the decisions and the open questions live. Resume any session from
 
 ## Where things stand (28 Nov 2026)
 
-Phase 1 (bootstrap) is in progress. The protocol facts the work rests on are in
+Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phase 2 (extractor
+and inventory) is under way: the schema and the endpoint inventory are generated; headers, sockets, flags and
+the meeting-upload question remain. The protocol facts the work rests on are in
 [Protocol facts established](#protocol-facts-established).
 
 ## Decisions
@@ -52,15 +54,15 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | 1.1 | Local repo, src layout, pyproject, ruff, pytest, LICENSE, .gitignore, CLAUDE.md, STATUS.md | done | `uv sync` builds; `flowscribe --version` prints 0.1.0.dev0 |
 | 1.2 | `tools/check_tree.py`: refuse tokens, keys, audio and extracted code in tracked files | done | Planted fake JWT and real client ID both failed the check; clean tree passes |
 | 1.3 | Package skeleton imports; `uv sync`, `pytest`, `ruff` pass | done | 3 tests pass (ASAR reader on a built archive); ruff clean; app identifiers found on the Mac |
-| 1.4 | Create the public GitHub repo; first push after the tree check passes | todo | |
+| 1.4 | Create the public GitHub repo; first push after the tree check passes | done | https://github.com/pablogiaccaglia/flowscribe is PUBLIC, `main` pushed 28 Nov |
 
 ### Phase 2: extractor and inventory
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 2.1 | `tools/extract/asar.py`: read `app.asar` without npx, unpack to the cache folder | todo | |
-| 2.2 | Generate the complete `flow.proto` from the protobuf-ts definitions (messages, enums, service) | todo | |
-| 2.3 | Endpoint table: method, host, path, path params, body fields, calling function | todo | |
+| 2.1 | Read `app.asar` without npx (`src/flowscribe/appbundle.py`) | done | Reads the 1.6.1655 archive directly; unpacking to disk turned out unnecessary |
+| 2.2 | Generate the complete `flow.proto` from the protobuf-ts definitions (messages, enums, service) | done | `src/flowscribe/proto/flow_api.proto`: 36 messages, 14 enums, 2 RPCs, 0 unresolved; 70/70 prototype fields match; same 184 request bytes |
+| 2.3 | Endpoint table: method, host, path, path params, body fields, calling function | done | `docs/reference/generated/endpoints.json`: 211 calls with method; 55 further paths without a method yet (wrappers, sockets), resolved per area in phases 6-10 |
 | 2.4 | Headers the app sends on REST calls, and how each host is chosen | todo | |
 | 2.5 | Socket protocols: sync websocket, realtime voice actions, SSE stream endpoints | todo | |
 | 2.6 | Feature flags that change routing or behaviour | todo | |
@@ -181,6 +183,16 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   commit deadline"); 240 s pieces work. Model chosen by the server (`canto_2.0`).
 - **Fidelity.** On 6 English and 4 Italian history dictations, word similarity to the app's stored text was
   0.93-1.00 (final) and 0.93-1.00 (raw).
+
+## Findings to carry forward
+
+- **App version moves.** The app updated itself from 1.6.1631 to 1.6.1655 on 28 Nov during the work; the
+  extractor reads whatever is installed, and `uv run python -m tools.extract --check` shows when the committed
+  schema is stale.
+- **Unary `Transcribe`.** The service also has a unary `Transcribe(Request) returns (Response)`. It may avoid the
+  stream's commit deadline for long files; test it in phase 5.
+- **Possible device-code login.** `/device/poll` is called without auth; it may be a device-code sign-in, which
+  would simplify flowscribe's own login (phase 3).
 
 ## Open questions
 
