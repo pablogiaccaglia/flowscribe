@@ -6,13 +6,17 @@ its progress, the decisions and the open questions live. Resume any session from
 
 ## Where things stand (28 Nov 2026)
 
-Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phases 2-4
-(extractor, auth, transport) are done and live-checked. Phase 5 (dictation) is nearly done: the microphone
-helper and the Opus check remain. Phase 6 (text services) is done apart from the free-form transform. Phase 7
-(account reads) and phase 11 (CLI and MCP) are done; the README is written. Next: verify the GitHub install,
-then writes (phase 8) and the reference pages (phase 12). The end-to-end check on the 85-minute meeting recording matched the prototype at 0.983
-(formatted) and 0.987 (raw) word similarity. The protocol facts the work rests on are in
-[Protocol facts established](#protocol-facts-established).
+flowscribe 0.1.0 is released (https://github.com/pablogiaccaglia/flowscribe/releases/tag/v0.1.0). All phases
+are done apart from the items below, each recorded in its step row:
+
+- **5.2.** `flowscribe dictate` still needs one run with a real microphone and a person speaking.
+- **6.3.** The free-form transform validates but returns no steps; see [Open items](#open-items).
+- **8.1.** Writes beyond the dictionary and folders are reachable through `flow.api` but not live-tested.
+- **10.2.** The realtime voice-actions socket and the meeting evidence socket are not exercised.
+
+An independent review on 28 Nov found one high-severity issue (an unguarded account deletion) and several
+bugs; all are fixed, each with a regression test. Before the release, the 64 unit tests and the 13 live
+checks passed.
 
 ## Decisions
 
