@@ -75,6 +75,12 @@ class Flow:
     def folders(self) -> Folders:
         return Folders(self.rest)
 
+    def events(self, *, since: int | None = None, include_heartbeats: bool = False):
+        """Account change events as an async iterator (see `flowscribe.events`)."""
+        from flowscribe.events import account_events
+
+        return account_events(self.credentials, since=since, include_heartbeats=include_heartbeats)
+
     def close(self) -> None:
         self.rest.close()
 

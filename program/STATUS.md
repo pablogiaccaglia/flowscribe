@@ -140,7 +140,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 10.1 | Sync websocket (`sync/check`, `sync/ws`, meeting channel) | todo | |
+| 10.1 | Sync websocket (`sync/check`, `sync/ws`, meeting channel) | done | `flowscribe.events`, `flow.events()`, `flowscribe events`; live 28 Nov: subscribe → heartbeat, folder create/delete → 2 `folders.changed`; reconnect and resume tested on a local server. Meeting channel not exercised (needs a live recording) |
 | 10.2 | Realtime voice actions | todo | |
 
 ### Phase 11: CLI and MCP

@@ -4,8 +4,8 @@ Some Wispr Flow services push data as it happens instead of answering once. Acco
 evidence and realtime voice actions travel over websockets. Long text transforms and the device sign-in
 stream their answers as server-sent events. This page describes both, from the desktop app version
 1.6.1655. The frame vocabularies are extracted from the app's message handlers, and the full lists are in
-[generated/endpoints.json](generated/endpoints.json). The websockets have not been exercised live, and
-phase 10 of [program/STATUS.md](../../program/STATUS.md) covers that work.
+[generated/endpoints.json](generated/endpoints.json). The sync socket was exercised live on 28 Nov 2026,
+and the two others have not been (phase 10 of [program/STATUS.md](../../program/STATUS.md)).
 
 ## Connecting
 
@@ -22,8 +22,12 @@ subprotocols, `access_token` and then the token itself, so the handshake carries
 ## The sync socket
 
 The server tells the client that something changed, and the client then fetches it with the matching REST
-call. The app keeps a watermark of the last sequence number it saw, and replays from there after a
-reconnect.
+call. After connecting, the client sends `{"type": "subscribe"}`, or `{"type": "subscribe", "since": <seq>}`
+to replay what it missed after a reconnect. It then pings every 25 seconds with `{"type": "ping", "ts": ...}`.
+The app treats 60 seconds without a frame as a lost connection. Every event has `seq` and `ts` and the id of
+what changed. Live on 28 Nov 2026, a subscribe was answered with a `heartbeat`, and creating and deleting a
+folder produced two `folders.changed` events, each with a `folder_id`. In flowscribe these events are
+`flow.events()` and `flowscribe events`.
 
 Server events: `access.changed`, `automations.changed`, `calendar.changed`,
 `enterprise.membership_changed`, `enterprise.settings_changed`, `enterprise.subscription_changed`,

@@ -168,6 +168,28 @@ def cleanup_tests(args):
         print("nothing to clean up", file=sys.stderr)
 
 
+def events(args):
+    """Print account change events as JSON lines until interrupted."""
+    import asyncio
+
+    from flowscribe.auth import Credentials
+    from flowscribe.events import account_events
+
+    async def run() -> None:
+        stream = account_events(
+            Credentials(args.source), since=args.since, include_heartbeats=args.heartbeats
+        )
+        async for event in stream:
+            if not args.type or event.get("type") in args.type:
+                print(json.dumps(event, ensure_ascii=False), flush=True)
+
+    try:
+        asyncio.run(run())
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 @_guard
 def account(args):
     f = _flow(args)
@@ -279,6 +301,12 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     p.add_argument("--dry-run", action="store_true", help="only list what would be removed")
     p.set_defaults(func=cleanup_tests)
+
+    p = sub.add_parser("events", help="print account change events (notes, meetings, folders, ...) live")
+    p.add_argument("--since", type=int, help="replay events after this sequence number")
+    p.add_argument("--type", action="append", help="only this event type, such as notes.changed (repeatable)")
+    p.add_argument("--heartbeats", action="store_true", help="also print the server's heartbeats")
+    p.set_defaults(func=events)
 
     p = sub.add_parser(
         "api",
