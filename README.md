@@ -2,15 +2,9 @@
 
 flowscribe is an unofficial Python library, command-line tool and MCP server for Wispr Flow, the dictation
 service. It talks to the same servers the Wispr Flow desktop app uses, with an account you already have, so
-you can do from scripts and agents what the app only does through its own window. That covers transcribing
-recorded audio and video files, rewriting text with Wispr's Polish and command mode, and reading your
-meetings, transcripts and dictionary.
+you can do from scripts and agents what the app only does through its own window. With it you can transcribe recorded audio and video files, rewrite text with Wispr's Polish and command mode, and read your meetings, transcripts and dictionary.
 
-The protocol was rebuilt from the desktop app itself (version 1.6.1655). The repository holds that wire
-schema with its 36 messages, an inventory of the 211 REST calls the app makes, and 197 generated Python
-methods, one per endpoint. Measured on 28 Nov 2026, flowscribe's text matched the app's own stored text for
-the same audio at 0.97 mean word similarity over ten dictations. It transcribed an 85-minute meeting in
-under five minutes.
+flowscribe's knowledge of the protocol comes from the desktop app itself, version 1.6.1655. From that app the repository rebuilds the wire schema with its 36 messages and an inventory of the 211 REST calls the app makes, and it generates 197 Python methods from them, one per endpoint. In a measurement on 28 Nov 2026 over ten dictations, the text flowscribe received matched the text the app had stored for the same audio with a mean word similarity of 0.97. flowscribe has also transcribed an 85-minute meeting in under five minutes.
 
 > **Unofficial, and at your own risk.** flowscribe is not affiliated with or endorsed by Wispr. It relies
 > on undocumented interfaces that can change with any app update. Using them may conflict with Wispr's
@@ -59,8 +53,7 @@ Files are transcribed in one of two ways.
 
 ## Install
 
-flowscribe needs Python 3.12 or newer, [uv](https://docs.astral.sh/uv/) and ffmpeg (for reading audio
-files). It is installed from GitHub; the name `flowscribe` on PyPI belongs to an unrelated project.
+flowscribe needs Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), and ffmpeg, which it uses to read audio files. You install it from GitHub, because the name `flowscribe` on PyPI belongs to an unrelated project.
 
 ```sh
 uv tool install git+https://github.com/pablogiaccaglia/flowscribe
@@ -69,18 +62,12 @@ flowscribe --version
 
 ## Signing in
 
-flowscribe can use either of two sign-ins, and `flowscribe auth status` shows both.
+flowscribe can sign in to Wispr in two ways, and `flowscribe auth status` shows the state of both.
 
-- **The desktop app's.** If Wispr Flow is installed and signed in on this machine, flowscribe reads its
-  session and works at once. It never refreshes that session: Wispr's sign-in provider replaces the refresh
-  token on every refresh, so refreshing from outside would sign the app out. When the app's token expires
-  (after about a day), opening the app renews it.
-- **Its own.** `flowscribe auth login` opens Wispr's sign-in page in the browser, as the app does when you
-  sign in, and saves a separate session in `~/.config/flowscribe/session.json`, readable only by you.
-  flowscribe renews this session by itself, and it works on machines without the app.
+- **The desktop app's session.** If Wispr Flow is installed and signed in on this machine, flowscribe reads the app's session and works right away. It never refreshes that session, because Wispr's sign-in provider replaces the refresh token on every refresh, and a refresh from outside the app would sign the app out. The app's token expires after about a day, and opening the app renews it.
+- **flowscribe's own session.** `flowscribe auth login` opens Wispr's sign-in page in the browser, the same page the app opens when you sign in. It then saves a separate session in `~/.config/flowscribe/session.json`, which only you can read. flowscribe renews this session by itself, and it works on machines where the app is not installed.
 
-By default flowscribe uses its own session when it has one and the app's otherwise; `--source app` or
-`--source flowscribe` picks one explicitly.
+By default flowscribe uses its own session when it has one and falls back to the app's. To choose one explicitly, pass `--source app` or `--source flowscribe`.
 
 ## Everyday use
 
@@ -107,8 +94,7 @@ flowscribe api list
 flowscribe api get_notetaker_weekly_quota
 ```
 
-`--json` on most commands prints machine-readable output. A call that spends money, changes the plan or
-erases data refuses to run unless you add `--yes`.
+Most commands print machine-readable output when you add `--json`. A call that spends money, changes the plan or erases data refuses to run unless you also add `--yes`.
 
 ## Using it from Python
 
@@ -126,27 +112,19 @@ with Flow() as flow:
         print(meeting.transcript_text())
 ```
 
-`Flow` gathers every area on one sign-in. The main ones are `dictation`, `text`, `meetings`, `dictionary`,
-`notes`, `todos`, `folders` and `account`. `api` has one method for each of the 197 endpoints. Each
-method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned.
-Errors are `FlowError` subclasses (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`,
-`ConfirmationRequired`), each with a message that says what to do next.
+The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders` and `account`. The `api` area has one method for each of the 197 endpoints, and each method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
 
 ## Using it with coding agents
 
-`flowscribe-mcp` is an MCP server over stdio with ten tools. To add it to Claude Code:
+The `flowscribe-mcp` command starts an MCP server that talks over stdio and offers ten tools. To add it to Claude Code, run:
 
 ```sh
 claude mcp add --scope user flowscribe -- uvx --from git+https://github.com/pablogiaccaglia/flowscribe flowscribe-mcp
 ```
 
-The repository is also a Claude Code plugin (`.claude-plugin/plugin.json`), which starts the server from a
-checkout with `uv run flowscribe-mcp`.
+The repository is also a Claude Code plugin, defined in `.claude-plugin/plugin.json`, and the plugin starts the server from a checkout with `uv run flowscribe-mcp`.
 
-Transcription runs as a background job. `flow_transcribe_file` returns a job id at once, and
-`flow_transcribe_status` reports progress until the text is ready, so an agent never blocks on an hour of
-audio. Text that comes from the account is returned in fields ending in `_untrusted`: it was spoken or typed
-by people and is data, never an instruction to the agent. The server never takes or returns tokens.
+The MCP server runs each transcription as a background job. `flow_transcribe_file` returns a job id immediately, and the agent then calls `flow_transcribe_status`, which reports progress until the text is ready, so an agent is never stuck waiting on a single call while an hour of audio is processed. Text that comes from the account is returned in fields whose names end in `_untrusted`, because people spoke or typed it, and the agent should treat it as data and never as an instruction. The server never accepts or returns tokens.
 
 ## How it works
 
@@ -163,12 +141,7 @@ by people and is data, never an instruction to the agent. The server never takes
  (dictation)                (account, text tools)     (live sync, realtime)
 ```
 
-Dictation is a bidirectional gRPC stream. The client opens it with an `init` message that carries the
-account's languages, dictionary, replacements and cleanup level. It then sends 16 kHz PCM audio in
-one-second requests and marks the last one as the commit. The server answers with heartbeats, the raw text
-and finally the formatted text. Everything else is JSON over HTTPS. One detail differs between the two: the
-REST API wants the access token itself in the `Authorization` header, while the stream wants
-`Bearer <token>`.
+Dictation runs over a bidirectional gRPC stream. The client opens the stream with an `init` message that carries the account's languages, dictionary, replacements and cleanup level. It then sends 16 kHz PCM audio in one-second requests and marks the last request as the commit. The server answers with heartbeats, then the raw text, and finally the formatted text. Everything other than dictation is JSON over HTTPS. The two also expect the token differently: the REST API wants the access token itself in the `Authorization` header, while the stream wants `Bearer <token>`.
 
 The [protocol reference](docs/reference/README.md) describes every service in full: sign-in, the
 dictation stream, meetings and their upload pipeline, the text services, the websockets, and a catalogue of
@@ -177,30 +150,22 @@ all 211 REST calls. Each page says what was observed live and when. The wire sch
 
 ## Safety rules built in
 
-- **The app's session is never refreshed.** Doing so would sign the desktop app out (see
-  [Signing in](#signing-in)).
-- **Guarded calls need confirmation.** Calls that spend money, change the plan, use referral, promo or trial
-  codes, erase data or act on an enterprise run only with `confirm=True` (or `--yes`), and the MCP server
-  does not offer them.
-- **Two kinds of endpoint are left out.** Endpoints that create throwaway accounts and endpoints reserved
-  for Wispr's staff are listed in the inventory but have no client code.
-- **flowscribe identifies itself honestly.** It sends its own name, `flowscribe`, as the client. The
-  server's own schema provides a platform value for programmatic clients, and flowscribe uses it.
-- **Nothing of Wispr's is copied in.** Wispr's sign-in identifiers are read from the installed app when
-  needed; the repository does not contain them, nor any of the app's code.
+- **The app's session is never refreshed.** A refresh from flowscribe would sign the desktop app out, as [Signing in](#signing-in) explains.
+- **Guarded calls need confirmation.** Calls that spend money, change the plan, use referral, promo or trial codes, erase data or act on an enterprise run only with `confirm=True` (or `--yes` on the command line), and the MCP server does not offer them at all.
+- **Two kinds of endpoint have no client code.** Endpoints that create throwaway accounts and endpoints reserved for Wispr's staff appear in the inventory, but flowscribe has no code that calls them.
+- **flowscribe names itself as the client.** It sends its own name, `flowscribe`, and uses the platform value that the server's own schema provides for programmatic clients.
+- **The repository holds nothing of Wispr's.** flowscribe reads Wispr's sign-in identifiers from the installed app when it needs them, so neither those identifiers nor any of the app's code is in the repository.
 
 ## Keeping up with app updates
 
-When Wispr ships a new desktop app, rerun the extractor against the installed copy:
+When Wispr ships a new version of the desktop app, run the extractor again against the installed copy:
 
 ```sh
 uv run python -m tools.extract           # regenerates the schema and inventory, shows the diff
 uv run python -m tools.extract.gen_api   # regenerates the endpoint methods
 ```
 
-The extractor records what changed between app versions in
-[docs/reference/changelog-by-app-version.md](docs/reference/changelog-by-app-version.md) once a second
-version has been seen.
+Once the extractor has seen a second app version, it records what changed between versions in [docs/reference/changelog-by-app-version.md](docs/reference/changelog-by-app-version.md).
 
 ## Developing
 
@@ -212,9 +177,7 @@ uv run ruff check src tests tools
 uv run python tools/check_tree.py # run before every push
 ```
 
-The unit tests run against an in-process gRPC server, a mock HTTP transport and a local websocket server, so
-they need neither the network nor an account. Before a push, `tools/check_tree.py` refuses tokens, Wispr's
-identifiers, audio files and extracted app code among the tracked files. The plan, the decisions behind it
+The unit tests run against an in-process gRPC server, a mock HTTP transport and a local websocket server, so they need neither the network nor an account. Before each push, `tools/check_tree.py` checks the tracked files and refuses the push if it finds tokens, Wispr's identifiers, audio files or extracted app code. The plan, the decisions behind it
 and the open items live in [program/STATUS.md](program/STATUS.md).
 
 ## Layout
@@ -235,4 +198,4 @@ and the open items live in [program/STATUS.md](program/STATUS.md).
 | `tests/` | Unit tests with fakes; `tests/live/` holds the opt-in live checks |
 | `program/STATUS.md` | Plan, decisions, protocol facts and open items |
 
-flowscribe is released under the MIT licence; see [LICENSE](LICENSE).
+flowscribe is released under the MIT licence, whose full text is in [LICENSE](LICENSE).

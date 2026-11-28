@@ -1,10 +1,10 @@
 # Text services
 
 Besides transcription, Wispr Flow offers a set of text tools. The app uses them to rewrite a selection, to
-act on a spoken instruction, to format raw dictation and to run its assistant. Each tool is one REST call
-that takes text and returns text, and none of them changes data stored in the account. The required fields
-below come from the server's validation answers, and every answer shape was observed live on
-28 Nov 2026 (app version 1.6.1655).
+act on a spoken instruction, to format raw dictation and to run its assistant. Each tool is a single REST call
+that takes text and returns text, and none of them changes the data stored in the account. The required
+fields in the table come from the server's own validation responses. Every response shape was observed in
+live calls on 28 Nov 2026 with app version 1.6.1655.
 
 ## Overview
 
@@ -27,47 +27,50 @@ below come from the server's validation answers, and every answer shape was obse
 
 ## Polish
 
-Polish rewrites a selection. Its `instructions` field is an object of toggles,
-`{"default": {<label>: true|false}, "custom": {<free-text instruction>: true}}`. The app ships five default
-toggles switched on ("Make more concise", "Reword for clarity", "Reorder for readability", "Add structure
-for readability", "Maintain your tone") and two switched off ("Clarify main point", "Refine phrasing for
-impact"). A person's own instructions go under `custom`. With empty objects the server applies its default
-cleanup.
+Polish rewrites a selection. The `instructions` field is an object of toggles with the shape
+`{"default": {<label>: true|false}, "custom": {<free-text instruction>: true}}`. The app ships with five
+default toggles switched on ("Make more concise", "Reword for clarity", "Reorder for readability", "Add
+structure for readability", "Maintain your tone") and two switched off ("Clarify main point", "Refine
+phrasing for impact"). Instructions that the user writes go under `custom`. When both objects are empty,
+the server applies its default cleanup.
 
-On 28 Nov the answer reported `used_provider: {kind: "openai", model: "gpt-5-nano"}`. With the custom
-instruction "Translate into Italian", the same request translated the text in one of two calls and left it
-in English in the other. A custom instruction is therefore a hint that the model may not follow.
+On 28 Nov the response named its model as `used_provider: {kind: "openai", model: "gpt-5-nano"}`. The same
+request with the custom instruction "Translate into Italian" was sent twice. One call translated the text
+and the other left it in English, so the model does not reliably follow a custom instruction.
 
 ## Transforms
 
-Transforms rewrite named blocks of text. `content` is `{"editable": [...], "read_only": [...]}`, and each
-block is `{name, description, content}`. `trajectory` is a list of items tagged by `kind`, one of
-`user_prompt`, `chat`, `rewrite`, `replace` and `new_tab`. A `user_prompt` item carries the instruction in
-`message`.
+Transforms rewrite named blocks of text. The request puts them in a `content` field of the form
+`{"editable": [...], "read_only": [...]}`, and each block has the shape `{name, description, content}`. The
+`trajectory` field is a list of items, and each item's `kind` is one of `user_prompt`, `chat`, `rewrite`,
+`replace` and `new_tab`. A `user_prompt` item carries the instruction in its `message` field.
 
-`apply/suggestion` applies one of the server's suggestions by id, such as `concise`, with an empty
-trajectory. On 28 Nov it returned `steps: [{kind: "rewrite", documents: [{name, text}]}]` with the
-shortened block.
+The `apply/suggestion` call applies one of the server's suggestions, chosen by its id (such as `concise`),
+and takes an empty trajectory. On 28 Nov it returned the shortened block as
+`steps: [{kind: "rewrite", documents: [{name, text}]}]`.
 
-`apply/dynamic/stream` is the free-form variant. It answers with server-sent events and ends with
-`event: result`, whose data is `{steps, ...}` (see [sockets.md](sockets.md#server-sent-events)). On
-28 Nov it validated a request with one block and one `user_prompt` but returned no steps, with and without
-a `source` field. Why is not known. The candidates are an account flag, a block format only the app's
-scratchpad uses, or a field the app adds from the scratchpad's state.
+The `apply/dynamic/stream` call is the free-form variant. It answers with server-sent events, and the last
+event is `event: result`, whose data is `{steps, ...}` (the format is described in
+[sockets.md](sockets.md#server-sent-events)). On 28 Nov the server accepted a request with one block and one
+`user_prompt` item but returned no steps, both with and without a `source` field. The cause is unknown. It
+could be an account flag, a block format that only the app's scratchpad uses, or a field that the app fills
+in from the scratchpad's state.
 
 ## Completion and the demo chat
 
-`/llm/completion` forwards a chat completion to OpenRouter: `{"model", "messages", "max_tokens",
-"client_type": "OPENROUTER", "tools"}`. The app's extensions name four models,
+The `/llm/completion` call forwards a chat completion request to OpenRouter with the body `{"model", "messages", "max_tokens",
+"client_type": "OPENROUTER", "tools"}`. The app's extensions name four models:
 `google/gemini-3.5-flash`, `google/gemini-3.5-flash-lite`, `google/gemini-3-flash-preview` and
-`openai/gpt-oss-120b`. An unknown model gets HTTP 400 "Upstream LLM rejected the request".
+`openai/gpt-oss-120b`. A request that names an unknown model gets HTTP 400 "Upstream LLM rejected the request".
 
-`/llm/chat` is the onboarding demo, not a general chat. `workflow` is one of `slack_demo`, `whatsapp_demo`
-or `chat_gpt_demo`, and each message is `{speaker, message}`.
+The `/llm/chat` call runs the onboarding demo, and despite its name it is not a general chat endpoint. Its
+`workflow` field is one of `slack_demo`, `whatsapp_demo` or `chat_gpt_demo`, and each message has the shape
+`{speaker, message}`.
 
 ## Formatting raw dictation
 
-`/llm/format_non_english` formats raw text in a given language (`detected_language`, `user_languages`).
-On 28 Nov it returned Italian raw text punctuated and capitalised. `/llm/formatting` is the app's older
-English formatter, which names two fine-tuned models in its request. On 28 Nov it answered HTTP 500, so the
-models it names appear to be retired.
+The `/llm/format_non_english` call formats raw text in the language given by its `detected_language` and
+`user_languages` fields. On 28 Nov it took raw Italian text and returned it with punctuation and
+capitalisation. The `/llm/formatting` call is the app's older English formatter, and its request names two
+fine-tuned models. On 28 Nov it answered HTTP 500. The cause is not known, and one possible explanation is
+that the two models it names have been retired.

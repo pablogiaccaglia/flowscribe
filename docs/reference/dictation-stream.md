@@ -1,23 +1,19 @@
 # The dictation stream
 
-Every dictation in the Wispr Flow app is one bidirectional gRPC stream. The client sends the account's
-settings and then the audio, and the server answers with progress and finally the text. flowscribe uses the
-same stream to transcribe files. This page describes it as observed in app version 1.6.1655 and in live
-calls on 28 Nov 2026. The complete message definitions are in
-[flow_api.proto](../../src/flowscribe/proto/flow_api.proto), rebuilt from the app.
+The Wispr Flow app sends every dictation over one bidirectional gRPC stream. The client sends the account's settings and then the audio, and the server answers with progress messages and, at the end, the text. flowscribe transcribes files over the same stream. What this page describes was observed in app version 1.6.1655 and in live calls made on 28 Nov 2026. The complete message definitions, rebuilt from the app, are in
+[flow_api.proto](../../src/flowscribe/proto/flow_api.proto).
 
 ## Service and connection
 
-The service is `flow_api.v1.TranscriptionService`, with two methods.
+The service is `flow_api.v1.TranscriptionService`, and it has two methods.
 
 | Method | Kind | State |
 |---|---|---|
 | `TranscribeStream(stream Request) returns (stream Response)` | bidirectional | used by the app for every dictation |
 | `Transcribe(Request) returns (Response)` | unary | defined, but the server answers `UNIMPLEMENTED: only transcribe_stream is supported` (live, 28 Nov) |
 
-The host is `inference.wisprflow.com:443` over TLS. Before each dictation the app also fetches
-`https://inference-info.wisprflow.com/dictation_url.txt`. It accepts the host named there only if it is one
-of two allowed names, the default above or `wispr-ai-prod--prod-grpc-server-flowgrpcserver.us-east.modal.direct`.
+The app connects to `inference.wisprflow.com:443` over TLS. Before each dictation it also fetches
+`https://inference-info.wisprflow.com/dictation_url.txt`, which names a host. The app uses that host only if it is one of two allowed names: the default above or `wispr-ai-prod--prod-grpc-server-flowgrpcserver.us-east.modal.direct`.
 Each call carries two metadata entries:
 
 | Metadata | Value |
@@ -25,32 +21,23 @@ Each call carries two metadata entries:
 | `authorization` | `Bearer <access token>` (unlike the REST API, the prefix is required here) |
 | `disable-formatting` | `true` for raw text only, `false` for Wispr's formatting pass |
 
-Nothing else is needed. In particular, the Baseten keys and model ids that older clients sent are gone
-from version 1.6.
+A call needs no other metadata. Version 1.6 does not send the Baseten keys and model ids that older clients included.
 
 ## Request sequence
 
-A dictation is a series of `Request` messages, each with a `commit` value: `COMMIT_FALSE` (2) while more
-is coming, `COMMIT_TRUE` (1) on the last.
+A dictation is a series of `Request` messages. Each one carries a `commit` value, which is `COMMIT_FALSE` (2) while more messages are coming and `COMMIT_TRUE` (1) on the last one.
 
-1. **Init.** `Request{init, commit: FALSE}`. `init.metadata` identifies the request and the client;
-   `init.preferences` carries the account's settings (see [Account settings](#account-settings)).
-2. **Context, optional.** `Request{context}`: the app's name, URL and type, the text around the cursor,
-   and words read from the screen. These help the formatter continue in place.
-3. **Audio.** `Request{payload.audio_packets.items: [...]}`, where each item is 40 ms of 16 kHz mono 16-bit
-   PCM (1,280 bytes) when `metadata.audio_encoding` is `AUDIO_ENCODING_WAV`. The app also supports Opus
-   packets behind a feature flag. flowscribe sends 25 packets (one second) per request.
-4. **Commit.** The last audio request carries `commit: TRUE`, and the client then closes its side.
+1. **Init.** The client first sends `Request{init, commit: FALSE}`. Its `init.metadata` identifies the request and the client, and `init.preferences` carries the account's settings, which [Account settings](#account-settings) lists.
+2. **Context, optional.** A `Request{context}` gives the app's name, URL and type, the text around the cursor, and words read from the screen. The formatter uses them to continue the text in place.
+3. **Audio.** The audio follows as `Request{payload.audio_packets.items: [...]}`. When `metadata.audio_encoding` is `AUDIO_ENCODING_WAV`, each item is 40 ms of 16 kHz mono 16-bit PCM (1,280 bytes). The app can also send Opus packets, but only when a feature flag turns them on. flowscribe sends 25 packets (one second) per request.
+4. **Commit.** The last audio request carries `commit: TRUE`, and after it the client closes its side of the stream.
 
-`Metadata` requires three UUIDs: `user_id` (the account's), `session_id` (the app's session) and a fresh
-`request_id`. The server validates the UUID format. `client` names the client: the app sends
-`{name: "Wispr Flow", platform: PLATFORM_MACOS, version: 1.6.x}`. flowscribe sends
-`{name: "flowscribe", platform: PLATFORM_API, version: 0.1.x}`, and the server answered identically on
-28 Nov.
+`Metadata` requires three UUIDs, and the server rejects any value that is not in UUID format. `user_id` is the account's ID, `session_id` is the app's session, and `request_id` is a fresh UUID for each request. The `client` field names the client. The app sends `{name: "Wispr Flow", platform: PLATFORM_MACOS, version: 1.6.x}`, while flowscribe sends
+`{name: "flowscribe", platform: PLATFORM_API, version: 0.1.x}`. On 28 Nov the server answered flowscribe the same way it answers the app.
 
 ## Responses
 
-The server sends a stream of `Response` messages, each holding one of four things.
+The server answers with a stream of `Response` messages, and each message holds one of four fields.
 
 | Field | Content | When |
 |---|---|---|
@@ -59,24 +46,19 @@ The server sends a stream of `Response` messages, each holding one of four thing
 | `all_states` | A list of states | Not observed |
 | `result` | `output.plaintext`, `output.html`, `status`, `transcript_origin`, `format_skip_reason`, `audio_duration` | Once, at the end |
 
-`result.status` is `RESULT_STATUS_FORMATTED`, `RESULT_STATUS_RAW_TRANSCRIPT` (formatting disabled or
-skipped) or `RESULT_STATUS_ERROR`. `transcript_origin` names the model that answered. The server chooses it
-and the client cannot: on 28 Nov the history dictations came back as `canto_2.0` and a synthetic clip as
-`external`. The heartbeat's `audio_received_seconds` and the state's progress together show how much of the
-audio the server handled. flowscribe compares them with what it sent and warns when a piece falls short.
+`result.status` is `RESULT_STATUS_FORMATTED`, `RESULT_STATUS_RAW_TRANSCRIPT` when formatting was disabled or skipped, or `RESULT_STATUS_ERROR`. `transcript_origin` names the model that produced the text. The server picks this model, and the client has no way to choose it. On 28 Nov the dictations taken from the app's history came back as `canto_2.0`, and a synthetic clip came back as
+`external`. To see how much of the audio the server handled, read the heartbeat's `audio_received_seconds` together with the state's progress. flowscribe compares both values with the audio it sent and warns when the server handled less than flowscribe sent for a piece of the file.
 
 ## Limits
 
-- **Length.** A 606-second stream uploaded at full speed failed with `DEADLINE_EXCEEDED: no result received
-  within commit deadline`, and pieces of 240 seconds worked (28 Nov). flowscribe therefore cuts files at the
-  longest pause in each 240-second window.
-- **Speed.** An 85-minute meeting went through as 27 consecutive streams in 4 minutes 52 seconds.
-- **Fidelity.** On the ten most recent dictations stored by the app, re-sent through flowscribe, word
-  similarity to the app's own text was 0.981 for raw text and 0.967 for formatted text (28 Nov).
+- **Length.** On 28 Nov a 606-second stream uploaded at full speed failed with `DEADLINE_EXCEEDED: no result received
+  within commit deadline`, while 240-second pieces went through. For that reason flowscribe cuts each file at the longest pause in every 240-second window.
+- **Speed.** An 85-minute meeting was transcribed as 27 consecutive streams in 4 minutes 52 seconds.
+- **Fidelity.** On 28 Nov, flowscribe re-sent the ten most recent dictations stored by the app and compared its text with the app's own. Word similarity was 0.981 for raw text and 0.967 for formatted text.
 
 ## Account settings
 
-The app fills `init.preferences` from the account, and flowscribe reads the same values from the API.
+The app fills `init.preferences` from the account, and flowscribe reads the same values from the API endpoints in this table.
 
 | Preference field | Source |
 |---|---|
@@ -87,13 +69,11 @@ The app fills `init.preferences` from the account, and flowscribe reads the same
 | `style_config.editing_strength` | `preferences.auto_cleanup_level`: `high` → `MEDIUM`, `medium` → `LIGHT`, anything else → `VERBATIM` |
 | `style_config.general_style` | `preferences.personalization_styles`, used only when `personalizationOnboardingCompleted` is true; otherwise unspecified |
 
-The metadata's `user_id` is the profile's `user_id`, a UUID. `session_id` is any UUID the client keeps for
-its session.
+The metadata's `user_id` is the `user_id` from the profile, which is a UUID. `session_id` can be any UUID, as long as the client keeps it for the whole session.
 
 ## Feature flags that affect dictation
 
-These flags (see [feature-flags.md](feature-flags.md)) change how the app dictates. The account's values
-come from the flag service, and all of them ship turned off.
+The feature flags in this table change how the app dictates, and [feature-flags.md](feature-flags.md) describes them. The flag service supplies each account's values, and all of these flags ship turned off.
 
 | Flag key | Effect in the app |
 |---|---|
@@ -105,6 +85,4 @@ come from the flag service, and all of them ship turned off.
 
 ## A second route: one-call transcription
 
-`POST /llm/asr` with `{"audio": <base64 WAV>, "language": "en", "prompt": ""}` transcribes a whole file
-in one HTTP call and answers `{content, detected_language}`. The app uses it as a fallback when the stream
-fails. It worked on a 4-second clip on 28 Nov; its length limit has not been tested.
+The endpoint `POST /llm/asr` transcribes a whole file in one HTTP call. The client sends `{"audio": <base64 WAV>, "language": "en", "prompt": ""}`, and the server answers with `{content, detected_language}`. The app falls back to this endpoint when the stream fails. On 28 Nov it worked on a 4-second clip, but its length limit has not been tested yet.

@@ -1,10 +1,10 @@
 # Wispr Flow protocol reference
 
 This reference describes the services the Wispr Flow desktop app talks to: the dictation stream, the REST
-API with its streamed responses, the websockets, and the sign-in. It is written from the desktop app
-version 1.6.1655 for macOS and from live calls made on 28 Nov 2026 with one paid account. Wispr publishes
-no documentation for any of it. The app can change it with any update, so every page says which version
-and which observation a fact comes from.
+API with its streamed responses, the websockets, and the sign-in. Its facts come from version 1.6.1655 of
+the desktop app for macOS and from live calls made on 28 Nov 2026 with one paid account. Wispr publishes
+no documentation for any of these services, and the app can change them with any update, so every page
+says which app version and which observation each fact comes from.
 
 ## Pages
 
@@ -20,29 +20,29 @@ and which observation a fact comes from.
 | [changelog-by-app-version.md](changelog-by-app-version.md) | What changed between app versions (generated) |
 | [generated/](generated/) | The raw inventory, observed read structures and the app version they come from |
 
-The wire schema of the dictation service is [flow_api.proto](../../src/flowscribe/proto/flow_api.proto),
-rebuilt field for field from the app.
+The wire schema of the dictation service is in [flow_api.proto](../../src/flowscribe/proto/flow_api.proto),
+which was rebuilt field for field from the app.
 
 ## How the facts were obtained
 
-Every fact here comes from one of two sources, and each page keeps them apart.
+Every fact here comes from one of two sources, and each page keeps the two apart.
 
-- **The app's code.** The desktop app is an Electron program whose JavaScript ships in one archive. The
+- **The app's code.** The desktop app is an Electron program, and its JavaScript ships in one archive. The
   extractor in `tools/extract` reads that archive in place. It rebuilds the protobuf schema from the
-  descriptors the protobuf-ts library compiles in, and lists every REST call with the function that makes
-  it and the fields it sends.
-- **Live calls.** Requests made with a real account, recorded with the date. Read endpoints were probed
-  without parameters by `tools/probe_reads.py`, which keeps only the structure of each answer. Required
-  request fields were taken from the server's own validation messages: the backend rejects an incomplete
-  body with HTTP 422 and names each missing field. Write endpoints were exercised only on objects named
-  `flowscribe-test-…`, which were deleted afterwards.
+  descriptors that the protobuf-ts library compiles into the app, and it lists every REST call together
+  with the function that makes it and the fields it sends.
+- **Live calls.** These are requests made with a real account, each recorded with its date. A probe script,
+  `tools/probe_reads.py`, called the read endpoints without parameters and kept only the structure of each
+  answer. The required request fields come from the server's own validation messages, because the backend
+  rejects an incomplete body with HTTP 422 and names each missing field. Write endpoints were called only
+  on objects named `flowscribe-test-…`, and those objects were deleted afterwards.
 
-An endpoint counts as fully described when its method, host, path, request fields and authentication are
-known from the code, and its answer has either been seen live or is marked as not observed with the reason.
+An endpoint counts as fully described when the code gives its method, host, path, request fields and
+authentication, and its answer has either been seen live or is marked as not observed, with the reason.
 
 ## Conventions
 
-These hold across the REST API unless a page says otherwise.
+The REST API follows the conventions in the table below, except where a page says otherwise.
 
 | Topic | Convention |
 |---|---|
@@ -55,5 +55,5 @@ These hold across the REST API unless a page says otherwise.
 | Synced data | Notes, meetings and todos have no list endpoint. `POST …/sync` with the client's changes returns everything changed on the server (`pull`), a `sync_time` and a `next_cursor`. An empty list of changes makes it a pure read. |
 | Account text | Titles, notes, transcripts and dictionary words are user content. flowscribe's MCP server returns them in fields ending in `_untrusted`. |
 
-flowscribe follows these conventions in `src/flowscribe/transport/rest.py`. The account's plan and limits
-apply to every call exactly as they do in the app.
+The flowscribe REST client in `src/flowscribe/transport/rest.py` follows these conventions. Every call it
+makes is subject to the account's plan and limits, exactly as the same call from the app would be.
