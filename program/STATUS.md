@@ -8,8 +8,8 @@ its progress, the decisions and the open questions live. Resume any session from
 
 Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phases 2-4
 (extractor, auth, transport) are done and live-checked. Phase 5 (dictation) is nearly done: the microphone
-helper and the Opus check remain. Phase 6 (text services) is done apart from the free-form transform; phase 7
-(account reads) is next. The end-to-end check on the 85-minute meeting recording matched the prototype at 0.983
+helper and the Opus check remain. Phase 6 (text services) is done apart from the free-form transform. Phase 7
+(account reads) is done; next are the CLI and MCP server (phase 11), then writes (phase 8). The end-to-end check on the 85-minute meeting recording matched the prototype at 0.983
 (formatted) and 0.987 (raw) word similarity. The protocol facts the work rests on are in
 [Protocol facts established](#protocol-facts-established).
 
@@ -114,12 +114,12 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 7.1 | Profile, preferences, usage and quota, access | todo | |
-| 7.2 | Dictionary personal, team, shared | todo | |
-| 7.3 | Notes, todos, folders | todo | |
-| 7.4 | Meetings: list, transcript, refined transcript, summary, media, speakers | todo | |
-| 7.5 | Contacts, calendar, insights, memory and user context, skills, connectors | todo | |
-| 7.6 | Shares, notifications, data-export status | todo | |
+| 7.1 | Profile, preferences, usage and quota, access | done | `flow.account`; live 28 Nov |
+| 7.2 | Dictionary personal, team, shared | done | `flow.dictionary.list()` live (2 entries); team answered 404 (no team) |
+| 7.3 | Notes, todos, folders | done | Read by syncing with no local changes; live 28 Nov (0 notes, 0 todos, folders listed) |
+| 7.4 | Meetings: list, transcript, refined transcript, summary, media, speakers | done | `flow.meetings.list()` live: 8 meetings, 7 with speaker-labelled transcripts rendered via the speaker map |
+| 7.5 | Contacts, calendar, insights, memory and user context, skills, connectors | done | Generated `flow.api` methods (197); `tools/probe_reads.py`: 39 of 53 parameterless reads answer 200, rest 404/422/403 recorded |
+| 7.6 | Shares, notifications, data-export status | done | Same generated layer; `flow.account.data_export_status()` |
 
 ### Phase 8: account data, write paths
 
@@ -241,6 +241,16 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   `whatsapp_demo`, `chat_gpt_demo`); `/llm/asr` transcribes a base64 WAV in one call.
 - **Empty-body probing is only for compute endpoints.** An endpoint without required fields would run on
   `{}` (for example archiving every notification), so writes are learned from the app's code instead.
+
+- **Meetings.** `POST /api/v1/meetings/sync {meetings: []}` returns every meeting with its `summary`,
+  `notes`, `speaker_map` and `refined_transcript` inlined as JSON Lines (`{id, timestamp, text, speaker: {id,
+  source, name}}` per line). Speaker names: `speaker_map.assignments[<speaker id>].consensus` keys into
+  `speaker_map.people[...].name`. `GET meetings/{id}/refined-transcript` gives `{url, expires_at}`.
+- **Generated endpoint layer.** `tools/extract/gen_api.py` writes `src/flowscribe/api/endpoints.py`: 197
+  methods named after the app's functions. Guarded calls (payment, promos, referral, trial, erasure,
+  enterprise writes, seat requests, HIPAA agreement) need `confirm=True`.
+- **Default ordering decided (Claude):** CLI and MCP (phase 11) come before writes (phase 8), because they
+  make the finished read and dictation work usable; writes follow with the `flowscribe-test-` safeguards.
 
 ## Open items
 

@@ -1,0 +1,694 @@
+{
+ "app_version": "1.6.1655",
+ "note": "Structure only (field names and types); values are never recorded.",
+ "observed": "2026-11-28",
+ "reads": {
+  "/api/v1/access": {
+   "shape": {
+    "flags": {
+     "<map>": {
+      "enabled": "bool"
+     }
+    }
+   },
+   "status": 200
+  },
+  "/api/v1/calendar/events/batch": {
+   "detail": "list",
+   "status": 422
+  },
+  "/api/v1/calendar/prereads/agentic_sync": {
+   "shape": {
+    "agenticPrereads": [],
+    "nextCursor": null,
+    "serverTime": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/calendar/sync": {
+   "shape": {
+    "derivedTraits": {
+     "inferredNotetakerIntent": null,
+     "isMeetingBusyUser": null
+    },
+    "events": [],
+    "mirrorRevision": "int",
+    "nextCursor": null,
+    "recentHistoryIncluded": "bool",
+    "serverTime": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/connectors": {
+   "shape": {
+    "connectors": [
+     {
+      "blocked_by_enterprise": "bool",
+      "connected": "bool",
+      "connected_email": null,
+      "failure_reason": null,
+      "has_credential": "bool",
+      "has_write_scope": "bool",
+      "incomplete_scopes": "bool",
+      "key": "str",
+      "label": "str",
+      "needs_reauth": "bool"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "/api/v1/contacts/search": {
+   "shape": {
+    "contacts": [
+     {
+      "displayName": "str",
+      "email": "str",
+      "id": "str",
+      "isInMeeting": "bool",
+      "isSelf": "bool",
+      "is_invited": "bool",
+      "nameSource": "str",
+      "photoUrl": null
+     }
+    ],
+    "hasMore": "bool",
+    "rooms": []
+   },
+   "status": 200
+  },
+  "/api/v1/dictionary/personal": {
+   "shape": [
+    {
+     "created_at": "str",
+     "frequency_used": "int",
+     "id": "str",
+     "is_deleted": "bool",
+     "is_manual": "bool",
+     "is_snippet": "bool",
+     "last_used": null,
+     "modified_at": "str",
+     "replacement": null,
+     "replacement_html": null,
+     "source": "str",
+     "team_dictionary_id": "str",
+     "word": "str"
+    }
+   ],
+   "status": 200
+  },
+  "/api/v1/enterprise/": {
+   "shape": null,
+   "status": 200
+  },
+  "/api/v1/enterprise/domain-info": {
+   "shape": null,
+   "status": 200
+  },
+  "/api/v1/enterprise/invitations": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/api/v1/enterprise/invitations/my": {
+   "shape": {
+    "invitations": []
+   },
+   "status": 200
+  },
+  "/api/v1/enterprise/invite-link": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/api/v1/enterprise/join-requests": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/api/v1/enterprise/join-requests/my": {
+   "shape": [],
+   "status": 200
+  },
+  "/api/v1/enterprise/members": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/api/v1/folders": {
+   "shape": {
+    "folders": []
+   },
+   "status": 200
+  },
+  "/api/v1/folders/grant-targets": {
+   "shape": {
+    "allowed": "bool",
+    "departments": [],
+    "enterprise": null
+   },
+   "status": 200
+  },
+  "/api/v1/folders/meeting-rule-domain": {
+   "detail": "list",
+   "status": 422
+  },
+  "/api/v1/folders/meeting-rules": {
+   "detail": "Folder not found",
+   "status": 404
+  },
+  "/api/v1/insights": {
+   "shape": {
+    "current_streak": "int",
+    "desktop_total_apps_used": "int",
+    "desktop_total_dictionary_replacements": "int",
+    "desktop_total_words": "int",
+    "desktop_total_words_corrected": "int",
+    "desktop_usage": [
+     {
+      "category": "str",
+      "dictation_count": "int",
+      "key": "str",
+      "percentage": "float",
+      "word_count": "int"
+     }
+    ],
+    "longest_streak": "int",
+    "mobile_total_dictionary_replacements": "int",
+    "mobile_total_words": "int",
+    "mobile_total_words_corrected": "int",
+    "monthly_word_delta_percent": "float",
+    "previous_month_total_words": "int",
+    "total_words": "int",
+    "words_per_minute": "float",
+    "wpm_bucket_quantiles": [
+     "float"
+    ],
+    "wpm_buckets": [
+     "float"
+    ],
+    "wpm_percentile": "float"
+   },
+   "status": 200
+  },
+  "/api/v1/insights/heatmap": {
+   "shape": {
+    "account_created_at": "str",
+    "days": [
+     {
+      "date": "str",
+      "desktop_apps": {
+       "<map>": "int"
+      },
+      "desktop_words": "int",
+      "mobile_apps": null,
+      "mobile_words": "int"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "/api/v1/insights/meetings": {
+   "shape": {
+    "chart_meeting_count": "int",
+    "meeting_count": "int",
+    "top_people": [],
+    "topics": [],
+    "total_meeting_count": "int",
+    "total_recorded_ms": "int",
+    "weeks": [
+     {
+      "by_topic": {},
+      "partial": "bool",
+      "week_start": "str"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "/api/v1/learned-preferences": {
+   "detail": "list",
+   "status": 422
+  },
+  "/api/v1/linkedin/status": {
+   "shape": {
+    "connected": "bool",
+    "is_top_user": "bool",
+    "last_sync_at": null,
+    "linkedin_member_id_suffix": null,
+    "status": null
+   },
+   "status": 200
+  },
+  "/api/v1/me/active-cost-center": {
+   "detail": "No active team for caller",
+   "status": 404
+  },
+  "/api/v1/meetings/shared": {
+   "shape": {
+    "folder_leg_included": "bool",
+    "has_more": "bool",
+    "next_cursor": null,
+    "notes": []
+   },
+   "status": 200
+  },
+  "/api/v1/meetings/weekly-quota": {
+   "shape": {
+    "counted": "int",
+    "limit": "int",
+    "remaining": "int",
+    "resets_at": "str",
+    "week_started_at": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/notetaker-chats": {
+   "shape": {
+    "chats": [],
+    "next_cursor": null
+   },
+   "status": 200
+  },
+  "/api/v1/notification": {
+   "shape": {
+    "notifications": [
+     {
+      "created_at": "str",
+      "id": "str",
+      "ios_text": null,
+      "ios_title": null,
+      "is_archived": "bool",
+      "key": "str",
+      "platform_type": "str",
+      "text": "str",
+      "title": "str",
+      "type": "str"
+     }
+    ],
+    "total": "int",
+    "unread_count": "int"
+   },
+   "status": 200
+  },
+  "/api/v1/payment/customer-portal": {
+   "shape": {
+    "url": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/payment/pricing/by-currency": {
+   "detail": "list",
+   "status": 422
+  },
+  "/api/v1/payment/pricing/by-ip": {
+   "shape": {
+    "currency": "str",
+    "flag": null,
+    "ip": "str",
+    "location": {
+     "country_code": "str",
+     "country_name": "str",
+     "ip": "str"
+    },
+    "pricing": {
+     "FLOW_BUSINESS_MONTHLY": {
+      "currency_factor": "int",
+      "price": "int",
+      "price_id": "str",
+      "product_id": "str"
+     },
+     "FLOW_BUSINESS_YEARLY": {
+      "currency_factor": "int",
+      "price": "int",
+      "price_id": "str",
+      "product_id": "str"
+     },
+     "FLOW_PRO_MONTHLY": {
+      "currency_factor": "int",
+      "price": "int",
+      "price_id": "str",
+      "product_id": "str"
+     },
+     "FLOW_PRO_YEARLY": {
+      "currency_factor": "int",
+      "price": "int",
+      "price_id": "str",
+      "product_id": "str"
+     },
+     "FLOW_STUDENT_MONTHLY": {
+      "currency_factor": "int",
+      "price": "int",
+      "price_id": "str",
+      "product_id": "str"
+     },
+     "FLOW_STUDENT_YEARLY": {
+      "currency_factor": "int",
+      "price": "int",
+      "price_id": "str",
+      "product_id": "str"
+     },
+     "business_bundle": {
+      "monthly": {
+       "currency_factor": "int",
+       "price": "int",
+       "price_id": "str",
+       "product_id": "str"
+      },
+      "yearly": {
+       "currency_factor": "int",
+       "price": "int",
+       "price_id": "str",
+       "product_id": "str"
+      }
+     },
+     "business_dictation_only": {
+      "monthly": {
+       "currency_factor": "int",
+       "price": "int",
+       "price_id": "str",
+       "product_id": "str"
+      },
+      "yearly": {
+       "currency_factor": "int",
+       "price": "int",
+       "price_id": "str",
+       "product_id": "str"
+      }
+     },
+     "currency": "str"
+    }
+   },
+   "status": 200
+  },
+  "/api/v1/payment/subscription": {
+   "shape": {
+    "bonus_ends_at": null,
+    "cancel_at": null,
+    "cancel_at_period_end": "bool",
+    "created_at": "str",
+    "credits": "int",
+    "desktop_trial_given": "bool",
+    "display_amount": null,
+    "display_currency": null,
+    "display_currency_factor": null,
+    "grace_period_ends_at": null,
+    "growth_plan_variant": null,
+    "is_student": "bool",
+    "is_subscribed": "bool",
+    "mobile_trial_given": "bool",
+    "most_recent_enterprise_rejoinable": "bool",
+    "plan": "str",
+    "price_resolved": "bool",
+    "renews_at": "int",
+    "skip_default_trial": "bool",
+    "source_of_subscription": "str",
+    "status": "str",
+    "store": null,
+    "team_domain_status": "str",
+    "team_trial_given": "bool",
+    "tier": null,
+    "total_trial_days": "int",
+    "trial_ends_at": "int",
+    "trial_extension_days_claimed": "int"
+   },
+   "status": 200
+  },
+  "/api/v1/promos/campaign/pending": {
+   "shape": null,
+   "status": 200
+  },
+  "/api/v1/referral/": {
+   "shape": {
+    "referer_name": "str",
+    "referral_code": "str",
+    "referrals": []
+   },
+   "status": 200
+  },
+  "/api/v1/referral/student-challenge/leaderboard": {
+   "detail": "Not eligible for the student challenge leaderboard",
+   "status": 403
+  },
+  "/api/v1/skills": {
+   "shape": {
+    "skills": [
+     {
+      "category": "str",
+      "command": "str",
+      "contexts": [
+       "str"
+      ],
+      "created_at": null,
+      "created_by_name": null,
+      "description": "str",
+      "icon": "str",
+      "id": "str",
+      "instructions": "str",
+      "last_edited_by_name": null,
+      "modified_at": null,
+      "name": "str",
+      "scope": null,
+      "source": "str",
+      "version": "str"
+     }
+    ],
+    "team_skills": {
+     "can_share_company": "bool",
+     "company_max": "int",
+     "department_max": "int",
+     "supported": "bool"
+    },
+    "user_skills": {
+     "max": "int",
+     "supported": "bool"
+    }
+   },
+   "status": 200
+  },
+  "/api/v1/sync/check": {
+   "shape": {
+    "changed": [
+     "str"
+    ],
+    "client_region": "str",
+    "incident_status": null,
+    "timestamps": {
+     "agentic_prereads": "str",
+     "automations": "str",
+     "calendar": "str",
+     "enterprise": "str",
+     "entitlements": "str",
+     "folders": "str",
+     "learned_preferences": "str",
+     "meetings": "str",
+     "meetings_shared": "str",
+     "notes": "str",
+     "notetaker_policy": "str",
+     "notifications": "str",
+     "preferences": "str",
+     "subscription": "str",
+     "todos": "str"
+    },
+    "unchanged": [
+     "str"
+    ]
+   },
+   "status": 200
+  },
+  "/api/v1/transform/transforms-voice-prompts": {
+   "shape": {
+    "personal": null,
+    "team": null
+   },
+   "status": 200
+  },
+  "/api/v1/unread-shares": {
+   "shape": {
+    "has_more": "bool",
+    "items": []
+   },
+   "status": 200
+  },
+  "/api/v1/user/hipaa-baa": {
+   "shape": {
+    "signed": "bool"
+   },
+   "status": 200
+  },
+  "/api/v1/user/mcp_connection": {
+   "shape": {
+    "connections": []
+   },
+   "status": 200
+  },
+  "/api/v1/user/preferences": {
+   "shape": {
+    "modified_at": "str",
+    "onboarding_completed": "bool",
+    "onboarding_completed_platforms": [],
+    "preferences": {
+     "auto_cleanup_level": "str",
+     "canto2_introduced_at": "str",
+     "cloud_sync": "bool",
+     "email_locale": "str",
+     "fulfilled_intents": [],
+     "language_auto_add_blocked": [],
+     "local_data_policy": "str",
+     "notetaker_preference": {
+      "default_note_visibility": "str",
+      "notetaker_auto_detect_meetings_enabled": "bool",
+      "notetaker_auto_share_notes": "str",
+      "notetaker_auto_share_notes_type": "str",
+      "notetaker_calendar_notice": "str",
+      "notetaker_max_recording_length": "str"
+     },
+     "notetaker_transcript_retention": "str",
+     "onboarding_industry": null,
+     "onboarding_role": null,
+     "output_languages": [
+      "str"
+     ],
+     "personalizationOnboardingCompleted": "bool",
+     "personalization_styles": {
+      "email": "str",
+      "other": "str",
+      "personal": "str",
+      "unset": "str",
+      "work": "str"
+     },
+     "polish_instructions": {
+      "custom": {},
+      "default": {}
+     },
+     "privacy_mode": "bool",
+     "share_data": "bool",
+     "share_global_profile": "bool",
+     "ui_locale": "str"
+    },
+    "user_id": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/user/profile": {
+   "shape": {
+    "avatar_url": null,
+    "email": "str",
+    "first_name": "str",
+    "last_name": "str",
+    "user_id": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/user/registered_devices": {
+   "shape": {
+    "device_types": [
+     "str"
+    ]
+   },
+   "status": 200
+  },
+  "/api/v1/user_context": {
+   "shape": null,
+   "status": 200
+  },
+  "/history/context-stats": {
+   "shape": {
+    "contexts": []
+   },
+   "status": 200
+  },
+  "/history/stats": {
+   "shape": {
+    "day_streak": "int",
+    "desktop_day_streak": "int",
+    "desktop_last_transcript_timestamp": "str",
+    "desktop_total_apps": [
+     "str"
+    ],
+    "desktop_total_duration": "float",
+    "desktop_total_non_empty_duration": "float",
+    "desktop_total_words": "int",
+    "desktop_week_streak": "int",
+    "desktop_words_per_minute": "float",
+    "desktop_words_this_week": "int",
+    "first_weekly_limit_hit_at": null,
+    "is_initialized": "bool",
+    "last_transcript_timestamp": "str",
+    "mobile_day_streak": "int",
+    "mobile_last_transcript_timestamp": "str",
+    "mobile_total_apps": [],
+    "mobile_total_duration": "float",
+    "mobile_total_non_empty_duration": "float",
+    "mobile_total_words": "int",
+    "mobile_week_streak": "int",
+    "mobile_words_per_minute": "float",
+    "mobile_words_this_week": "int",
+    "total_apps": [
+     "str"
+    ],
+    "total_duration": "float",
+    "total_non_empty_duration": "float",
+    "total_words": "int",
+    "week_streak": "int",
+    "weekly_word_limits": {
+     "android": {
+      "experiment": null,
+      "hard": "int",
+      "soft": "int",
+      "source": "str"
+     },
+     "desktop": {
+      "experiment": null,
+      "hard": "int",
+      "soft": "int",
+      "source": "str"
+     },
+     "ios": {
+      "experiment": null,
+      "hard": "int",
+      "soft": "int",
+      "source": "str"
+     },
+     "schema_version": "int"
+    },
+    "words_per_minute": "float",
+    "words_this_week": "int"
+   },
+   "status": 200
+  },
+  "/history/stats/enterprise": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/history/stats/enterprise/podiums": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/history/stats/enterprise/weekly-ranks": {
+   "detail": "User not found in any enterprise",
+   "status": 404
+  },
+  "/llm/voice_profile/latest": {
+   "shape": {
+    "catch_phrase": "str",
+    "catch_phrase_description": "str",
+    "created_at": "str",
+    "headline": "str",
+    "most_removed_word": "str",
+    "most_used_word": "str",
+    "peak_time_description": "str",
+    "peak_time_label": "str",
+    "peak_time_top_app": "str",
+    "persona": "str",
+    "processing_status": "str",
+    "superpower_description": "str",
+    "superpower_title": "str",
+    "word_count_milestone": "int"
+   },
+   "status": 200
+  },
+  "/warmup": {
+   "shape": {
+    "status": "str"
+   },
+   "status": 200
+  }
+ }
+}

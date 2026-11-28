@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from functools import cached_property
 
+from flowscribe.api.areas import Account, Dictionary, Folders, Meetings, Notes, Todos
+from flowscribe.api.endpoints import Endpoints
 from flowscribe.auth import Credentials
 from flowscribe.dictation import Dictation
 from flowscribe.text import TextTools
@@ -43,6 +45,35 @@ class Flow:
     @cached_property
     def text(self) -> TextTools:
         return TextTools(self.rest)
+
+    @cached_property
+    def api(self) -> Endpoints:
+        """Every REST endpoint as a method (generated; see `flowscribe.api.endpoints`)."""
+        return Endpoints(self.rest)
+
+    @cached_property
+    def account(self) -> Account:
+        return Account(self.rest, self.api)
+
+    @cached_property
+    def dictionary(self) -> Dictionary:
+        return Dictionary(self.rest, self.api)
+
+    @cached_property
+    def meetings(self) -> Meetings:
+        return Meetings(self.rest, self.api)
+
+    @cached_property
+    def notes(self) -> Notes:
+        return Notes(self.rest)
+
+    @cached_property
+    def todos(self) -> Todos:
+        return Todos(self.rest)
+
+    @cached_property
+    def folders(self) -> Folders:
+        return Folders(self.rest)
 
     def close(self) -> None:
         self.rest.close()

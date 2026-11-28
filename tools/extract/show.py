@@ -36,8 +36,10 @@ def method_source(source: str, name: str) -> list[str]:
 
 
 def callers(source: str, name: str, width: int = 300) -> list[str]:
-    return [source[max(0, m.start() - width) : m.end() + width]
-            for m in re.finditer(rf"\.{re.escape(name)}\(", source)]
+    return [
+        source[max(0, m.start() - width) : m.end() + width]
+        for m in re.finditer(rf"\.{re.escape(name)}\(", source)
+    ]
 
 
 def main() -> int:
