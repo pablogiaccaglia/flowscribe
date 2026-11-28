@@ -13,6 +13,8 @@ are done apart from the items below, each recorded in its step row:
 - **6.3.** The free-form transform validates but returns no steps; see [Open items](#open-items).
 - **8.1.** Writes beyond the dictionary and folders are reachable through `flow.api` but not live-tested.
 - **10.2.** The realtime voice-actions socket and the meeting evidence socket are not exercised.
+- **Quota and deleted meetings.** After seven test meetings were uploaded and deleted on 28 Nov, the weekly
+  quota still showed `counted: 0`; deleted meetings appear not to count.
 - **Phase 14 (done 28 Nov).** Every call the app makes outside its API client now has a flowscribe method;
   calls that send email, file a report, claim a trial, complete onboarding or act on an enterprise are
   guarded and were never called live.

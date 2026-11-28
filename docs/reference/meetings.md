@@ -20,7 +20,7 @@ The answer holds the meetings in `pull`, together with `acked`, `rejected`, `syn
 
 Each line of the transcript is a JSON object of the form `{"id", "timestamp", "text", "speaker": {"id", "source", "name"}}`. The speaker's name comes from the meeting's speaker map, where `speaker_map.assignments["<speaker number>"].consensus` is a key into `speaker_map.people` and the matching entry holds the `name`. A speaker who is not linked to a person keeps only a number, which flowscribe prints as "Speaker 2". The summary refers to speakers by the same numbers, through placeholders written as `<@speaker:N>`.
 
-Two more read calls are available. A call to `GET /api/v1/meetings/{id}/refined-transcript` returns `{url, expires_at}`, a short-lived link to the same transcript. A call to `GET /api/v1/meetings/weekly-quota` returns the account's weekly meeting quota as `{counted, limit, remaining, week_started_at, resets_at}`, and the test account's limit was 150 meetings a week.
+Two more read calls are available. A call to `GET /api/v1/meetings/{id}/refined-transcript` returns `{url, expires_at}`, a short-lived link to the same transcript. A call to `GET /api/v1/meetings/weekly-quota` returns the account's weekly meeting quota as `{counted, limit, remaining, week_started_at, resets_at}`, and the test account's limit was 150 meetings a week. After seven test meetings had been uploaded and deleted on 28 Nov 2026, the quota still showed `counted: 0`, so deleted meetings appear not to count.
 
 ## Uploading a recording
 
