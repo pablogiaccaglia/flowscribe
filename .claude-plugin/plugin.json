@@ -1,0 +1,20 @@
+{
+  "name": "flowscribe",
+  "version": "0.1.0",
+  "description": "Unofficial Wispr Flow MCP server: transcribe audio files, rewrite text with Wispr's tools and read your meetings and dictionary",
+  "author": {
+    "name": "flowscribe contributors"
+  },
+  "mcpServers": {
+    "flowscribe": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "flowscribe-mcp"
+      ]
+    }
+  }
+}

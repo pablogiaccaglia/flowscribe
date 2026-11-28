@@ -10,7 +10,7 @@ import argparse
 import sys
 
 from flowscribe import __version__
-from flowscribe.cli import auth, transcribe
+from flowscribe.cli import auth, groups, transcribe
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,6 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     transcribe.register(sub)
+    groups.register(sub)
     auth.register(sub)
     return parser
 

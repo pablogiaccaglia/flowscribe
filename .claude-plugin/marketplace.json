@@ -1,0 +1,16 @@
+{
+  "name": "flowscribe",
+  "owner": {
+    "name": "flowscribe contributors"
+  },
+  "metadata": {
+    "description": "Unofficial Wispr Flow MCP server: transcribe audio files, rewrite text with Wispr's tools and read your meetings and dictionary"
+  },
+  "plugins": [
+    {
+      "name": "flowscribe",
+      "source": "./",
+      "description": "Unofficial Wispr Flow MCP server: transcribe audio files, rewrite text with Wispr's tools and read your meetings and dictionary"
+    }
+  ]
+}

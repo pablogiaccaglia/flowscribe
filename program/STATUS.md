@@ -9,7 +9,8 @@ its progress, the decisions and the open questions live. Resume any session from
 Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phases 2-4
 (extractor, auth, transport) are done and live-checked. Phase 5 (dictation) is nearly done: the microphone
 helper and the Opus check remain. Phase 6 (text services) is done apart from the free-form transform. Phase 7
-(account reads) is done; next are the CLI and MCP server (phase 11), then writes (phase 8). The end-to-end check on the 85-minute meeting recording matched the prototype at 0.983
+(account reads) and phase 11 (CLI and MCP) are done; the README is written. Next: verify the GitHub install,
+then writes (phase 8) and the reference pages (phase 12). The end-to-end check on the 85-minute meeting recording matched the prototype at 0.983
 (formatted) and 0.987 (raw) word similarity. The protocol facts the work rests on are in
 [Protocol facts established](#protocol-facts-established).
 
@@ -146,9 +147,9 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 11.1 | Full CLI tree with `--json` and `--yes` | todo | |
-| 11.2 | MCP server with background transcription jobs and agent instructions | todo | |
-| 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | todo | |
+| 11.1 | Full CLI tree with `--json` and `--yes` | done | transcribe, polish, command, instruct, meetings, dictionary, account, api (all 197 methods), auth; live 28 Nov; guarded call refused without `--yes` |
+| 11.2 | MCP server with background transcription jobs and agent instructions | done | 10 tools; in-process tests against fakes; live over real stdio (handshake, tool list, a live call, a refused call) |
+| 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | doing | Manifest written; install line to verify after push; fresh-session agent test still to do |
 
 ### Phase 12: docs
 
@@ -156,7 +157,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 |---|---|---|---|
 | 12.1 | `docs/reference/*` complete to the stopping rule | todo | |
 | 12.2 | Library, CLI and MCP guides | todo | |
-| 12.3 | README; checked as GitHub renders it | todo | |
+| 12.3 | README; checked as GitHub renders it | doing | Written 28 Nov; render check on GitHub still to do |
 
 ### Phase 13: audit and release
 

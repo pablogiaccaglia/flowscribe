@@ -219,14 +219,12 @@ source = { editable = "." }
 dependencies = [
     { name = "grpcio" },
     { name = "httpx" },
+    { name = "mcp" },
     { name = "protobuf" },
     { name = "websockets" },
 ]
 
 [package.optional-dependencies]
-mcp = [
-    { name = "mcp" },
-]
 mic = [
     { name = "sounddevice" },
 ]
@@ -234,7 +232,6 @@ mic = [
 [package.dev-dependencies]
 dev = [
     { name = "grpcio-tools" },
-    { name = "mcp" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "ruff" },
@@ -244,17 +241,16 @@ dev = [
 requires-dist = [
     { name = "grpcio", specifier = ">=1.66" },
     { name = "httpx", specifier = ">=0.27" },
-    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3,<3" },
+    { name = "mcp", specifier = ">=2.3,<3" },
     { name = "protobuf", specifier = ">=5.28" },
     { name = "sounddevice", marker = "extra == 'mic'", specifier = ">=0.5" },
     { name = "websockets", specifier = ">=13" },
 ]
-provides-extras = ["mcp", "mic"]
+provides-extras = ["mic"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "grpcio-tools", specifier = ">=1.66" },
-    { name = "mcp", specifier = ">=2.3,<3" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-asyncio", specifier = ">=0.24" },
     { name = "ruff", specifier = ">=0.8" },

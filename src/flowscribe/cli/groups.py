@@ -1,0 +1,229 @@
+"""The text, meetings, dictionary, account and api command groups."""
+
+from __future__ import annotations
+
+import argparse
+import inspect
+import json
+import sys
+from typing import Any
+
+from flowscribe.client import Flow
+from flowscribe.errors import ConfirmationRequired, FlowError
+
+
+def _flow(args: argparse.Namespace) -> Flow:
+    return Flow(args.source)
+
+
+def _emit(value: Any, as_json: bool) -> None:
+    if as_json or not isinstance(value, str):
+        print(json.dumps(value, indent=1, ensure_ascii=False, default=str))
+    else:
+        print(value)
+
+
+def _read_text(value: str | None) -> str:
+    """The text argument, or standard input when it is `-` or missing."""
+    if value in (None, "-"):
+        data = sys.stdin.read()
+        if not data.strip():
+            raise SystemExit("error: give the text as an argument or on standard input")
+        return data
+    return value
+
+
+def _guard(fn):
+    def run(args: argparse.Namespace) -> int:
+        try:
+            return fn(args) or 0
+        except ConfirmationRequired as exc:
+            print(f"error: {exc} On the command line, add --yes.", file=sys.stderr)
+            return 1
+        except FlowError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+
+    return run
+
+
+# Text -------------------------------------------------------------------------------------------------
+
+
+@_guard
+def polish(args):
+    result = _flow(args).text.polish(_read_text(args.text), instructions=args.instruction or None)
+    _emit({"text": result.text, "status": result.status} if args.json else result.text, args.json)
+
+
+@_guard
+def command(args):
+    _emit(_flow(args).text.command(args.instruction, _read_text(args.text)), args.json)
+
+
+@_guard
+def instruct(args):
+    selected = _read_text(args.text) if args.text is not None else None
+    _emit(_flow(args).text.instruct(args.instruction, selected=selected), args.json)
+
+
+# Meetings, dictionary, account ------------------------------------------------------------------------
+
+
+@_guard
+def meetings_list(args):
+    meetings = _flow(args).meetings.list()
+    if args.json:
+        _emit(
+            [
+                {"id": m.id, "title": m.title, "created_at": m.created_at, "lines": len(m.lines)}
+                for m in meetings
+            ],
+            True,
+        )
+        return
+    for m in meetings:
+        print(f"{m.id}  {m.created_at[:16]:16}  {len(m.lines):4} lines  {m.title or '(untitled)'}")
+
+
+@_guard
+def meetings_show(args):
+    m = _flow(args).meetings.get(args.meeting_id)
+    if args.json:
+        _emit(
+            {
+                "id": m.id,
+                "title": m.title,
+                "summary": m.summary,
+                "notes": m.notes,
+                "transcript": [vars(line) for line in m.lines],
+            },
+            True,
+        )
+        return
+    print(f"# {m.title or '(untitled)'}\n")
+    if m.summary and not args.transcript_only:
+        print(f"## Summary\n\n{m.summary}\n")
+    if not args.summary_only:
+        print("## Transcript\n")
+        print(m.transcript_text(timestamps=not args.no_timestamps))
+
+
+@_guard
+def meetings_quota(args):
+    _emit(_flow(args).meetings.quota(), True)
+
+
+@_guard
+def dictionary_list(args):
+    entries = _flow(args).dictionary.list()
+    if args.json:
+        _emit([vars(e) | {"raw": None} for e in entries], True)
+        return
+    for e in entries:
+        extra = f" -> {e.replacement}" if e.replacement else ""
+        print(f"{e.word}{extra}{'  (snippet)' if e.is_snippet else ''}")
+
+
+@_guard
+def account(args):
+    f = _flow(args)
+    profile = f.account.profile()
+    token = f.credentials.token()
+    out = {
+        "name": " ".join(x for x in (profile.get("first_name"), profile.get("last_name")) if x),
+        "email": profile.get("email"),
+        "sign_in": token.source,
+        "meeting_quota": f.meetings.quota(),
+    }
+    _emit(out, True)
+
+
+# Generic access to every endpoint --------------------------------------------------------------------
+
+
+def _parse_value(raw: str) -> Any:
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return raw
+
+
+@_guard
+def api(args):
+    from flowscribe.api.endpoints import Endpoints
+
+    methods = {n: getattr(Endpoints, n) for n in dir(Endpoints) if not n.startswith("_")}
+    if args.method in (None, "list"):
+        for name, fn in sorted(methods.items()):
+            first = (inspect.getdoc(fn) or "").splitlines()[0]
+            print(f"{name:48} {first}")
+        return
+    if args.method not in methods:
+        raise FlowError(f"unknown endpoint method {args.method!r}; `flowscribe api list` shows them all")
+    if args.help_method:
+        print(
+            f"{args.method}{inspect.signature(methods[args.method])}\n\n{inspect.getdoc(methods[args.method])}"
+        )
+        return
+    positional = [a for a in args.args if "=" not in a]
+    keywords = dict(a.split("=", 1) for a in args.args if "=" in a)
+    kwargs = {k: _parse_value(v) for k, v in keywords.items()}
+    if args.yes:
+        kwargs["confirm"] = True
+    result = getattr(_flow(args).api, args.method)(*positional, **kwargs)
+    _emit(result, True)
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    def add(name: str, func, help_text: str, **kw) -> argparse.ArgumentParser:
+        p = sub.add_parser(name, help=help_text, **kw)
+        p.add_argument("--json", action="store_true", help="print JSON")
+        p.set_defaults(func=func)
+        return p
+
+    p = add("polish", polish, "rewrite text with Wispr's Polish")
+    p.add_argument("text", nargs="?", help="the text (default: standard input)")
+    p.add_argument("-i", "--instruction", action="append", help="extra instruction toggle (repeatable)")
+    p = add("command", command, "apply an instruction such as 'make it formal' to text")
+    p.add_argument("instruction")
+    p.add_argument("text", nargs="?", help="the text (default: standard input)")
+    p = add("instruct", instruct, "run a free instruction, optionally on text")
+    p.add_argument("instruction")
+    p.add_argument("text", nargs="?", help="selected text (optional; `-` reads standard input)")
+
+    m = sub.add_parser("meetings", help="the notetaker's meetings")
+    msub = m.add_subparsers(dest="meetings_cmd", required=True)
+    p = msub.add_parser("list", help="list meetings")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=meetings_list)
+    p = msub.add_parser("show", help="print a meeting's summary and transcript")
+    p.add_argument("meeting_id")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--no-timestamps", action="store_true")
+    p.add_argument("--summary-only", action="store_true")
+    p.add_argument("--transcript-only", action="store_true")
+    p.set_defaults(func=meetings_show)
+    p = msub.add_parser("quota", help="the weekly meeting quota")
+    p.set_defaults(func=meetings_quota)
+
+    d = sub.add_parser("dictionary", help="the personal dictionary")
+    dsub = d.add_subparsers(dest="dictionary_cmd", required=True)
+    p = dsub.add_parser("list", help="list words, replacements and snippets")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=dictionary_list)
+
+    add("account", account, "who is signed in, how, and the meeting quota")
+
+    p = sub.add_parser(
+        "api",
+        help="call any endpoint method by name (`flowscribe api list` shows them)",
+        description="Call one generated endpoint method. Positional arguments are path "
+        "parameters; key=value arguments are query or body fields (values are "
+        "parsed as JSON when they can be).",
+    )
+    p.add_argument("method", nargs="?", help="method name, or `list`")
+    p.add_argument("args", nargs="*", help="path parameters, then key=value fields")
+    p.add_argument("--yes", action="store_true", help="confirm a guarded call (money, plan, erasure, ...)")
+    p.add_argument("--help-method", action="store_true", help="show the method's signature and docs")
+    p.set_defaults(func=api)
