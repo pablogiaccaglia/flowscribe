@@ -129,7 +129,8 @@ def main() -> int:
             title, _, rest = head.partition("\n\n")
             intro, _, older = rest.partition("\n\n")
             entry = f"## {old_version} to {app.version} ({meta['extracted']})\n\n" + "\n".join(notes)
-            log.write_text(f"{title}\n\n{intro}\n\n{entry}\n{older}")
+            page = f"{title.strip()}\n\n{intro.strip()}\n\n{entry.rstrip()}\n\n{older}"
+            log.write_text(page.rstrip() + "\n")
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
