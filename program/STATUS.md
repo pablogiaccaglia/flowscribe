@@ -6,8 +6,9 @@ its progress, the decisions and the open questions live. Resume any session from
 
 ## Where things stand (28 Nov 2026)
 
-Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phase 2 (extractor
-and inventory) is done. Phase 3 (auth) is next, starting from the device-code endpoints. The protocol facts the work rests on are in
+Phase 1 (bootstrap) is done and pushed to https://github.com/pablogiaccaglia/flowscribe. Phases 2-4
+(extractor, auth, transport) are done and live-checked. Phase 5 (dictation) is nearly done: the microphone
+helper and the Opus check remain. The protocol facts the work rests on are in
 [Protocol facts established](#protocol-facts-established).
 
 ## Decisions
@@ -75,9 +76,9 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 |---|---|---|---|
 | 3.1 | App-token reader (WorkOS and Supabase sessions), expiry, identifiers | done | `auth/app_session.py`; unit tests on fake folders; never refreshes (test checks the files stay unchanged) |
 | 3.2 | Reverse the app's WorkOS sign-in, code exchange, refresh and Supabase migration | done | Device code flow and both refresh paths read from 1.6.1655; implemented in `auth/login.py` with unit tests; live proof in 3.4 |
-| 3.3 | Recovery path documented; back up the app's `session.json` | todo | |
-| 3.4 | Own login and refresh with the separate store; live test | todo | |
-| 3.5 | `auth status` | todo | |
+| 3.3 | Recovery path documented; back up the app's `session.json` | done | `flowscribe auth backup-app-session` copied it (mode 600) before the live login; restore = quit app, copy back |
+| 3.4 | Own login and refresh with the separate store; live test | done | 28 Nov: Pablo signed in via device code; separate WorkOS `sid`, same account; REST and dictation work; refresh rotated both tokens; app file fingerprint unchanged, app token still works |
+| 3.5 | `auth status` | done | Shows both sources, expiry and which one is in use |
 
 ### Phase 4: transport
 
@@ -92,11 +93,11 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 5.1 | File transcription: chunking at pauses, heartbeat coverage, retries | todo | |
-| 5.2 | Live sessions from microphone or PCM source | todo | |
-| 5.3 | Context, dictionary, replacements, snippets, styles, languages, raw or formatted | todo | |
+| 5.1 | File transcription: chunking at pauses, heartbeat coverage, retries | done | `dictation.py`, `audio.py`; fake-server tests; live English and Italian clips pass |
+| 5.2 | Live sessions from microphone or PCM source | doing | `LiveSession` (PCM source) tested on the fake; microphone helper and live run still to do |
+| 5.3 | Context, dictionary, replacements, snippets, styles, languages, raw or formatted | done | Settings read from the API (`account/settings.py`); language table generated (105 codes); raw mode live-checked |
 | 5.4 | Opus encoding, if the server accepts it from Python | todo | |
-| 5.5 | Regression: app-history comparison stays at or above 0.93 on the ten reference dictations | todo | |
+| 5.5 | Regression: app-history comparison stays at or above 0.93 on the ten reference dictations | done | 28 Nov, 10 latest dictations: raw 0.981, final 0.967 (worst 0.926), with API settings and the flowscribe identity |
 
 ### Phase 6: text services
 
@@ -191,6 +192,11 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   schema is stale.
 - **Unary `Transcribe` is switched off.** The schema defines it, but the server answers `UNIMPLEMENTED: only
   transcribe_stream is supported` (live, 28 Nov). Long files stay on the chunked stream.
+- **Client identity.** The stream answered identically for `Wispr Flow`/`PLATFORM_MACOS` and for
+  `flowscribe`/`PLATFORM_API` (28 Nov), so flowscribe identifies itself honestly by default
+  (`Dictation(identity="app")` mimics the app if ever needed).
+- **Dictation needs no desktop app.** User UUID, languages, cleanup level, styles and dictionary all come from
+  the API (`/user/profile`, `/user/preferences`, `/dictionary/personal`).
 - **The model varies per request.** A synthetic clip on 28 Nov came back with `transcript_origin: external`,
   where the history dictations gave `canto_2.0`. The client cannot choose.
 - **REST conventions.** Base URL `https://api.wisprflow.ai` (production; the app maps "staging" to

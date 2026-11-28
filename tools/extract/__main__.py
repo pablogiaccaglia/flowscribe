@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 from flowscribe.appbundle import DesktopApp
-from tools.extract.protos import extract_schema, render_proto
+from tools.extract.protos import extract_language_codes, extract_schema, render_proto
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTO = ROOT / "src/flowscribe/proto/flow_api.proto"
@@ -43,8 +43,14 @@ def proto_header(version: str) -> str:
 
 def compile_proto() -> None:
     subprocess.run(
-        [sys.executable, "-m", "grpc_tools.protoc", f"-I{PROTO.parent}", f"--python_out={PROTO.parent}",
-         str(PROTO)],
+        [
+            sys.executable,
+            "-m",
+            "grpc_tools.protoc",
+            f"-I{PROTO.parent}",
+            f"--python_out={PROTO.parent}",
+            str(PROTO),
+        ],
         check=True,
     )
 
@@ -74,6 +80,12 @@ def main() -> int:
     from tools.extract.endpoints import extract_inventory
 
     inventory = extract_inventory(source)
+    codes = extract_language_codes(source)
+    enum_names = {name for name, _ in schema.enums["flow_api.v1.Language"].values}
+    unknown = sorted(v for v in codes.values() if v not in enum_names)
+    if not codes or unknown:
+        print(f"language table missing or names unknown to the schema: {unknown[:5]}", file=sys.stderr)
+        return 1
     meta = {
         "app_version": app.version,
         "bundle_sha256": hashlib.sha256(source.encode()).hexdigest(),
@@ -82,8 +94,10 @@ def main() -> int:
         "enums": len(schema.enums),
         "rpc_methods": sum(len(m) for m in schema.services.values()),
         "rest_endpoints": len(inventory["endpoints"]),
+        "language_codes": len(codes),
     }
     outputs = {
+        PROTO.with_name("language_codes.json"): json.dumps(codes, indent=1, sort_keys=True) + "\n",
         PROTO: proto,
         GENERATED / "endpoints.json": json.dumps(inventory, indent=1, sort_keys=True) + "\n",
     }
@@ -103,10 +117,14 @@ def main() -> int:
         notes = describe_changes(old_inv, inventory, PROTO.read_text() if PROTO.exists() else "", proto)
         if notes and old_version != app.version:
             log = ROOT / "docs/reference/changelog-by-app-version.md"
-            head = log.read_text() if log.exists() else (
-                "# Changes between Wispr Flow app versions\n\n"
-                "Each section lists what `tools/extract` found changed in the app's protocol and API\n"
-                "when it was rerun on a new desktop app version. Newest first.\n\n"
+            head = (
+                log.read_text()
+                if log.exists()
+                else (
+                    "# Changes between Wispr Flow app versions\n\n"
+                    "Each section lists what `tools/extract` found changed in the app's protocol and API\n"
+                    "when it was rerun on a new desktop app version. Newest first.\n\n"
+                )
             )
             title, _, rest = head.partition("\n\n")
             intro, _, older = rest.partition("\n\n")

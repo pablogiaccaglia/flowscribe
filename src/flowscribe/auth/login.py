@@ -35,7 +35,7 @@ from flowscribe.auth.store import StoredSession, new_session, save_session
 from flowscribe.errors import AuthError
 
 USER_AGENT = f"flowscribe/{__version__}"
-DEVICE_CODE_TTL = 15 * 60       # the app's device code lives 15 minutes
+DEVICE_CODE_TTL = 15 * 60  # the app's device code lives 15 minutes
 POLL_INTERVAL = 3.0
 
 
@@ -55,8 +55,12 @@ class DeviceLogin:
 
     def poll_once(self, client: httpx.Client) -> dict | None:
         """The completed sign-in payload, or None while the person has not finished."""
-        resp = client.get(f"{hosts.API}/device/poll", params={"device_code": self.device_code},
-                          headers={"User-Agent": USER_AGENT}, timeout=8)
+        resp = client.get(
+            f"{hosts.API}/device/poll",
+            params={"device_code": self.device_code},
+            headers={"User-Agent": USER_AGENT},
+            timeout=8,
+        )
         if resp.status_code == 404:
             return None
         if resp.status_code >= 400:
@@ -66,16 +70,21 @@ class DeviceLogin:
             return data
         return None
 
-    def wait(self, client: httpx.Client, timeout: float = 300.0,
-             sleep: Callable[[float], None] = time.sleep) -> StoredSession:
+    def wait(
+        self, client: httpx.Client, timeout: float = 300.0, sleep: Callable[[float], None] = time.sleep
+    ) -> StoredSession:
         deadline = min(self.started_at + DEVICE_CODE_TTL, time.time() + timeout)
         while time.time() < deadline:
             data = self.poll_once(client)
             if data:
                 provider = (data.get("provider") or "").lower() or _provider_from_token(data["access_token"])
-                return new_session(data["access_token"], data["refresh_token"], provider,
-                                   first_name=data.get("first_name") or "",
-                                   last_name=data.get("last_name") or "")
+                return new_session(
+                    data["access_token"],
+                    data["refresh_token"],
+                    provider,
+                    first_name=data.get("first_name") or "",
+                    last_name=data.get("last_name") or "",
+                )
             sleep(POLL_INTERVAL)
         raise AuthError("The sign-in was not completed in time. Run `flowscribe auth login` again.")
 
@@ -87,8 +96,12 @@ def _provider_from_token(token: str) -> str:
     return "workos" if "workos" in issuer or "auth-api.wisprflow.com" in issuer else "supabase"
 
 
-def login(open_browser: bool = True, timeout: float = 300.0,
-          announce: Callable[[str], None] = print, client: httpx.Client | None = None) -> StoredSession:
+def login(
+    open_browser: bool = True,
+    timeout: float = 300.0,
+    announce: Callable[[str], None] = print,
+    client: httpx.Client | None = None,
+) -> StoredSession:
     """Run the device-code sign-in and save the new session. Returns the saved session."""
     attempt = DeviceLogin.start()
     announce(f"Sign in to Wispr Flow in your browser:\n  {attempt.url}")
@@ -114,23 +127,34 @@ def refresh(session: StoredSession, client: httpx.Client | None = None) -> Store
             client_id = session.client_id or session.token.client_id
             if not client_id:
                 raise AuthError(
-                    "The session has no WorkOS client ID; sign in again with `flowscribe auth login`.")
+                    "The session has no WorkOS client ID; sign in again with `flowscribe auth login`."
+                )
             resp = client.post(
                 f"{hosts.WORKOS_API}/user_management/authenticate",
-                json={"grant_type": "refresh_token", "client_id": client_id,
-                      "refresh_token": session.refresh_token},
-                headers={"User-Agent": USER_AGENT}, timeout=15)
+                json={
+                    "grant_type": "refresh_token",
+                    "client_id": client_id,
+                    "refresh_token": session.refresh_token,
+                },
+                headers={"User-Agent": USER_AGENT},
+                timeout=15,
+            )
             body = _json(resp)
             access, refresh_token = body.get("access_token"), body.get("refresh_token")
         else:
             consts = read_app_constants()
             if not (consts["supabase_url"] and consts["supabase_anon_key"]):
-                raise AuthError("Refreshing a Supabase session needs the app's Supabase URL and key; install "
-                                "Wispr Flow or set FLOWSCRIBE_SUPABASE_URL and FLOWSCRIBE_SUPABASE_ANON_KEY.")
+                raise AuthError(
+                    "Refreshing a Supabase session needs the app's Supabase URL and key; install "
+                    "Wispr Flow or set FLOWSCRIBE_SUPABASE_URL and FLOWSCRIBE_SUPABASE_ANON_KEY."
+                )
             resp = client.post(
-                f"{consts['supabase_url']}/auth/v1/token", params={"grant_type": "refresh_token"},
+                f"{consts['supabase_url']}/auth/v1/token",
+                params={"grant_type": "refresh_token"},
                 json={"refresh_token": session.refresh_token},
-                headers={"apikey": consts["supabase_anon_key"], "User-Agent": USER_AGENT}, timeout=15)
+                headers={"apikey": consts["supabase_anon_key"], "User-Agent": USER_AGENT},
+                timeout=15,
+            )
             body = _json(resp)
             access, refresh_token = body.get("access_token"), body.get("refresh_token")
     finally:
@@ -138,7 +162,8 @@ def refresh(session: StoredSession, client: httpx.Client | None = None) -> Store
             client.close()
     if not access:
         raise AuthError(
-            "The refresh answer held no access token; sign in again with `flowscribe auth login`.")
+            "The refresh answer held no access token; sign in again with `flowscribe auth login`."
+        )
     session.access_token = access
     session.refresh_token = refresh_token or session.refresh_token
     session.client_id = session.client_id or session.token.client_id
@@ -149,8 +174,10 @@ def refresh(session: StoredSession, client: httpx.Client | None = None) -> Store
 
 def _json(resp: httpx.Response) -> dict:
     if resp.status_code in (400, 401, 403):
-        raise AuthError("The sign-in has expired or was revoked; run `flowscribe auth login` again.",
-                        status=resp.status_code)
+        raise AuthError(
+            "The sign-in has expired or was revoked; run `flowscribe auth login` again.",
+            status=resp.status_code,
+        )
     if resp.status_code >= 400:
         raise AuthError(f"Token refresh failed with HTTP {resp.status_code}", status=resp.status_code)
     try:

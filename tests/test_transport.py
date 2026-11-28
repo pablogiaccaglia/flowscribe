@@ -20,8 +20,9 @@ from tests.fakes import FakeGrpcServer, FakeTranscriber, fake_credentials
 
 
 def rest(tmp_path: Path, handler) -> RestClient:
-    return RestClient(fake_credentials(tmp_path), base_url="https://api.test",
-                      transport=httpx.MockTransport(handler))
+    return RestClient(
+        fake_credentials(tmp_path), base_url="https://api.test", transport=httpx.MockTransport(handler)
+    )
 
 
 def test_rest_sends_app_headers_and_plain_token(tmp_path: Path) -> None:
@@ -48,8 +49,9 @@ def test_rest_get_sends_no_body_and_drops_none_params(tmp_path: Path) -> None:
         assert client.get("/api/v1/list", limit=5, cursor=None) == [1, 2]
 
 
-@pytest.mark.parametrize(("status", "error"), [(401, AuthError), (404, NotFound), (429, QuotaError),
-                                               (418, FlowError)])
+@pytest.mark.parametrize(
+    ("status", "error"), [(401, AuthError), (404, NotFound), (429, QuotaError), (418, FlowError)]
+)
 def test_rest_maps_errors(tmp_path: Path, status: int, error: type) -> None:
     with rest(tmp_path, lambda r: httpx.Response(status, json={"detail": "nope"})) as client:
         with pytest.raises(error, match="nope"):
@@ -71,21 +73,29 @@ def test_rest_retries_get_on_5xx_but_not_post(tmp_path: Path) -> None:
 
 
 def test_sse_parsing_and_result(tmp_path: Path) -> None:
-    lines = [": keepalive", "event: progress", "data: {\"p\": 1}", "", "event: result",
-             "data: {\"text\":", "data:  \"done\"}", ""]
+    lines = [
+        ": keepalive",
+        "event: progress",
+        'data: {"p": 1}',
+        "",
+        "event: result",
+        'data: {"text":',
+        'data:  "done"}',
+        "",
+    ]
     events = list(parse_sse(iter(lines)))
     assert [e.event for e in events] == ["progress", "result"] and events[1].json() == {"text": "done"}
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.headers["accept"] == "text/event-stream"
-        return httpx.Response(200, content=b"event: result\ndata: {\"ok\": 1}\n\n")
+        return httpx.Response(200, content=b'event: result\ndata: {"ok": 1}\n\n')
 
     with rest(tmp_path, handler) as client:
         assert client.stream_result("/api/v1/transform/apply/stream", {}) == {"ok": 1}
 
 
 def test_sse_error_event_raises(tmp_path: Path) -> None:
-    body = b"event: error\ndata: {\"detail\": \"bad input\"}\n\n"
+    body = b'event: error\ndata: {"detail": "bad input"}\n\n'
     with rest(tmp_path, lambda r: httpx.Response(200, content=body)) as client:
         with pytest.raises(FlowError, match="bad input"):
             client.stream_result("/s", {})
@@ -93,9 +103,12 @@ def test_sse_error_event_raises(tmp_path: Path) -> None:
 
 def test_grpc_stream_metadata_and_answers() -> None:
     with FakeGrpcServer() as server, TranscriptionChannel(GrpcTarget(server.address, secure=False)) as chan:
-        reqs = [pb.Request(init=pb.Init(), commit=pb.COMMIT_FALSE),
-                pb.Request(payload=pb.Payload(audio_packets=pb.AudioPackets(items=[b"\0" * 1280])),
-                           commit=pb.COMMIT_TRUE)]
+        reqs = [
+            pb.Request(init=pb.Init(), commit=pb.COMMIT_FALSE),
+            pb.Request(
+                payload=pb.Payload(audio_packets=pb.AudioPackets(items=[b"\0" * 1280])), commit=pb.COMMIT_TRUE
+            ),
+        ]
         answers = list(chan.stream(reqs, "tok", formatting=False))
     md = server.servicer.metadata[0]
     assert md["authorization"] == "Bearer tok" and md["disable-formatting"] == "true"
@@ -104,8 +117,10 @@ def test_grpc_stream_metadata_and_answers() -> None:
 
 def test_grpc_errors_map_to_flow_errors() -> None:
     fake = FakeTranscriber(fail_with=grpc.StatusCode.UNAUTHENTICATED)
-    with FakeGrpcServer(fake) as server, \
-            TranscriptionChannel(GrpcTarget(server.address, secure=False)) as chan:
+    with (
+        FakeGrpcServer(fake) as server,
+        TranscriptionChannel(GrpcTarget(server.address, secure=False)) as chan,
+    ):
         with pytest.raises(AuthError, match="UNAUTHENTICATED"):
             list(chan.stream([pb.Request(commit=pb.COMMIT_TRUE)], "tok"))
 
@@ -122,8 +137,9 @@ def test_websocket_offers_token_as_subprotocol() -> None:
             frame = json.loads(await ws.recv())
             await ws.send(json.dumps({"type": "heartbeat", "echo": frame["type"]}))
 
-        async with websockets.serve(handler, "localhost", 0, select_subprotocol=select,
-                                    subprotocols=["access_token"]) as server:
+        async with websockets.serve(
+            handler, "localhost", 0, select_subprotocol=select, subprotocols=["access_token"]
+        ) as server:
             port = server.sockets[0].getsockname()[1]
             sock = await connect("/api/v1/sync/ws", "tok.en.x", base=f"ws://localhost:{port}")
             await sock.send("hello")

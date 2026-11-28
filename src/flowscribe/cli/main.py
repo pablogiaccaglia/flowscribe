@@ -10,19 +10,24 @@ import argparse
 import sys
 
 from flowscribe import __version__
-from flowscribe.cli import auth
+from flowscribe.cli import auth, transcribe
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="flowscribe",
         description="Unofficial client for Wispr Flow: transcribe files, use Wispr's text tools and read "
-                    "your account data. Not affiliated with Wispr.",
+        "your account data. Not affiliated with Wispr.",
     )
     parser.add_argument("-V", "--version", action="version", version=f"flowscribe {__version__}")
-    parser.add_argument("--source", choices=("auto", "flowscribe", "app"), default="auto",
-                        help="which sign-in to use: flowscribe's own, the desktop app's, or auto (default)")
+    parser.add_argument(
+        "--source",
+        choices=("auto", "flowscribe", "app"),
+        default="auto",
+        help="which sign-in to use: flowscribe's own, the desktop app's, or auto (default)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
+    transcribe.register(sub)
     auth.register(sub)
     return parser
 

@@ -26,7 +26,9 @@ _CALL = re.compile(
 )
 _METHOD_DEF = re.compile(r"(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\(([\w$,{}=:.\s]*)\)\{")
 _PATH = re.compile(r'["`](/(?:api/v\d|llm|history|aria|warmup|v\d)/[^"`]*)["`]')
-_HOSTS = re.compile(r'"((?:https?|wss?)://[a-z0-9.-]+\.(?:wisprflow\.(?:ai|com)|wispr\.ai|flowvoice\.ai)/?[^"]*)"')
+_HOSTS = re.compile(
+    r'"((?:https?|wss?)://[a-z0-9.-]+\.(?:wisprflow\.(?:ai|com)|wispr\.ai|flowvoice\.ai)/?[^"]*)"'
+)
 _BODY_KEYS = re.compile(r"(?:^|[{,])\s*(?:\.\.\.[\w$.?&]+&&\{)?([A-Za-z_$][\w$]*)\s*:")
 
 
@@ -39,8 +41,11 @@ def _template_to_path(raw: str) -> str:
 
 def _enclosing_method(source: str, pos: int, window: int = 6000) -> str:
     start = max(0, pos - window)
-    names = [m.group(1) for m in _METHOD_DEF.finditer(source, start, pos)
-             if m.group(1) not in {"if", "for", "while", "switch", "catch", "function", "return"}]
+    names = [
+        m.group(1)
+        for m in _METHOD_DEF.finditer(source, start, pos)
+        if m.group(1) not in {"if", "for", "while", "switch", "catch", "function", "return"}
+    ]
     return names[-1] if names else ""
 
 
@@ -110,7 +115,7 @@ def _body_fields(source: str, call_pos: int, arg: str) -> list[str]:
         return _object_keys(arg)
     if not re.fullmatch(r"[\w$]+", arg) or arg in {"void", "undefined", "null"}:
         return []
-    window = source[max(0, call_pos - 2500):call_pos]
+    window = source[max(0, call_pos - 2500) : call_pos]
     matches = list(re.finditer(rf"(?<![\w$.]){re.escape(arg)}=\{{", window))
     if not matches:
         return []
@@ -135,7 +140,7 @@ def extract_inventory(source: str) -> dict:
         if len(args) < 2:
             continue
         raw_path = args[1]
-        if raw_path[:1] in "\"`":
+        if raw_path[:1] in '"`':
             path = _template_to_path(raw_path[1:-1])
             covered.add(m.start())
         else:
@@ -148,11 +153,19 @@ def extract_inventory(source: str) -> dict:
             query_keys = ["<computed>"]
         expected = re.findall(r"expectedStatuses:\[([\d,]+)\]", options)
         key = (m.group(2).upper(), path)
-        entry = endpoints.setdefault(key, {
-            "method": key[0], "path": path, "auth": m.group(1) != "requestWithoutAuth",
-            "app_functions": [], "body_fields": [], "query": [], "expected_statuses": [],
-            "streaming": m.group(1) in {"requestStream", "streamRequest"},
-        })
+        entry = endpoints.setdefault(
+            key,
+            {
+                "method": key[0],
+                "path": path,
+                "auth": m.group(1) != "requestWithoutAuth",
+                "app_functions": [],
+                "body_fields": [],
+                "query": [],
+                "expected_statuses": [],
+                "streaming": m.group(1) in {"requestStream", "streamRequest"},
+            },
+        )
         fn = _enclosing_method(source, m.start())
         if fn and fn not in entry["app_functions"]:
             entry["app_functions"].append(fn)
@@ -162,7 +175,7 @@ def extract_inventory(source: str) -> dict:
         for q in query_keys:
             if q not in entry["query"]:
                 entry["query"].append(q)
-        for code in (expected[0].split(",") if expected else []):
+        for code in expected[0].split(",") if expected else []:
             if int(code) not in entry["expected_statuses"]:
                 entry["expected_statuses"].append(int(code))
 
@@ -197,10 +210,18 @@ def extract_inventory(source: str) -> dict:
 # Websocket clients: where each lives in the bundle and how far its message handling reaches.
 SOCKETS = [
     {"name": "sync", "path": "/api/v1/sync/ws", "anchor": "[SyncSocketClient] Starting", "scope": "module"},
-    {"name": "meeting_evidence", "path": "/api/v1/sync/ws/meeting",
-     "anchor": "[MeetingEvidenceSocket] Closing", "scope": "handleMessage"},
-    {"name": "voice_actions_realtime", "path": "/api/v1/voice-actions/realtime",
-     "anchor": '"/api/v1/voice-actions/realtime"', "scope": "module"},
+    {
+        "name": "meeting_evidence",
+        "path": "/api/v1/sync/ws/meeting",
+        "anchor": "[MeetingEvidenceSocket] Closing",
+        "scope": "handleMessage",
+    },
+    {
+        "name": "voice_actions_realtime",
+        "path": "/api/v1/voice-actions/realtime",
+        "anchor": '"/api/v1/voice-actions/realtime"',
+        "scope": "module",
+    },
 ]
 
 
@@ -233,11 +254,16 @@ def extract_sockets(source: str) -> list[dict]:
             continue
         sent = sorted(set(re.findall(r'send\((?:JSON\.stringify\()?\{type:"([\w.:-]+)"', scope)))
         received = sorted(set(re.findall(r'case"([\w.:-]+)":', scope)))
-        out.append({
-            "name": spec["name"], "path": spec["path"], "found": True,
-            "auth": "Sec-WebSocket-Protocol: access_token, <token>",
-            "client_frames": sent, "server_frames": received,
-        })
+        out.append(
+            {
+                "name": spec["name"],
+                "path": spec["path"],
+                "found": True,
+                "auth": "Sec-WebSocket-Protocol: access_token, <token>",
+                "client_frames": sent,
+                "server_frames": received,
+            }
+        )
     return out
 
 
@@ -261,8 +287,11 @@ def extract_flags(source: str) -> list[dict]:
         if len(body) < 200 and "enabled:" in body:
             enabled = re.search(r"enabled:!([01])", body)
             variant = re.search(r'variant:"([\w-]+)"', body)
-            defaults.setdefault(m.group(1), {
-                "default_enabled": (enabled.group(1) == "0") if enabled else None,
-                "default_variant": variant.group(1) if variant else None,
-            })
+            defaults.setdefault(
+                m.group(1),
+                {
+                    "default_enabled": (enabled.group(1) == "0") if enabled else None,
+                    "default_variant": variant.group(1) if variant else None,
+                },
+            )
     return [{"name": n, "key": k, **defaults.get(n, {})} for n, k in names]

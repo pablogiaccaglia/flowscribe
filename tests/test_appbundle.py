@@ -33,11 +33,14 @@ def build_asar(path: Path, files: dict[str, bytes]) -> None:
 @pytest.fixture
 def archive(tmp_path: Path) -> Path:
     path = tmp_path / "app.asar"
-    build_asar(path, {
-        "package.json": json.dumps({"name": "wispr-flow", "version": "9.8.7"}).encode(),
-        ".webpack/main/index.js": b"const h=\"https://api.example\";",
-        ".webpack/renderer/main.js": b"render()",
-    })
+    build_asar(
+        path,
+        {
+            "package.json": json.dumps({"name": "wispr-flow", "version": "9.8.7"}).encode(),
+            ".webpack/main/index.js": b'const h="https://api.example";',
+            ".webpack/renderer/main.js": b"render()",
+        },
+    )
     return path
 
 

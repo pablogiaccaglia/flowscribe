@@ -1,29 +1,28 @@
 # Rules for agents working in flowscribe
 
-flowscribe is a public repository. Before anything else, read `program/STATUS.md`: it holds the plan, the
-step table, the decisions taken and the open questions. Update it after every task you finish.
+flowscribe is a public repository, so anyone can read whatever is committed to it. Before you start any work, read `program/STATUS.md`, which holds the plan, the table of steps, the decisions taken so far and the open questions. Update it after every task you finish.
 
 ## Secrets and private data
 
-- Never print, log, commit or paste a token. Tests use fake tokens such as `test-token`.
-- Wispr's sign-in client ID and the legacy backend key are read from the installed app at run time
+- Never print, log, commit or paste a token. The tests use fake tokens such as `test-token` instead.
+- flowscribe reads Wispr's sign-in client ID and the legacy backend key from the installed app at run time
   (`src/flowscribe/auth/app_constants.py`). Never write their values into the repository.
-- Extracted app code lives in `~/Library/Caches/flowscribe/`, never in the repository.
+- Code extracted from the app is kept in `~/Library/Caches/flowscribe/` and never in the repository.
 - Never commit audio, transcripts, dictation history or anything read from the user's Wispr account.
-  Test audio is synthesised with `say` when the tests run.
-- Before every push, run `uv run python tools/check_tree.py`; it refuses tokens, keys, audio and
-  extracted code in the tracked files.
+  The tests synthesise their audio with `say` each time they run.
+- Before every push, run `uv run python tools/check_tree.py`. The script rejects any token, key, audio
+  file or extracted code it finds among the tracked files.
 
 ## Account safety
 
-- Live write tests only create, change and delete objects whose name starts with `flowscribe-test-`.
-- Never refresh the desktop app's own token. flowscribe's own session is separate.
-- Calls that spend money, change the plan, erase data or leave an enterprise need `confirm=True`, and the
-  MCP server does not expose them.
-- `sandbox-user/*` and staff-only endpoints are documented, never implemented.
+- Live write tests only create, change and delete objects whose name starts with `flowscribe-test-`, so they leave everything else in the account untouched.
+- Never refresh the desktop app's own token, because flowscribe keeps a separate session of its own.
+- Calls that spend money, change the account's plan, erase data or leave an enterprise run only when given `confirm=True`, and the
+  MCP server does not expose them at all.
+- The `sandbox-user/*` endpoints and the staff-only endpoints are documented, but flowscribe never implements them.
 
 ## Done means
 
-- `uv run pytest -q` and `uv run ruff check src tests tools` pass.
-- No unit test reaches the network; live tests are marked `live` or `live_write` and run only on request.
-- The reference page for every endpoint you touched states what was observed live and on which app version.
+- The test suite (`uv run pytest -q`) and the linter (`uv run ruff check src tests tools`) both pass.
+- No unit test reaches the network. Tests that call the live service are marked `live` or `live_write`, and they run only when someone asks for them.
+- Every endpoint you touched has a reference page that says what was observed on the live service and which app version it was observed on.

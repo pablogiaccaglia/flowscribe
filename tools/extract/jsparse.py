@@ -54,7 +54,7 @@ class _Parser:
         while pos < len(text):
             match = _TOKEN.match(text, pos)
             if not match or match.end() == pos:
-                raise ValueError(f"unsupported JavaScript at {pos}: {text[pos:pos + 40]!r}")
+                raise ValueError(f"unsupported JavaScript at {pos}: {text[pos : pos + 40]!r}")
             kind = match.lastgroup or ""
             self.tokens.append((kind, match.group(kind)))
             pos = match.end()
@@ -138,6 +138,6 @@ def balanced(source: str, start: int) -> str:
         elif ch in "]})":
             depth -= 1
             if depth == 0:
-                return source[start:i + 1]
+                return source[start : i + 1]
         i += 1
     raise ValueError(f"unbalanced bracket opened at {start}")

@@ -83,18 +83,25 @@ class TranscriptionChannel:
 
     def __init__(self, target: GrpcTarget | None = None) -> None:
         self.target = target or GrpcTarget.production()
-        options = [("grpc.max_send_message_length", -1), ("grpc.max_receive_message_length", -1),
-                   ("grpc.keepalive_time_ms", 4000)]
+        options = [
+            ("grpc.max_send_message_length", -1),
+            ("grpc.max_receive_message_length", -1),
+            ("grpc.keepalive_time_ms", 4000),
+        ]
         if self.target.secure:
             self._channel = grpc.secure_channel(self.target.address, grpc.ssl_channel_credentials(), options)
         else:
             self._channel = grpc.insecure_channel(self.target.address, options)
         self._stream = self._channel.stream_stream(
-            STREAM_METHOD, request_serializer=pb.Request.SerializeToString,
-            response_deserializer=pb.Response.FromString)
+            STREAM_METHOD,
+            request_serializer=pb.Request.SerializeToString,
+            response_deserializer=pb.Response.FromString,
+        )
         self._unary = self._channel.unary_unary(
-            UNARY_METHOD, request_serializer=pb.Request.SerializeToString,
-            response_deserializer=pb.Response.FromString)
+            UNARY_METHOD,
+            request_serializer=pb.Request.SerializeToString,
+            response_deserializer=pb.Response.FromString,
+        )
 
     def close(self) -> None:
         self._channel.close()
@@ -107,20 +114,25 @@ class TranscriptionChannel:
 
     @staticmethod
     def metadata(token: str, formatting: bool) -> list[tuple[str, str]]:
-        return [("authorization", f"Bearer {token}"),
-                ("disable-formatting", "false" if formatting else "true")]
+        return [
+            ("authorization", f"Bearer {token}"),
+            ("disable-formatting", "false" if formatting else "true"),
+        ]
 
-    def stream(self, requests: Iterable[pb.Request], token: str, *, formatting: bool = True,
-               timeout: float = 300.0) -> Iterator[pb.Response]:
+    def stream(
+        self, requests: Iterable[pb.Request], token: str, *, formatting: bool = True, timeout: float = 300.0
+    ) -> Iterator[pb.Response]:
         """Run `TranscribeStream`, yielding each server message. Raises FlowError subclasses on failure."""
         try:
-            yield from self._stream(iter(requests), metadata=self.metadata(token, formatting),
-                                    timeout=timeout)
+            yield from self._stream(
+                iter(requests), metadata=self.metadata(token, formatting), timeout=timeout
+            )
         except grpc.RpcError as exc:
             raise map_rpc_error(exc) from exc
 
-    def unary(self, request: pb.Request, token: str, *, formatting: bool = True,
-              timeout: float = 300.0) -> pb.Response:
+    def unary(
+        self, request: pb.Request, token: str, *, formatting: bool = True, timeout: float = 300.0
+    ) -> pb.Response:
         """Run the unary `Transcribe`."""
         try:
             return self._unary(request, metadata=self.metadata(token, formatting), timeout=timeout)

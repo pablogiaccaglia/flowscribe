@@ -22,8 +22,8 @@ from flowscribe.auth.tokens import AccessToken
 class StoredSession:
     access_token: str
     refresh_token: str
-    provider: str           # "workos" or "supabase"
-    client_id: str | None   # WorkOS client ID, from the access token
+    provider: str  # "workos" or "supabase"
+    client_id: str | None  # WorkOS client ID, from the access token
     obtained_at: float
     refreshed_at: float | None = None
     first_name: str = ""
@@ -81,5 +81,13 @@ def delete_session(folder: Path | None = None) -> bool:
 
 def new_session(access_token: str, refresh_token: str, provider: str, **names: str) -> StoredSession:
     token = AccessToken(access_token, provider, "flowscribe")
-    return StoredSession(access_token, refresh_token, provider, token.client_id, time.time(), None,
-                         names.get("first_name", ""), names.get("last_name", ""))
+    return StoredSession(
+        access_token,
+        refresh_token,
+        provider,
+        token.client_id,
+        time.time(),
+        None,
+        names.get("first_name", ""),
+        names.get("last_name", ""),
+    )

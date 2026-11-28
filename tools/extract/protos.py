@@ -17,9 +17,21 @@ from tools.extract.webpack import Bundle
 
 # protobuf-ts ScalarType numbers (they follow descriptor.proto's FieldDescriptorProto.Type).
 SCALARS = {
-    1: "double", 2: "float", 3: "int64", 4: "uint64", 5: "int32", 6: "fixed64", 7: "fixed32",
-    8: "bool", 9: "string", 12: "bytes", 13: "uint32", 15: "sfixed32", 16: "sfixed64",
-    17: "sint32", 18: "sint64",
+    1: "double",
+    2: "float",
+    3: "int64",
+    4: "uint64",
+    5: "int32",
+    6: "fixed64",
+    7: "fixed32",
+    8: "bool",
+    9: "string",
+    12: "bytes",
+    13: "uint32",
+    15: "sfixed32",
+    16: "sfixed64",
+    17: "sint32",
+    18: "sint64",
 }
 WELL_KNOWN = {
     "google.protobuf.Duration": "google/protobuf/duration.proto",
@@ -31,10 +43,10 @@ WELL_KNOWN = {
 }
 _MESSAGE = re.compile(r'([\w$]+)=new class extends [\w$]+\{constructor\(\)\{super\("([\w.]+)",\[')
 _ENUM = re.compile(
-    r'(?<![\w$.])([\w$]+)=function\(e\)\{return '
+    r"(?<![\w$.])([\w$]+)=function\(e\)\{return "
     r'(e\[e\.\w+=-?\d+\]="\w+"(?:,e\[e\.\w+=-?\d+\]="\w+")*),e\}\(\{\}\)'
 )
-_ENUM_VALUE = re.compile(r'e\[e\.(\w+)=(-?\d+)\]')
+_ENUM_VALUE = re.compile(r"e\[e\.(\w+)=(-?\d+)\]")
 _SERVICE = re.compile(r'\("([\w.]+)",\[\{name:"\w+",(?:serverStreaming|clientStreaming|options)')
 
 
@@ -43,7 +55,7 @@ class Field:
     number: int
     name: str
     type: str
-    label: str = ""          # "repeated", "optional" or ""
+    label: str = ""  # "repeated", "optional" or ""
     oneof: str | None = None
     validate: object = None  # buf.validate rules, kept for the reference
 
@@ -156,8 +168,11 @@ def extract_schema(source: str) -> Schema:
             else:
                 ftype = type_of(spec, mid, where)
                 label = "repeated" if spec.get("repeat") else ("optional" if spec.get("opt") else "")
-            validate = (spec.get("options") or {}).get("buf.validate.field") if isinstance(
-                spec.get("options"), dict) else None
+            validate = (
+                (spec.get("options") or {}).get("buf.validate.field")
+                if isinstance(spec.get("options"), dict)
+                else None
+            )
             msg.fields.append(Field(spec["no"], spec["name"], ftype, label, spec.get("oneof"), validate))
         messages[type_name] = msg
 
@@ -168,22 +183,42 @@ def extract_schema(source: str) -> Schema:
         for spec in parse_literal(literal):
             inp = resolver.message(mid, spec["I"]) or f"?{spec['I'].name}"
             out = resolver.message(mid, spec["O"]) or f"?{spec['O'].name}"
-            services[m.group(1)].append(Method(
-                spec["name"], inp, out, bool(spec.get("clientStreaming")), bool(spec.get("serverStreaming"))))
+            services[m.group(1)].append(
+                Method(
+                    spec["name"],
+                    inp,
+                    out,
+                    bool(spec.get("clientStreaming")),
+                    bool(spec.get("serverStreaming")),
+                )
+            )
     return Schema(messages, enums, dict(services), unresolved)
 
 
 def _local(name: str, package: str) -> str:
-    return name[len(package) + 1:] if name.startswith(package + ".") else name
+    return name[len(package) + 1 :] if name.startswith(package + ".") else name
 
 
 def render_proto(schema: Schema, package: str, header: str) -> str:
     """Write the schema for one package as a proto3 file, nesting `Outer.Inner` types."""
     lines = [header.rstrip(), "", 'syntax = "proto3";', "", f"package {package};", ""]
-    imports = sorted({WELL_KNOWN[f.type] for m in schema.messages.values() if m.name.startswith(package)
-                      for f in m.fields if f.type in WELL_KNOWN}
-                     | {WELL_KNOWN[t] for m in schema.messages.values() if m.name.startswith(package)
-                        for f in m.fields for t in re.findall(r"[\w.]+", f.type) if t in WELL_KNOWN})
+    imports = sorted(
+        {
+            WELL_KNOWN[f.type]
+            for m in schema.messages.values()
+            if m.name.startswith(package)
+            for f in m.fields
+            if f.type in WELL_KNOWN
+        }
+        | {
+            WELL_KNOWN[t]
+            for m in schema.messages.values()
+            if m.name.startswith(package)
+            for f in m.fields
+            for t in re.findall(r"[\w.]+", f.type)
+            if t in WELL_KNOWN
+        }
+    )
     lines += [f'import "{i}";' for i in imports] + ([""] if imports else [])
 
     own_msgs = {n: m for n, m in schema.messages.items() if n.startswith(package + ".")}
@@ -253,3 +288,18 @@ def render_proto(schema: Schema, package: str, header: str) -> str:
         lines.append("}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+
+def extract_language_codes(source: str) -> dict[str, str]:
+    """The app's language codes (as stored in its preferences) mapped to `Language` enum value names.
+
+    The app keeps a table `{af:X.T.AFRIKAANS, ..., en:X.T.ENGLISH_US, engb:X.T.ENGLISH_UK, ...}` and turns
+    each selected code into the enum through it before a dictation.
+    """
+    anchor = re.search(r"(?<![\w$])en:[\w$]+\.T\.ENGLISH_US", source)
+    if not anchor:
+        return {}
+    start = source.rfind("{", 0, anchor.start())
+    body = balanced(source, start)
+    pairs = re.findall(r'"?([a-z]{2,8})"?:[\w$]+\.T\.([A-Z_]+)', body)
+    return {code: f"LANGUAGE_{name}" for code, name in pairs}

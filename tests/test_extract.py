@@ -55,7 +55,10 @@ def test_schema_resolves_local_and_imported_types() -> None:
     assert outer["tags"].type == "map<string, string>"
     assert outer["note"].label == "optional"
     assert schema.enums["demo.v1.Language"].values == [
-        ("LANGUAGE_UNSPECIFIED", 0), ("LANGUAGE_ENGLISH", 1), ("LANGUAGE_ITALIAN", 18)]
+        ("LANGUAGE_UNSPECIFIED", 0),
+        ("LANGUAGE_ENGLISH", 1),
+        ("LANGUAGE_ITALIAN", 18),
+    ]
     methods = {m.name: m for m in schema.services["demo.v1.Demo"]}
     assert methods["RunStream"].client_streaming and methods["RunStream"].server_streaming
     assert not methods["Run"].client_streaming and methods["Run"].output == "demo.v1.Inner"
@@ -73,12 +76,12 @@ def test_rendered_proto_compiles(tmp_path) -> None:
 
 def test_inventory_reads_calls_bodies_and_queries() -> None:
     src = (
-        'class Ne{static async polishText(e,t){const o={selected_text:e,instructions:t,...r&&{app_name:r.a}},'
+        "class Ne{static async polishText(e,t){const o={selected_text:e,instructions:t,...r&&{app_name:r.a}},"
         'a=await Ne.request("post","/llm/polish_text",o);return a.data}'
         'static async listChats(e){const n=await Ne.request("get","/api/v1/notetaker-chats",void 0,'
-        '{urlParams:{limit:String(e.limit),scope:e.scope},expectedStatuses:[404]});return n}'
+        "{urlParams:{limit:String(e.limit),scope:e.scope},expectedStatuses:[404]});return n}"
         'static async getMeeting(e){return Ne.request("get",'
-        '`/api/v1/meetings/${encodeURIComponent(e)}/status`)}'
+        "`/api/v1/meetings/${encodeURIComponent(e)}/status`)}"
         'static async feedback(e){return Ne.requestWithoutAuth("post",'
         '"/api/v1/support/pre-login-feedback",e)}'
         'static async other(){log("/api/v1/meetings/[id]/people response time 3ms");x("/api/v1/sync/ws")}}'
@@ -98,13 +101,19 @@ def test_flags_and_changes() -> None:
     from tools.extract.changes import describe_changes
     from tools.extract.endpoints import extract_flags
 
-    src = ('X=function(e){return e.Alpha="alpha",e.UseCandidateAsr="use-candidate-asr",e}({});'
-           'D={[et.TO.Alpha]:{enabled:!0,variant:"test"},[et.TO.UseCandidateAsr]:{enabled:!1}}')
+    src = (
+        'X=function(e){return e.Alpha="alpha",e.UseCandidateAsr="use-candidate-asr",e}({});'
+        'D={[et.TO.Alpha]:{enabled:!0,variant:"test"},[et.TO.UseCandidateAsr]:{enabled:!1}}'
+    )
     flags = extract_flags(src)
     assert flags == [
         {"name": "Alpha", "key": "alpha", "default_enabled": True, "default_variant": "test"},
-        {"name": "UseCandidateAsr", "key": "use-candidate-asr", "default_enabled": False,
-         "default_variant": None},
+        {
+            "name": "UseCandidateAsr",
+            "key": "use-candidate-asr",
+            "default_enabled": False,
+            "default_variant": None,
+        },
     ]
     old = {"endpoints": [{"method": "GET", "path": "/a", "body_fields": []}], "feature_flags": flags[:1]}
     new = {"endpoints": [{"method": "GET", "path": "/b", "body_fields": []}], "feature_flags": flags}

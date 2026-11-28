@@ -40,8 +40,10 @@ def _read_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text())
     except FileNotFoundError as exc:
-        raise AuthError(f"{path.name} not found in {path.parent}. Install Wispr Flow and sign in, "
-                        "or sign in with `flowscribe auth login`.") from exc
+        raise AuthError(
+            f"{path.name} not found in {path.parent}. Install Wispr Flow and sign in, "
+            "or sign in with `flowscribe auth login`."
+        ) from exc
     except (OSError, ValueError) as exc:
         raise AuthError(f"Cannot read {path}: {exc}") from exc
 
@@ -62,8 +64,9 @@ def read_app_token(folder: Path | None = None) -> AccessToken:
             raise AuthError(f"The app's Supabase session is unreadable: {exc}") from exc
     if workos.get("accessToken"):
         return AccessToken(workos["accessToken"], "workos", "app")
-    raise AuthError("The desktop app is not signed in. Open Wispr Flow and sign in, "
-                    "or use `flowscribe auth login`.")
+    raise AuthError(
+        "The desktop app is not signed in. Open Wispr Flow and sign in, or use `flowscribe auth login`."
+    )
 
 
 def read_app_account(folder: Path | None = None) -> AppAccount:

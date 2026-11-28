@@ -28,16 +28,33 @@ def make_jwt(**claims) -> str:
 def app_folder(tmp_path: Path) -> Path:
     folder = tmp_path / "Wispr Flow"
     folder.mkdir()
-    token = make_jwt(sub="user-1", exp=time.time() + 3600, client_id="client_TEST", iss="https://api.workos.com")
-    (folder / "session.json").write_text(json.dumps({
-        "authProviderId": "workos",
-        "workosSession": {"accessToken": token, "refreshToken": "rt-app"},
-    }))
-    (folder / "config.json").write_text(json.dumps({"prefs": {
-        "sessionId": "00000000-0000-0000-0000-00000000000a",
-        "user": {"uuid": "00000000-0000-0000-0000-00000000000b", "firstName": "Ada", "email": "a@example.com",
-                 "selectedLanguages": ["en", "it"], "autoCleanup": {"level": "light"}},
-    }}))
+    token = make_jwt(
+        sub="user-1", exp=time.time() + 3600, client_id="client_TEST", iss="https://api.workos.com"
+    )
+    (folder / "session.json").write_text(
+        json.dumps(
+            {
+                "authProviderId": "workos",
+                "workosSession": {"accessToken": token, "refreshToken": "rt-app"},
+            }
+        )
+    )
+    (folder / "config.json").write_text(
+        json.dumps(
+            {
+                "prefs": {
+                    "sessionId": "00000000-0000-0000-0000-00000000000a",
+                    "user": {
+                        "uuid": "00000000-0000-0000-0000-00000000000b",
+                        "firstName": "Ada",
+                        "email": "a@example.com",
+                        "selectedLanguages": ["en", "it"],
+                        "autoCleanup": {"level": "light"},
+                    },
+                }
+            }
+        )
+    )
     return folder
 
 
@@ -91,8 +108,16 @@ def test_device_login_polls_until_complete() -> None:
         calls["n"] += 1
         if calls["n"] < 3:
             return httpx.Response(200, json={"status": "pending"})
-        return httpx.Response(200, json={"status": "complete", "access_token": access, "refresh_token": "rt1",
-                                         "provider": "workos", "first_name": "Ada"})
+        return httpx.Response(
+            200,
+            json={
+                "status": "complete",
+                "access_token": access,
+                "refresh_token": "rt1",
+                "provider": "workos",
+                "first_name": "Ada",
+            },
+        )
 
     attempt = DeviceLogin.start()
     assert "device_code=" + attempt.device_code in attempt.url and "workos_capable=true" in attempt.url

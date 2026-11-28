@@ -51,9 +51,11 @@ def describe_changes(old_inv: dict, new_inv: dict, old_proto: str, new_proto: st
     for sock in new_inv.get("sockets", []):
         prev = next((s for s in old_inv.get("sockets", []) if s["name"] == sock["name"]), {})
         for side in ("client_frames", "server_frames"):
-            section(f"Socket {sock['name']} {side.replace('_', ' ')}",
-                    set(sock.get(side, [])) - set(prev.get(side, [])),
-                    set(prev.get(side, [])) - set(sock.get(side, [])))
+            section(
+                f"Socket {sock['name']} {side.replace('_', ' ')}",
+                set(sock.get(side, [])) - set(prev.get(side, [])),
+                set(prev.get(side, [])) - set(sock.get(side, [])),
+            )
     a, b = _proto_fields(old_proto), _proto_fields(new_proto)
     section("Protocol schema", b - a, a - b)
     return lines

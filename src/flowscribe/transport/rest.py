@@ -61,8 +61,9 @@ def raise_for(resp: httpx.Response, what: str) -> None:
     if code == 401:
         raise AuthError(f"{what}: the server refused the sign-in ({text})", status=code, detail=detail)
     if code == 403:
-        raise AuthError(f"{what}: this account is not allowed to do this ({text})", status=code,
-                        detail=detail)
+        raise AuthError(
+            f"{what}: this account is not allowed to do this ({text})", status=code, detail=detail
+        )
     if code == 404:
         raise NotFound(f"{what}: not found ({text})", status=code, detail=detail)
     if code == 409:
@@ -80,12 +81,19 @@ class RestClient:
     `transport` swaps the network for a fake in tests (`httpx.MockTransport`).
     """
 
-    def __init__(self, credentials: Credentials | None = None, *, base_url: str = hosts.API,
-                 transport: httpx.BaseTransport | None = None, timeout: float = 30.0) -> None:
+    def __init__(
+        self,
+        credentials: Credentials | None = None,
+        *,
+        base_url: str = hosts.API,
+        transport: httpx.BaseTransport | None = None,
+        timeout: float = 30.0,
+    ) -> None:
         self.credentials = credentials or Credentials()
         self.base_url = base_url.rstrip("/")
-        self._http = httpx.Client(base_url=self.base_url, transport=transport, timeout=timeout,
-                                  headers={"User-Agent": USER_AGENT})
+        self._http = httpx.Client(
+            base_url=self.base_url, transport=transport, timeout=timeout, headers={"User-Agent": USER_AGENT}
+        )
 
     def close(self) -> None:
         self._http.close()
@@ -102,8 +110,16 @@ class RestClient:
             headers["Accept"] = accept
         return headers
 
-    def request(self, method: str, path: str, *, json_body: Any = None, params: dict | None = None,
-                auth: bool = True, timeout: float | None = None) -> Any:
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json_body: Any = None,
+        params: dict | None = None,
+        auth: bool = True,
+        timeout: float | None = None,
+    ) -> Any:
         """Send one request and return the decoded JSON (or text when the answer is not JSON)."""
         method = method.upper()
         what = f"{method} {path}"
@@ -113,11 +129,20 @@ class RestClient:
         attempts = 3 if method == "GET" else 1
         refreshed = False
         for attempt in range(attempts):
-            headers = self._headers(self.credentials.token().value) if auth else {
-                "Content-Type": "application/json"}
+            headers = (
+                self._headers(self.credentials.token().value)
+                if auth
+                else {"Content-Type": "application/json"}
+            )
             try:
-                resp = self._http.request(method, path, content=content, params=params, headers=headers,
-                                          timeout=timeout or httpx.USE_CLIENT_DEFAULT)
+                resp = self._http.request(
+                    method,
+                    path,
+                    content=content,
+                    params=params,
+                    headers=headers,
+                    timeout=timeout or httpx.USE_CLIENT_DEFAULT,
+                )
             except httpx.TransportError as exc:
                 if attempt + 1 < attempts:
                     time.sleep(0.5 * (attempt + 1))
@@ -129,11 +154,17 @@ class RestClient:
                     self.credentials.force_refresh()
                 except AuthError as exc:
                     detail = _detail(resp)
-                    raise AuthError(f"{what}: the server refused the sign-in ({detail}). {exc}",
-                                    status=401, detail=detail) from exc
-                resp = self._http.request(method, path, content=content, params=params,
-                                          headers=self._headers(self.credentials.token().value),
-                                          timeout=timeout or httpx.USE_CLIENT_DEFAULT)
+                    raise AuthError(
+                        f"{what}: the server refused the sign-in ({detail}). {exc}", status=401, detail=detail
+                    ) from exc
+                resp = self._http.request(
+                    method,
+                    path,
+                    content=content,
+                    params=params,
+                    headers=self._headers(self.credentials.token().value),
+                    timeout=timeout or httpx.USE_CLIENT_DEFAULT,
+                )
             if resp.status_code >= 500 and attempt + 1 < attempts:
                 time.sleep(0.5 * (attempt + 1))
                 continue
@@ -168,8 +199,9 @@ class RestClient:
         """POST `body` and yield each server-sent event as it arrives."""
         headers = self._headers(self.credentials.token().value, accept="text/event-stream")
         headers["Cache-Control"] = "no-cache"
-        with self._http.stream("POST", path, content=json.dumps(body), headers=headers,
-                               timeout=timeout) as resp:
+        with self._http.stream(
+            "POST", path, content=json.dumps(body), headers=headers, timeout=timeout
+        ) as resp:
             if resp.status_code >= 400:
                 resp.read()
                 raise_for(resp, f"POST {path}")

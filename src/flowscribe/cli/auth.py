@@ -28,16 +28,28 @@ def status(args: argparse.Namespace) -> int:
     rows = []
     own = load_session()
     if own:
-        rows.append({"source": "flowscribe", "provider": own.provider, "where": str(session_path()),
-                     "state": _describe(own.token.seconds_left()),
-                     "renews": "automatically, when a call needs it"})
+        rows.append(
+            {
+                "source": "flowscribe",
+                "provider": own.provider,
+                "where": str(session_path()),
+                "state": _describe(own.token.seconds_left()),
+                "renews": "automatically, when a call needs it",
+            }
+        )
     else:
         rows.append({"source": "flowscribe", "state": "not signed in (run `flowscribe auth login`)"})
     try:
         app = read_app_token()
-        rows.append({"source": "app", "provider": app.provider,
-                     "where": str(app_support_dir() / "session.json"),
-                     "state": _describe(app.seconds_left()), "renews": "only by the Wispr Flow app"})
+        rows.append(
+            {
+                "source": "app",
+                "provider": app.provider,
+                "where": str(app_support_dir() / "session.json"),
+                "state": _describe(app.seconds_left()),
+                "renews": "only by the Wispr Flow app",
+            }
+        )
     except AuthError as exc:
         rows.append({"source": "app", "state": str(exc)})
     in_use = Credentials(args.source).resolved_source()
@@ -56,8 +68,11 @@ def login(args: argparse.Namespace) -> int:
     from flowscribe.auth.login import login as run_login
 
     try:
-        session = run_login(open_browser=not args.no_browser, timeout=args.timeout,
-                            announce=lambda m: print(m, file=sys.stderr))
+        session = run_login(
+            open_browser=not args.no_browser,
+            timeout=args.timeout,
+            announce=lambda m: print(m, file=sys.stderr),
+        )
     except AuthError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -85,8 +100,11 @@ def backup_app_session(args: argparse.Namespace) -> int:
     dst = folder / f"app-session-{time.strftime('%Y%m%d-%H%M%S')}.json"
     shutil.copy2(src, dst)
     os.chmod(dst, 0o600)
-    print(f"Copied the app's session to {dst}. To restore it: quit Wispr Flow, copy the file back to "
-          f"{src}, then start the app.", file=sys.stderr)
+    print(
+        f"Copied the app's session to {dst}. To restore it: quit Wispr Flow, copy the file back to "
+        f"{src}, then start the app.",
+        file=sys.stderr,
+    )
     return 0
 
 
@@ -104,6 +122,3 @@ def register(sub: argparse._SubParsersAction) -> None:
     lo.set_defaults(func=logout)
     b = asub.add_parser("backup-app-session", help="copy the app's session file for recovery")
     b.set_defaults(func=backup_app_session)
-
-
-

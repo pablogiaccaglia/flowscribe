@@ -62,5 +62,7 @@ class AccessToken:
 
     def __repr__(self) -> str:  # never show the token itself
         left = self.seconds_left()
-        return (f"AccessToken(provider={self.provider!r}, source={self.source!r}, "
-                f"seconds_left={None if left is None else int(left)})")
+        return (
+            f"AccessToken(provider={self.provider!r}, source={self.source!r}, "
+            f"seconds_left={None if left is None else int(left)})"
+        )

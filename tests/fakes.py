@@ -29,13 +29,28 @@ def fake_app_folder(root: Path, *, token: str | None = None, languages=("en",)) 
     folder = root / "Wispr Flow"
     folder.mkdir(parents=True, exist_ok=True)
     token = token or make_jwt(sub="user-1", client_id="client_TEST", iss="https://api.workos.com")
-    (folder / "session.json").write_text(json.dumps({
-        "authProviderId": "workos", "workosSession": {"accessToken": token, "refreshToken": "rt"}}))
-    (folder / "config.json").write_text(json.dumps({"prefs": {
-        "sessionId": "00000000-0000-0000-0000-0000000000aa",
-        "user": {"uuid": "00000000-0000-0000-0000-0000000000bb", "firstName": "Ada", "lastName": "L",
-                 "email": "ada@example.com", "selectedLanguages": list(languages),
-                 "autoCleanup": {"level": "light"}}}}))
+    (folder / "session.json").write_text(
+        json.dumps(
+            {"authProviderId": "workos", "workosSession": {"accessToken": token, "refreshToken": "rt"}}
+        )
+    )
+    (folder / "config.json").write_text(
+        json.dumps(
+            {
+                "prefs": {
+                    "sessionId": "00000000-0000-0000-0000-0000000000aa",
+                    "user": {
+                        "uuid": "00000000-0000-0000-0000-0000000000bb",
+                        "firstName": "Ada",
+                        "lastName": "L",
+                        "email": "ada@example.com",
+                        "selectedLanguages": list(languages),
+                        "autoCleanup": {"level": "light"},
+                    },
+                }
+            }
+        )
+    )
     return folder
 
 
@@ -65,8 +80,11 @@ class FakeTranscriber:
         yield pb.Response(state=state)
         status = pb.RESULT_STATUS_RAW_TRANSCRIPT if raw_only else pb.RESULT_STATUS_FORMATTED
         out = text if raw_only else text[:1].upper() + text[1:] + "."
-        yield pb.Response(result=pb.Result(output=pb.Transcription(plaintext=out, html=out), status=status,
-                                           transcript_origin="fake_1.0"))
+        yield pb.Response(
+            result=pb.Result(
+                output=pb.Transcription(plaintext=out, html=out), status=status, transcript_origin="fake_1.0"
+            )
+        )
 
     def stream(self, request_iterator, context) -> Iterator[pb.Response]:
         md = dict(context.invocation_metadata())
@@ -101,14 +119,19 @@ class FakeGrpcServer:
         self._server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
         handlers = {
             "TranscribeStream": grpc.stream_stream_rpc_method_handler(
-                self.servicer.stream, request_deserializer=pb.Request.FromString,
-                response_serializer=pb.Response.SerializeToString),
+                self.servicer.stream,
+                request_deserializer=pb.Request.FromString,
+                response_serializer=pb.Response.SerializeToString,
+            ),
             "Transcribe": grpc.unary_unary_rpc_method_handler(
-                self.servicer.unary, request_deserializer=pb.Request.FromString,
-                response_serializer=pb.Response.SerializeToString),
+                self.servicer.unary,
+                request_deserializer=pb.Request.FromString,
+                response_serializer=pb.Response.SerializeToString,
+            ),
         }
         self._server.add_generic_rpc_handlers(
-            (grpc.method_handlers_generic_handler("flow_api.v1.TranscriptionService", handlers),))
+            (grpc.method_handlers_generic_handler("flow_api.v1.TranscriptionService", handlers),)
+        )
         self.port = self._server.add_insecure_port("localhost:0")
 
     @property

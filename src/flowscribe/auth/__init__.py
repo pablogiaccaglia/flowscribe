@@ -54,8 +54,10 @@ class Credentials:
             return session.token
         token = read_app_token(self.app_folder)
         if not token.is_fresh(margin):
-            raise AuthError("The Wispr Flow app's sign-in has expired. Open the app (it renews the token "
-                            "within a minute), or sign flowscribe in with `flowscribe auth login`.")
+            raise AuthError(
+                "The Wispr Flow app's sign-in has expired. Open the app (it renews the token "
+                "within a minute), or sign flowscribe in with `flowscribe auth login`."
+            )
         return token
 
     def force_refresh(self) -> AccessToken:

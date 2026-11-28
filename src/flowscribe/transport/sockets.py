@@ -44,11 +44,14 @@ class JsonSocket:
         await self._conn.close()
 
 
-async def connect(path: str, token: str, *, base: str = hosts.API_WS,
-                  open_timeout: float = 10.0) -> JsonSocket:
+async def connect(
+    path: str, token: str, *, base: str = hosts.API_WS, open_timeout: float = 10.0
+) -> JsonSocket:
     """Open a websocket to `path`, authenticating the way the app does."""
     conn = await websockets.connect(
-        f"{base.rstrip('/')}{path}", subprotocols=["access_token", token],  # type: ignore[list-item]
-        open_timeout=open_timeout, max_size=None,
+        f"{base.rstrip('/')}{path}",
+        subprotocols=["access_token", token],  # type: ignore[list-item]
+        open_timeout=open_timeout,
+        max_size=None,
     )
     return JsonSocket(conn)
