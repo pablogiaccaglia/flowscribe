@@ -97,7 +97,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | # | Step | State | Evidence |
 |---|---|---|---|
 | 5.1 | File transcription: chunking at pauses, heartbeat coverage, retries | done | `dictation.py`, `audio.py`; fake-server tests; live English and Italian clips pass |
-| 5.2 | Live sessions from microphone or PCM source | doing | `LiveSession` (PCM source) tested on the fake; microphone helper and live run still to do |
+| 5.2 | Live sessions from microphone or PCM source | doing | `LiveSession` tested on the fake; `flowscribe dictate` (mic extra) written; not yet run with a real microphone (needs a person speaking) |
 | 5.3 | Context, dictionary, replacements, snippets, styles, languages, raw or formatted | done | Settings read from the API (`account/settings.py`); language table generated (105 codes); raw mode live-checked |
 | 5.4 | Opus encoding, if the server accepts it from Python | todo | |
 | 5.5 | Regression: app-history comparison stays at or above 0.93 on the ten reference dictations | done | 28 Nov, 10 latest dictations: raw 0.981, final 0.967 (worst 0.926), with API settings and the flowscribe identity |
@@ -149,7 +149,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 |---|---|---|---|
 | 11.1 | Full CLI tree with `--json` and `--yes` | done | transcribe, polish, command, instruct, meetings, dictionary, account, api (all 197 methods), auth; live 28 Nov; guarded call refused without `--yes` |
 | 11.2 | MCP server with background transcription jobs and agent instructions | done | 10 tools; in-process tests against fakes; live over real stdio (handshake, tool list, a live call, a refused call) |
-| 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | doing | `uv tool install git+…` and the README's `uvx` MCP line verified from GitHub 28 Nov; fresh-session agent test still to do |
+| 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | done | Install lines verified from GitHub; 28 Nov a fresh `claude -p` session (Haiku) given only the MCP server read the sign-in and quota and transcribed a clip word for word via the job tools |
 
 ### Phase 12: docs
 
@@ -163,9 +163,9 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 13.1 | Independent review of code and docs | todo | |
+| 13.1 | Independent review of code and docs | doing | Reviewer agent started 28 Nov |
 | 13.2 | Tree check, tag v0.1.0, end-to-end install from GitHub | todo | |
-| 13.3 | Pointer from the prototype folder to the repo | todo | |
+| 13.3 | Pointer from the prototype folder to the repo | done | `~/Desktop/wisprflow-transcribe/README.md` points to the repo; prototype files untouched |
 
 ## Protocol facts established
 
