@@ -8,6 +8,7 @@ and pushed nothing).
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import hashlib
 import json
@@ -23,10 +24,12 @@ from typing import Any
 import httpx
 
 from flowscribe.api.endpoints import Endpoints
+from flowscribe.api.extra import AccountExtras
 from flowscribe.errors import FlowError, ProtocolError
 from flowscribe.transport.rest import RestClient
 
 MAX_SYNC_PAGES = 50
+MULTIPART_PART_BYTES = 8 * 1024 * 1024  # S3 needs at least 5 MB per part, except the last
 KEEP = object()  # "leave this field as it is" in Dictionary.update
 
 
@@ -186,6 +189,159 @@ class Meetings:
         """A short-lived download link for the refined transcript (`{url, expires_at}`)."""
         return self.rest.get(f"/api/v1/meetings/{meeting_id}/refined-transcript")
 
+    def _upload_single(self, meeting_id: str, job_id: str, audio: bytes, identity: str) -> None:
+        """One S3 presigned POST (`POST meetings/{id}/upload-url`, then a multipart form to S3)."""
+        target = self.rest.post(
+            f"/api/v1/meetings/{meeting_id}/upload-url",
+            {
+                "content_type": "audio/ogg",
+                "size_bytes": len(audio),
+                "job_id": job_id,
+                "audio_snapshot_identity": identity,
+            },
+        )
+        fields = target.get("fields") or {}
+        try:
+            resp = self.rest.http.post(
+                target["url"],
+                data=fields,
+                timeout=600,
+                files={"file": ("audio.ogg", audio, fields.get("Content-Type", "audio/ogg"))},
+            )
+        except httpx.TransportError as exc:
+            raise FlowError(f"the audio upload failed: network error ({exc})") from exc
+        if resp.status_code >= 300:
+            raise ProtocolError(f"the audio upload failed with HTTP {resp.status_code}")
+
+    def _upload_multipart(self, meeting_id: str, job_id: str, audio: bytes, identity: str) -> None:
+        """S3 multipart upload through `meetings/{id}/audio-uploads/{start,urls,complete}`, as the app does.
+
+        Each part is sent with `PUT` and its base64 SHA-256 in `x-amz-checksum-sha256`; the `etag` S3 returns
+        for each part goes into the final `complete` call, which answers with an `outcome`.
+        """
+        base = f"/api/v1/meetings/{meeting_id}/audio-uploads"
+        common = {"job_id": job_id, "content_type": "audio/ogg", "mode": "primary"}
+        upload_id = (self.rest.post(f"{base}/start", common) or {}).get("s3_upload_id")
+        if not upload_id:
+            raise ProtocolError("the multipart upload did not start (no s3_upload_id)")
+        chunks = [audio[i : i + MULTIPART_PART_BYTES] for i in range(0, len(audio), MULTIPART_PART_BYTES)]
+        parts = [
+            {"number": n, "sha256_b64": base64.b64encode(hashlib.sha256(c).digest()).decode(), "size": len(c)}
+            for n, c in enumerate(chunks, 1)
+        ]
+        urls = self.rest.post(f"{base}/urls", {**common, "s3_upload_id": upload_id, "parts": parts}) or {}
+        by_number = {p["number"]: p["url"] for p in urls.get("parts") or []}
+        etags = []
+        for part, chunk in zip(parts, chunks, strict=True):
+            url = by_number.get(part["number"])
+            if not url:
+                raise ProtocolError(f"no upload link for part {part['number']}")
+            try:
+                resp = self.rest.http.put(
+                    url, content=chunk, timeout=600, headers={"x-amz-checksum-sha256": part["sha256_b64"]}
+                )
+            except httpx.TransportError as exc:
+                raise FlowError(f"part {part['number']} failed: network error ({exc})") from exc
+            etag = resp.headers.get("etag")
+            if resp.status_code >= 300 or not etag:
+                raise ProtocolError(f"part {part['number']} failed with HTTP {resp.status_code}")
+            etags.append({"number": part["number"], "etag": etag})
+        done = (
+            self.rest.post(
+                f"{base}/complete",
+                {
+                    **common,
+                    "size_bytes": len(audio),
+                    "audio_snapshot_identity": identity,
+                    "s3_upload_id": upload_id,
+                    "parts": etags,
+                },
+            )
+            or {}
+        )
+        if done.get("outcome") not in ("completed", "stitching_ongoing", None):
+            raise ProtocolError(f"the multipart upload ended with {done.get('outcome')}")
+
+    def summary_language(self, meeting_id: str | None = None, *, share_slug: str | None = None) -> Any:
+        """The summary's language options (`GET meetings/{id}/summary-language`, or a shared note's).
+
+        Answers `{default_language, chosen_language, supported_languages, can_choose, can_generate, versions,
+        pending_until, body}`. Live 28 Nov: HTTP 404 on the meeting tried.
+        """
+        return self.rest.get(self._summary_path(meeting_id, share_slug), supports_name_chips="true")
+
+    def set_summary_language(
+        self, language: str, meeting_id: str | None = None, *, share_slug: str | None = None
+    ) -> Any:
+        """Ask for the summary in another language (`PUT …/summary-language {language}`)."""
+        return self.rest.request(
+            "PUT",
+            self._summary_path(meeting_id, share_slug),
+            json_body={"language": language},
+            params={"supports_name_chips": "true"},
+        )
+
+    @staticmethod
+    def _summary_path(meeting_id: str | None, share_slug: str | None) -> str:
+        if share_slug:
+            return f"/api/v1/meetings/shared/{share_slug}/summary-language"
+        if not meeting_id:
+            raise ValueError("give a meeting id or a share slug")
+        return f"/api/v1/meetings/{meeting_id}/summary-language"
+
+    def live_transcript_upload_url(self, meeting_id: str, size_bytes: int) -> Any:
+        """An upload target for the client's live transcript (NDJSON), as the app sends during a recording."""
+        return self.rest.post(
+            f"/api/v1/meetings/{meeting_id}/live-transcript/upload-url",
+            {"content_type": "application/x-ndjson", "size_bytes": size_bytes},
+        )
+
+    def speaker_observations_upload_url(self, meeting_id: str, size_bytes: int) -> Any:
+        """An upload target for speaker observations (NDJSON) collected while recording."""
+        return self.rest.post(
+            f"/api/v1/meetings/{meeting_id}/speaker-observations/upload-url",
+            {"content_type": "application/x-ndjson", "size_bytes": size_bytes},
+        )
+
+    def refine_diagnostics(self, meeting_id: str) -> Any:
+        """`GET meetings/{id}/refine/canary-diagnostics`. Live 28 Nov: `{enabled, controls, markers}`."""
+        return self.rest.get(f"/api/v1/meetings/{meeting_id}/refine/canary-diagnostics")
+
+    def send_report(
+        self,
+        meeting_id: str,
+        fields: dict[str, str],
+        *,
+        audio: Path | None = None,
+        audio_content_type: str = "audio/ogg",
+        confirm: bool = False,
+    ) -> Any:
+        """Send a meeting report to Wispr (`POST meetings/{id}/report`, a multipart form).
+
+        The app sends it for feedback or for model training (`purpose`), with the meeting's transcripts,
+        notes, todos and optionally its audio. That shares the meeting's content with Wispr, so it needs
+        `confirm=True`; never called live. `fields` are the form fields: `report_id`, `purpose`,
+        `reported_at`, and for feedback `feedback` and `report_category`, then `context_envelope`,
+        `client_live_transcript`, `client_refined_transcript`, `client_notes`, `client_todos`, `client_meta`.
+        """
+        self.api._require_confirm(confirm, f"POST /api/v1/meetings/{meeting_id}/report")
+        token = self.rest.credentials.token().value
+        files = {"audio": (audio.name, audio.read_bytes(), audio_content_type)} if audio else None
+        try:
+            resp = self.rest.http.post(
+                f"{self.rest.base_url}/api/v1/meetings/{meeting_id}/report",
+                data=fields,
+                files=files,
+                timeout=300,
+                headers={"Authorization": token, "Cache-Control": "no-cache"},
+            )
+        except httpx.TransportError as exc:
+            raise FlowError(f"the report failed: network error ({exc})") from exc
+        from flowscribe.transport.rest import raise_for
+
+        raise_for(resp, f"POST /api/v1/meetings/{meeting_id}/report")
+        return resp.json() if resp.content else None
+
     def quota(self) -> dict:
         """`{counted, limit, remaining, week_started_at, resets_at}`."""
         return self.rest.get("/api/v1/meetings/weekly-quota")
@@ -202,6 +358,7 @@ class Meetings:
         timeout: float = 3600,
         poll_seconds: float = 10,
         on_status: Callable[[str], None] | None = None,
+        multipart: bool = False,
     ) -> Meeting:
         """Transcribe a recording through the notetaker's meeting pipeline: speaker labels and a summary.
 
@@ -216,7 +373,8 @@ class Meetings:
         5. `GET /api/v1/meetings/{id}/status` is polled until `refine_status` is `complete`.
 
         The meeting counts against the weekly quota and appears in the Wispr Flow app; `keep=False` deletes
-        it once the transcript is read.
+        it once the transcript is read. `multipart=True` sends the audio in parts, as the app does for long
+        recordings (see `_upload_multipart`).
         """
         source = Path(path)
         if not source.is_file():
@@ -243,28 +401,11 @@ class Meetings:
                 f"/api/v1/meetings/{meeting_id}/refine/reset", {"job_id": job_id, "audio_stop_seq": 1}
             )
             identity = f"sha256:{hashlib.sha256(audio).hexdigest()}:stop:1"
-            target = self.rest.post(
-                f"/api/v1/meetings/{meeting_id}/upload-url",
-                {
-                    "content_type": "audio/ogg",
-                    "size_bytes": len(audio),
-                    "job_id": job_id,
-                    "audio_snapshot_identity": identity,
-                },
-            )
-            fields = target.get("fields") or {}
-            try:
-                resp = self.rest.http.post(
-                    target["url"],
-                    data=fields,
-                    timeout=600,
-                    files={"file": ("audio.ogg", audio, fields.get("Content-Type", "audio/ogg"))},
-                )
-            except httpx.TransportError as exc:
-                raise FlowError(f"the audio upload failed: network error ({exc})") from exc
-            if resp.status_code >= 300:
-                raise ProtocolError(f"the audio upload failed with HTTP {resp.status_code}")
-            report(f"uploaded {len(audio) / 1e6:.1f} MB")
+            if multipart:
+                self._upload_multipart(meeting_id, job_id, audio, identity)
+            else:
+                self._upload_single(meeting_id, job_id, audio, identity)
+            report(f"uploaded {len(audio) / 1e6:.1f} MB" + (" in parts" if multipart else ""))
             deadline = time.time() + timeout
             state = ""
             while time.time() < deadline:
@@ -448,7 +589,7 @@ class Folders:
 # Account ----------------------------------------------------------------------------------------------
 
 
-class Account:
+class Account(AccountExtras):
     """Profile, preferences, plan and usage."""
 
     def __init__(self, rest: RestClient, endpoints: Endpoints) -> None:

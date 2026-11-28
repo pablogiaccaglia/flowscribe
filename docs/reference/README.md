@@ -14,6 +14,7 @@ says which app version and which observation each fact comes from.
 | [dictation-stream.md](dictation-stream.md) | The gRPC transcription stream: messages, sequence, limits, settings |
 | [meetings.md](meetings.md) | Meetings: the data model, transcripts with speakers, the upload pipeline |
 | [text-services.md](text-services.md) | Polish, command mode, instruct mode, transforms, completion, one-call ASR |
+| [memory.md](memory.md) | Wispr Memory: the assistant's versioned memory files |
 | [sockets.md](sockets.md) | The three websockets and the server-sent events convention |
 | [rest-api.md](rest-api.md) | Every REST call the app makes, by area (generated) |
 | [feature-flags.md](feature-flags.md) | The app's feature flags and their shipped defaults (generated) |

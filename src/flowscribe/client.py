@@ -75,6 +75,19 @@ class Flow:
     def folders(self) -> Folders:
         return Folders(self.rest)
 
+    @cached_property
+    def memory(self):
+        """Wispr Memory (see `flowscribe.api.extra.Memory`)."""
+        from flowscribe.api.extra import Memory
+
+        return Memory(self.rest)
+
+    def imports(self, provider: str):
+        """Meeting imports from `zoom` or `fireflies` (see `flowscribe.api.extra.MeetingImports`)."""
+        from flowscribe.api.extra import MeetingImports
+
+        return MeetingImports(self.rest, provider)
+
     def events(self, *, since: int | None = None, include_heartbeats: bool = False):
         """Account change events as an async iterator (see `flowscribe.events`)."""
         from flowscribe.events import account_events

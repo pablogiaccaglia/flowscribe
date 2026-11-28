@@ -15,6 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from tools.extract.gen_api import EXCLUDE, GUARDED, generatable
+from tools.extract.handwritten import BY_FUNCTION, BY_PATH
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "docs/reference/generated"
@@ -99,8 +100,8 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
         "built from the method and path instead. Rows marked *no method* in the Use column have none.",
         "",
         "In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`); *not implemented* calls are",
-        "listed for completeness only (staff-only, test and throwaway-account endpoints); *no method* marks paths the",
-        "app computes at run time, which have no generated method.",
+        "listed for completeness only (staff-only, test and throwaway-account endpoints). For a path the app computes",
+        "at run time there is no generated method, and the column names the hand-written one instead.",
         "",
         "A blank **Live** cell means no live call was made to that endpoint. The probe calls only reads without",
         "parameters; writes were exercised only where the written pages say so, on `flowscribe-test-*` objects; and",
@@ -130,7 +131,7 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
             if EXCLUDE.search(e["path"]):
                 use = "not implemented"
             elif not generatable(e["path"]):
-                use = "no method"
+                use = next((BY_FUNCTION[f] for f in e["app_functions"] if f in BY_FUNCTION), "no method")
             elif (GUARDED.search(e["path"]) and e["method"] != "GET") or FN_GUARDED & set(e["app_functions"]):
                 use = "guarded"
             else:
@@ -146,13 +147,15 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
         "## Paths used outside the API client",
         "",
         f"These {len(others)} paths appear in the app's code outside its standard request method: in wrappers,",
-        "websocket clients and streamed calls. The method is not recorded for them here; the written pages",
-        "cover the ones flowscribe uses.",
+        "websocket clients and streamed calls. The last column names where flowscribe reaches each one.",
         "",
-        "| Path | App functions |",
-        "|---|---|",
+        "| Path | App functions | In flowscribe |",
+        "|---|---|---|",
     ]
-    lines += [f"| `{o['path']}` | {cell(o['app_functions'])} |" for o in others]
+    lines += [
+        f"| `{o['path']}` | {cell(o['app_functions'])} | {BY_PATH.get(o['path'], 'not reached')} |"
+        for o in others
+    ]
     lines += ["", "## Hosts named in the app", "", *[f"- `{h}`" for h in inv.get("hosts", [])], ""]
     return "\n".join(lines)
 

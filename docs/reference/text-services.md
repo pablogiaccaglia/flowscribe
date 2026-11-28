@@ -20,6 +20,8 @@ live calls on 28 Nov 2026 with app version 1.6.1655.
 | `POST /api/v1/transform/suggestions` | `content`, `count` | `{suggestions: [{id, label, category, prompt, ...}]}` | `text.suggestions()` |
 | `POST /api/v1/transform/apply/suggestion` | `content`, `trajectory`, `suggestion_id` | `{steps, suggestions, toast}` | `text.apply_suggestion()` |
 | `POST /api/v1/transform/apply/dynamic/stream` | `content`, `trajectory` | server-sent events; see below | `text.transform()` |
+| `POST /api/v1/transform/apply/stream` | `source`, `editable_content`, `read_only_content`, `suggestion_id`, `suggestions_count` (at least 1) | server-sent events: `{steps, transformed_text, suggestions, ...}` | `text.apply_suggestion_stream()` |
+| `GET /llm/voice_profile` | optional `word_count_milestone` | the voice profile | `text.voice_profile()` |
 | `POST /llm/completion` | `model`, `messages` | `{content}` | `text.completion()` |
 | `POST /llm/chat` | `workflow`, `messages` | `{content}` | `text.demo_chat()` |
 | `POST /llm/classify_intent` | `config`, `routes`, `context` | not observed | `text.classify_intent()` |
@@ -55,6 +57,15 @@ event is `event: result`, whose data is `{steps, ...}` (the format is described 
 `user_prompt` item but returned no steps, both with and without a `source` field. The cause is unknown. It
 could be an account flag, a block format that only the app's scratchpad uses, or a field that the app fills
 in from the scratchpad's state.
+
+`apply/stream` applies a suggestion through a stream, with the blocks in an older format: `editable_content`
+and `read_only_content` instead of `content.editable` and `content.read_only`. `suggestions_count` must be
+at least 1. On 28 Nov 2026 the `concise` suggestion answered with a `rewrite` step, the `transformed_text`
+and a list of follow-up suggestions.
+
+The voice profile (`GET /llm/voice_profile`) describes how the person writes. The app asks for it at
+word-count milestones, and the server accepts only 2,000, 12,000, 37,000, 87,000, 162,000, 262,000,
+362,000, 462,000, 562,000 and 662,000.
 
 ## Completion and the demo chat
 

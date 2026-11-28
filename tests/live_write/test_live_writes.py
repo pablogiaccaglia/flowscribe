@@ -117,3 +117,30 @@ def test_nothing_left_behind(flow: Flow) -> None:
     assert not [e.word for e in flow.dictionary.list() if e.word.startswith(PREFIX)]
     assert not [m.id for m in flow.meetings.list() if m.title.startswith(PREFIX)]
     assert not [x for x in flow.folders.list()["folders"] if str(x.get("name", "")).startswith(PREFIX)]
+
+
+def test_multipart_upload_and_meeting_calls(flow: Flow, tmp_path: Path) -> None:
+    clip = two_voices(tmp_path)
+    seen: dict = {}
+
+    def on_status(message: str) -> None:
+        seen.setdefault("messages", []).append(message)
+
+    meeting = flow.meetings.upload(
+        clip, title=f"{PREFIX}multipart", keep=True, multipart=True, on_status=on_status
+    )
+    try:
+        assert any("in parts" in m for m in seen["messages"])
+        assert len({line.speaker for line in meeting.lines}) == 2, meeting.transcript_text()
+        live = flow.meetings.live_transcript_upload_url(meeting.id, 64)
+        assert isinstance(live, dict) and live
+        link = flow.meetings.speaker_observations_upload_url(meeting.id, 64)
+        assert isinstance(link, dict) and link
+        assert "enabled" in flow.meetings.refine_diagnostics(meeting.id)
+        try:
+            seen["summary_language"] = flow.meetings.summary_language(meeting.id)
+        except Exception as exc:  # recorded, not asserted: the server answered 404 on other meetings
+            seen["summary_language"] = repr(exc)
+        print("summary language:", str(seen["summary_language"])[:200])
+    finally:
+        flow.meetings.delete(meeting.id)

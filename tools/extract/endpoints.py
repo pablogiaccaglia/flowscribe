@@ -22,7 +22,9 @@ from collections import defaultdict
 from tools.extract.jsparse import balanced
 
 _CALL = re.compile(
-    r'[\w$]+\.(request|requestWithoutAuth|requestStream|streamRequest)\("(get|post|put|patch|delete)",'
+    # The standard request method, and the app's wrappers that take the same (method, path, body) arguments.
+    r"[\w$]+\.(request|requestWithoutAuth|requestStream|streamRequest|meetingImportCall|dataExportCall)"
+    r'\("(get|post|put|patch|delete)",'
 )
 _METHOD_DEF = re.compile(r"(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\(([\w$,{}=:.\s]*)\)\{")
 _PATH = re.compile(r'["`](/(?:api/v\d|llm|history|aria|warmup|v\d)/[^"`]*)["`]')

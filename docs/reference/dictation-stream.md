@@ -83,6 +83,18 @@ The feature flags in this table change how the app dictates, and [feature-flags.
 | `grpc-timeouts` | Sets the commit and keepalive timeouts from the flag's payload |
 | `canto-2-launch` | Introduces the `canto_2.0` model to the account |
 
-## A second route: one-call transcription
+## Two more routes: one-call transcription
 
-The endpoint `POST /llm/asr` transcribes a whole file in one HTTP call. The client sends `{"audio": <base64 WAV>, "language": "en", "prompt": ""}`, and the server answers with `{content, detected_language}`. The app falls back to this endpoint when the stream fails. On 28 Nov it worked on a 4-second clip, but its length limit has not been tested yet.
+Two HTTP endpoints transcribe a whole short file in one call. The app falls back to them when the stream
+fails. Their length limits have not been tested, so flowscribe uses the stream for recordings.
+
+- **`POST /llm/dictation`** is the app's own fallback for a dictation. The body is `{"request": {...}}`:
+  `access_token`, `audio` (a base64 WAV) or `audio_packets`, and `pipeline`, the processing steps
+  (`["transcribe", "align", "format"]`, or without `"format"` for raw text). It also carries `language`,
+  `app`, `context` (app, words on screen, dictionary, the person's name), `user: {uuid}` and `metadata`
+  (`session_id`, `environment`). The answer has `status`, `asr_text` (raw), `llm_text` (formatted),
+  `detected_language` and timings. On 28 Nov 2026 a 3-second clip came back `formatted`. In flowscribe this
+  route is `flow.dictation.transcribe_http`, and `flowscribe transcribe --http` on the command line.
+- **`POST /llm/asr`** with `{"audio": <base64 WAV>, "language": "en", "prompt": ""}` answers
+  `{content, detected_language}`. It worked on a 4-second clip on 28 Nov. In flowscribe it is
+  `flow.text.transcribe_wav`.

@@ -281,6 +281,41 @@ class TextTools:
             body["source"] = source
         return _documents(self.rest.stream_result("/api/v1/transform/apply/dynamic/stream", body))
 
+    def apply_suggestion_stream(
+        self,
+        suggestion_id: str,
+        text: str | dict[str, str],
+        *,
+        read_only: str | dict[str, str] | None = None,
+        source: str = "scratchpad",
+        suggestions_count: int = 1,
+    ) -> TransformResult:
+        """Apply a suggestion through the streamed endpoint (`POST /api/v1/transform/apply/stream`).
+
+        Same effect as `apply_suggestion`, in the older block format (`editable_content`,
+        `read_only_content`); `suggestions_count` (at least 1) asks for that many follow-up suggestions.
+        Live 28 Nov: `concise` returned a `rewrite` step, `transformed_text` and new suggestions.
+        """
+        body = {
+            "source": source,
+            "editable_content": content_blocks(text),
+            "read_only_content": content_blocks(read_only, "Context") if read_only else [],
+            "suggestion_id": suggestion_id,
+            "suggestions_count": max(1, suggestions_count),
+        }
+        return _documents(self.rest.stream_result("/api/v1/transform/apply/stream", body))
+
+    def voice_profile(self, word_count_milestone: int | None = None) -> Any:
+        """The account's voice profile (`GET /llm/voice_profile`), optionally the one built at a milestone.
+
+        The server accepts only the milestones in `flowscribe.api.extra.VOICE_PROFILE_MILESTONES`.
+        """
+        from flowscribe.api.extra import VOICE_PROFILE_MILESTONES
+
+        if word_count_milestone is not None and word_count_milestone not in VOICE_PROFILE_MILESTONES:
+            raise ValueError(f"word_count_milestone must be one of {VOICE_PROFILE_MILESTONES}")
+        return self.rest.get("/llm/voice_profile", word_count_milestone=word_count_milestone)
+
     def voice_prompts(self) -> Any:
         """Prompts the app shows when building a voice profile.
 

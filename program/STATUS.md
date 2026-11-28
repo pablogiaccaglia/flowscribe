@@ -13,10 +13,9 @@ are done apart from the items below, each recorded in its step row:
 - **6.3.** The free-form transform validates but returns no steps; see [Open items](#open-items).
 - **8.1.** Writes beyond the dictionary and folders are reachable through `flow.api` but not live-tested.
 - **10.2.** The realtime voice-actions socket and the meeting evidence socket are not exercised.
-- **Calls without client code.** About 30 paths the app calls outside its API client have no client code
-  yet (Zoom and Fireflies imports, summary language, multipart and live-transcript uploads, meeting reports,
-  the suggestion stream, trial extension, onboarding, `wispr-memory`, Gmail send, enterprise consent notices,
-  seat requests, `/llm/dictation`); see `program/AUDIT-2026-11-28.md`, finding F2.
+- **Phase 14 (done 28 Nov).** Every call the app makes outside its API client now has a flowscribe method;
+  calls that send email, file a report, claim a trial, complete onboarding or act on an enterprise are
+  guarded and were never called live.
 
 An audit later on 28 Nov (`program/AUDIT-2026-11-28.md`) checked every request, decision and commitment
 against the real state and fixed what it found, including a missing live write suite.
@@ -191,14 +190,14 @@ them "not observed" with the reason.
 | # | Step | State | Evidence |
 |---|---|---|---|
 | 14.1 | Read the wrapper code of every call; record method, path, body, query and answer handling | done | Facts below (28 Nov); safe reads and compute calls checked live |
-| 14.2 | Zoom and Fireflies meeting imports (14 calls) | todo | |
-| 14.3 | Meeting summary language (meeting and shared note) | todo | |
-| 14.4 | Multipart audio upload for long recordings | todo | |
-| 14.5 | Live-transcript and speaker-observation upload URLs; refine diagnostics; meeting report | todo | |
-| 14.6 | Suggestion transform stream; `/llm/dictation`; voice profile with status | todo | |
-| 14.7 | `wispr-memory`; onboarding completion; trial extension (guarded) | todo | |
-| 14.8 | Gmail send; enterprise consent notices and seat requests (guarded) | todo | |
-| 14.9 | CLI and docs: reference pages, README, catalogue marks these calls as reached | todo | |
+| 14.2 | Zoom and Fireflies meeting imports (14 calls) | done | Extractor learned `meetingImportCall`: 12 generated methods; `flow.imports(p)` adds the two catalogs; live: both connections answer `{status}`; connect and import not called (they need a provider account or create meetings) |
+| 14.3 | Meeting summary language (meeting and shared note) | done | `flow.meetings.summary_language`, `set_summary_language`; live: "isn't available for this meeting" (404) on every meeting tried |
+| 14.4 | Multipart audio upload for long recordings | done | `upload(multipart=True)`, `--multipart`; unit test of checksums and ETags; live: two-voice test meeting uploaded in parts came back with both speakers, then deleted |
+| 14.5 | Live-transcript and speaker-observation upload URLs; refine diagnostics; meeting report | done | Live: both upload links and diagnostics answered on a test meeting; `send_report` guarded, never called (it sends meeting data to Wispr) |
+| 14.6 | Suggestion transform stream; `/llm/dictation`; voice profile with status | done | `text.apply_suggestion_stream`, `dictation.transcribe_http` (`transcribe --http`), `text.voice_profile`; live: stream rewrote text, HTTP dictation transcribed a clip; milestone values from the validator |
+| 14.7 | `wispr-memory`; onboarding completion; trial extension (guarded) | done | `flow.memory` (16 calls) and `flowscribe memory`; live: onboarding, tree, runs, artifacts, grep answered, events 403; onboarding and trial guarded, never called |
+| 14.8 | Gmail send; enterprise consent notices and seat requests (guarded) | done | `flow.account.gmail_send`, `consent_notice`, `request_full_seat` guarded and never called; `seat_request_status` live: 403 outside an enterprise |
+| 14.9 | CLI and docs: reference pages, README, catalogue marks these calls as reached | done | `memory.md` added; meetings, text-services, dictation-stream pages extended; catalogue column "In flowscribe": 0 not reached, 0 without a method; README counts 228 calls, 211 methods |
 
 ## Protocol facts established
 
@@ -280,10 +279,13 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   `notes`, `speaker_map` and `refined_transcript` inlined as JSON Lines (`{id, timestamp, text, speaker: {id,
   source, name}}` per line). Speaker names: `speaker_map.assignments[<speaker id>].consensus` keys into
   `speaker_map.people[...].name`. `GET meetings/{id}/refined-transcript` gives `{url, expires_at}`.
-- **Generated endpoint layer.** `tools/extract/gen_api.py` writes `src/flowscribe/api/endpoints.py`: 196
-  methods named after the app's functions, one for each absolute path whose placeholders are whole segments.
-  Guarded calls (payment, promos, referral, trial, erasure, account deletion, enterprise and team writes,
-  team dictionary writes, seat requests, HIPAA agreement) need `confirm=True`.
+- **Generated endpoint layer.** `tools/extract/gen_api.py` writes `src/flowscribe/api/endpoints.py`: 211
+  methods (since phase 14 taught the extractor the app's `meetingImportCall` and `dataExportCall` wrappers)
+  named after the app's functions, one for each absolute path whose placeholders are whole segments. Guarded
+  calls (payment, promos, referral, trial, erasure, account deletion, enterprise and team writes, team
+  dictionary writes, seat requests, HIPAA agreement) need `confirm=True`. The calls made through other
+  wrappers are hand-written in `src/flowscribe/api/extra.py`, `areas.py`, `text.py` and `dictation.py`, and
+  `tools/extract/handwritten.py` maps each to its method for the catalogue.
 - **Default ordering decided (Claude):** CLI and MCP (phase 11) come before writes (phase 8), because they
   make the finished read and dictation work usable; writes follow with the `flowscribe-test-` safeguards.
 

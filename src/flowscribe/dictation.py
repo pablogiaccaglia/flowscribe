@@ -403,6 +403,64 @@ class Dictation:
         raw = "\n\n".join(p.raw for p in pieces if p.raw)
         return Transcript(text, raw, total, pieces, str(path))
 
+    def transcribe_http(self, path: str | Path, options: DictationOptions | None = None) -> dict:
+        """Transcribe a short file in one HTTP call (`POST /llm/dictation`), the app's fallback route.
+
+        The body is `{"request": {access_token, audio, pipeline, language, app, context, user, metadata}}`,
+        with the audio as a base64 WAV. The answer has `status`, `asr_text` (raw), `llm_text` (formatted) and
+        `detected_language`. Live 28 Nov: a 3 s clip came back formatted. Length limits are untested, so use
+        `transcribe_file` for recordings.
+        """
+        import base64
+        import subprocess
+
+        options = options or DictationOptions()
+        wav = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-nostdin",
+                "-i",
+                str(path),
+                "-vn",
+                "-ac",
+                "1",
+                "-ar",
+                str(audio.SAMPLE_RATE),
+                "-f",
+                "wav",
+                "-",
+            ],
+            capture_output=True,
+        ).stdout
+        if not wav:
+            raise FlowError(f"ffmpeg could not decode {path}")
+        settings = self.settings
+        pipeline = ["transcribe", "align"] + (["format"] if options.formatting else [])
+        request = {
+            "access_token": self.credentials.token().value,
+            "audio": base64.b64encode(wav).decode(),
+            "audio_packets": None,
+            "pipeline": pipeline,
+            "language": options.languages if options.languages is not None else settings.languages,
+            "app": options.app_type or "other",
+            "context": {
+                "app": {
+                    "name": options.app_name or "",
+                    "bundle_id": "",
+                    "type": options.app_type or "other",
+                    "url": options.url or "",
+                },
+                "dictionary_context": settings.dictionary + settings.starred,
+                "user_first_name": settings.first_name,
+                "user_last_name": settings.last_name,
+            },
+            "user": {"uuid": settings.user_id},
+            "metadata": {"session_id": self._session_id, "environment": "production"},
+        }
+        return self.rest.post("/llm/dictation", {"request": request}, timeout=300) or {}
+
     def live(
         self, options: DictationOptions | None = None, on_message: Callable[[pb.Response], None] | None = None
     ) -> LiveSession:

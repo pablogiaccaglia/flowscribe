@@ -324,6 +324,42 @@
   },
   {
    "app_functions": [
+    "getDataExportStatus"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/data-export",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "requestDataExport"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/data-export",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "cancelDataExport"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/data-export/cancel",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
     "getUserDictionary"
    ],
    "auth": true,
@@ -1183,6 +1219,176 @@
    ],
    "method": "GET",
    "path": "/api/v1/me/active-cost-center",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getFirefliesImportCatalog"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meeting-import/fireflies/catalog{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "connectFirefliesImport"
+   ],
+   "auth": true,
+   "body_fields": [
+    "api_key"
+   ],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/fireflies/connect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getFirefliesImportConnection"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meeting-import/fireflies/connection",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "disconnectFirefliesImport"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/fireflies/disconnect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "confirmFirefliesImportRun"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/fireflies/runs",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getFirefliesImportRun"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meeting-import/fireflies/runs/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "cancelFirefliesImportRun"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/fireflies/runs/{id}/cancel",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getZoomImportCatalog"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meeting-import/zoom/catalog{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "connectZoomImport"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/zoom/connect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getZoomImportConnection"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meeting-import/zoom/connection",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "disconnectZoomImport"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/zoom/disconnect",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "confirmZoomImportRun"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/zoom/runs",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "getZoomImportRun"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "GET",
+   "path": "/api/v1/meeting-import/zoom/runs/{id}",
+   "query": [],
+   "streaming": false
+  },
+  {
+   "app_functions": [
+    "cancelZoomImportRun"
+   ],
+   "auth": true,
+   "body_fields": [],
+   "expected_statuses": [],
+   "method": "POST",
+   "path": "/api/v1/meeting-import/zoom/runs/{id}/cancel",
    "query": [],
    "streaming": false
   },
@@ -4435,19 +4641,6 @@
   },
   {
    "app_functions": [
-    "requestDataExport",
-    "getDataExportStatus"
-   ],
-   "path": "/api/v1/data-export"
-  },
-  {
-   "app_functions": [
-    "cancelDataExport"
-   ],
-   "path": "/api/v1/data-export/cancel"
-  },
-  {
-   "app_functions": [
     "getTeamDictionary"
    ],
    "path": "/api/v1/dictionary/shared"
@@ -4487,90 +4680,6 @@
     "connection"
    ],
    "path": "/api/v1/internal/labs/extensions/token"
-  },
-  {
-   "app_functions": [
-    "getFirefliesImportCatalog"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/catalog{id}"
-  },
-  {
-   "app_functions": [
-    "connectFirefliesImport"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/connect"
-  },
-  {
-   "app_functions": [
-    "getFirefliesImportConnection"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/connection"
-  },
-  {
-   "app_functions": [
-    "disconnectFirefliesImport"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/disconnect"
-  },
-  {
-   "app_functions": [
-    "confirmFirefliesImportRun"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/runs"
-  },
-  {
-   "app_functions": [
-    "getFirefliesImportRun"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/runs/{id}"
-  },
-  {
-   "app_functions": [
-    "cancelFirefliesImportRun"
-   ],
-   "path": "/api/v1/meeting-import/fireflies/runs/{id}/cancel"
-  },
-  {
-   "app_functions": [
-    "getZoomImportCatalog"
-   ],
-   "path": "/api/v1/meeting-import/zoom/catalog{id}"
-  },
-  {
-   "app_functions": [
-    "connectZoomImport"
-   ],
-   "path": "/api/v1/meeting-import/zoom/connect"
-  },
-  {
-   "app_functions": [
-    "getZoomImportConnection"
-   ],
-   "path": "/api/v1/meeting-import/zoom/connection"
-  },
-  {
-   "app_functions": [
-    "disconnectZoomImport"
-   ],
-   "path": "/api/v1/meeting-import/zoom/disconnect"
-  },
-  {
-   "app_functions": [
-    "confirmZoomImportRun"
-   ],
-   "path": "/api/v1/meeting-import/zoom/runs"
-  },
-  {
-   "app_functions": [
-    "getZoomImportRun"
-   ],
-   "path": "/api/v1/meeting-import/zoom/runs/{id}"
-  },
-  {
-   "app_functions": [
-    "cancelZoomImportRun"
-   ],
-   "path": "/api/v1/meeting-import/zoom/runs/{id}/cancel"
   },
   {
    "app_functions": [

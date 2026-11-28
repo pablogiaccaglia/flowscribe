@@ -239,6 +239,29 @@ class Endpoints(EndpointGroup):
             "PATCH", f"/api/v1/contacts/{contact_id}", query=None, body=body, fields=fields, auth=True
         )
 
+    def get_data_export_status(self) -> Any:
+        """`GET /api/v1/data-export`
+
+        App function: getDataExportStatus.
+        """
+        return self._call("GET", "/api/v1/data-export", query=None, auth=True)
+
+    def request_data_export(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/data-export`
+
+        App function: requestDataExport.
+        """
+        return self._call("POST", "/api/v1/data-export", query=None, body=body, fields=fields, auth=True)
+
+    def cancel_data_export(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/data-export/cancel`
+
+        App function: cancelDataExport.
+        """
+        return self._call(
+            "POST", "/api/v1/data-export/cancel", query=None, body=body, fields=fields, auth=True
+        )
+
     def get_user_dictionary(self) -> Any:
         """`GET /api/v1/dictionary/personal`
 
@@ -910,6 +933,128 @@ class Endpoints(EndpointGroup):
         Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/me/active-cost-center", query=None, auth=True)
+
+    def connect_fireflies_import(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/fireflies/connect`
+
+        App function: connectFirefliesImport.
+
+        Body fields the app sends: api_key.
+        """
+        return self._call(
+            "POST",
+            "/api/v1/meeting-import/fireflies/connect",
+            query=None,
+            body=body,
+            fields=fields,
+            auth=True,
+        )
+
+    def get_fireflies_import_connection(self) -> Any:
+        """`GET /api/v1/meeting-import/fireflies/connection`
+
+        App function: getFirefliesImportConnection.
+        """
+        return self._call("GET", "/api/v1/meeting-import/fireflies/connection", query=None, auth=True)
+
+    def disconnect_fireflies_import(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/fireflies/disconnect`
+
+        App function: disconnectFirefliesImport.
+        """
+        return self._call(
+            "POST",
+            "/api/v1/meeting-import/fireflies/disconnect",
+            query=None,
+            body=body,
+            fields=fields,
+            auth=True,
+        )
+
+    def confirm_fireflies_import_run(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/fireflies/runs`
+
+        App function: confirmFirefliesImportRun.
+        """
+        return self._call(
+            "POST", "/api/v1/meeting-import/fireflies/runs", query=None, body=body, fields=fields, auth=True
+        )
+
+    def get_fireflies_import_run(self, run_id: str) -> Any:
+        """`GET /api/v1/meeting-import/fireflies/runs/{id}`
+
+        App function: getFirefliesImportRun.
+        """
+        return self._call("GET", f"/api/v1/meeting-import/fireflies/runs/{run_id}", query=None, auth=True)
+
+    def cancel_fireflies_import_run(self, run_id: str, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/fireflies/runs/{id}/cancel`
+
+        App function: cancelFirefliesImportRun.
+        """
+        return self._call(
+            "POST",
+            f"/api/v1/meeting-import/fireflies/runs/{run_id}/cancel",
+            query=None,
+            body=body,
+            fields=fields,
+            auth=True,
+        )
+
+    def connect_zoom_import(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/zoom/connect`
+
+        App function: connectZoomImport.
+        """
+        return self._call(
+            "POST", "/api/v1/meeting-import/zoom/connect", query=None, body=body, fields=fields, auth=True
+        )
+
+    def get_zoom_import_connection(self) -> Any:
+        """`GET /api/v1/meeting-import/zoom/connection`
+
+        App function: getZoomImportConnection.
+        """
+        return self._call("GET", "/api/v1/meeting-import/zoom/connection", query=None, auth=True)
+
+    def disconnect_zoom_import(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/zoom/disconnect`
+
+        App function: disconnectZoomImport.
+        """
+        return self._call(
+            "POST", "/api/v1/meeting-import/zoom/disconnect", query=None, body=body, fields=fields, auth=True
+        )
+
+    def confirm_zoom_import_run(self, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/zoom/runs`
+
+        App function: confirmZoomImportRun.
+        """
+        return self._call(
+            "POST", "/api/v1/meeting-import/zoom/runs", query=None, body=body, fields=fields, auth=True
+        )
+
+    def get_zoom_import_run(self, run_id: str) -> Any:
+        """`GET /api/v1/meeting-import/zoom/runs/{id}`
+
+        App function: getZoomImportRun.
+        """
+        return self._call("GET", f"/api/v1/meeting-import/zoom/runs/{run_id}", query=None, auth=True)
+
+    def cancel_zoom_import_run(self, run_id: str, *, body: dict | None = None, **fields: Any) -> Any:
+        """`POST /api/v1/meeting-import/zoom/runs/{id}/cancel`
+
+        App function: cancelZoomImportRun.
+        """
+        return self._call(
+            "POST",
+            f"/api/v1/meeting-import/zoom/runs/{run_id}/cancel",
+            query=None,
+            body=body,
+            fields=fields,
+            auth=True,
+        )
 
     def list_shared_meeting_notes(self, *, params: dict | None = None) -> Any:
         """`GET /api/v1/meetings/shared`

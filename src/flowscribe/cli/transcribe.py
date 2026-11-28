@@ -33,6 +33,7 @@ def run_speakers(args: argparse.Namespace) -> int:
                     path,
                     title=getattr(args, "title", None) or path.stem,
                     keep=not args.no_keep,
+                    multipart=getattr(args, "multipart", False),
                     on_status=lambda msg, n=path.name: print(f"  {n}: {msg}", file=sys.stderr),
                 )
             except (FlowError, FileNotFoundError) as exc:
@@ -67,9 +68,26 @@ def run_speakers(args: argparse.Namespace) -> int:
     return status
 
 
+def run_http(args: argparse.Namespace) -> int:
+    with Flow(args.source) as flow:
+        for path in args.files:
+            try:
+                out = flow.dictation.transcribe_http(
+                    path, DictationOptions(languages=args.lang, formatting=not args.raw)
+                )
+            except FlowError as exc:
+                print(f"error: {path.name}: {exc}", file=sys.stderr)
+                return 1
+            text = (out.get("llm_text") or out.get("asr_text") or "").strip()
+            print(json.dumps(out, ensure_ascii=False) if args.json else text)
+    return 0
+
+
 def run(args: argparse.Namespace) -> int:
     if args.speakers:
         return run_speakers(args)
+    if getattr(args, "http", False):
+        return run_http(args)
     dictation = Dictation(Credentials(args.source))
     options = DictationOptions(
         languages=args.lang,
@@ -175,5 +193,13 @@ def register(sub: argparse._SubParsersAction) -> None:
         "(counts against the weekly meeting quota and creates a meeting in Wispr Flow)",
     )
     p.add_argument("--no-keep", action="store_true", help="with --speakers: delete the meeting afterwards")
+    p.add_argument(
+        "--multipart", action="store_true", help="with --speakers: upload in parts (long recordings)"
+    )
+    p.add_argument(
+        "--http",
+        action="store_true",
+        help="one HTTP call per file (the app's fallback route; for short clips)",
+    )
     p.add_argument("--title", help="with --speakers: meeting title (default: the file name)")
     p.set_defaults(func=run)

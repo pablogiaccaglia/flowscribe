@@ -4,7 +4,7 @@ flowscribe is an unofficial Python library, command-line tool and MCP server for
 service. It talks to the same servers the Wispr Flow desktop app uses, with an account you already have, so
 you can do from scripts and agents what the app only does through its own window. With it you can transcribe recorded audio and video files, rewrite text with Wispr's Polish and command mode, and read your meetings, transcripts and dictionary.
 
-flowscribe's knowledge of the protocol comes from the desktop app itself, version 1.6.1655. From that app the repository rebuilds the wire schema with its 36 messages and an inventory of the 211 REST calls the app makes, and it generates 196 Python methods from them, one for each call whose path is fixed. In a measurement on 28 Nov 2026 over ten dictations, the text flowscribe received matched the text the app had stored for the same audio with a mean word similarity of 0.97. flowscribe has also transcribed an 85-minute meeting in under five minutes.
+flowscribe's knowledge of the protocol comes from the desktop app itself, version 1.6.1655. From that app the repository rebuilds the wire schema with its 36 messages and an inventory of the 228 REST calls the app makes, and it generates 211 Python methods from them, one for each call whose path is fixed. The calls the app makes through its own wrappers have hand-written methods. In a measurement on 28 Nov 2026 over ten dictations, the text flowscribe received matched the text the app had stored for the same audio with a mean word similarity of 0.97. flowscribe has also transcribed an 85-minute meeting in under five minutes.
 
 > **Unofficial, and at your own risk.** flowscribe is not affiliated with or endorsed by Wispr. It relies
 > on undocumented interfaces that can change with any app update. Using them may conflict with Wispr's
@@ -30,6 +30,7 @@ flowscribe's knowledge of the protocol comes from the desktop app itself, versio
 |---|---|---|---|
 | Transcribe a file of any length | `flowscribe transcribe FILE` | `flow.dictation.transcribe_file()` | `flow_transcribe_file` |
 | Transcribe with speakers and a summary | `flowscribe transcribe --speakers FILE` | `flow.meetings.upload()` | `flow_transcribe_file(speakers=true)` |
+| Transcribe a short clip in one call | `flowscribe transcribe --http FILE` | `flow.dictation.transcribe_http()` | (not exposed) |
 | Rewrite text with Polish | `flowscribe polish TEXT` | `flow.text.polish()` | `flow_polish` |
 | Apply an instruction ("make it formal") | `flowscribe command INSTR TEXT` | `flow.text.command()` | `flow_command` |
 | Free instruction (translate, summarise) | `flowscribe instruct INSTR [TEXT]` | `flow.text.instruct()` | `flow_instruct` |
@@ -39,6 +40,8 @@ flowscribe's knowledge of the protocol comes from the desktop app itself, versio
 | Read or change the dictionary | `flowscribe dictionary list` / `add` / `remove` | `flow.dictionary` | `flow_dictionary_list`, `flow_dictionary_add` |
 | Read notes | (via `flowscribe api`) | `flow.notes.list()` | `flow_notes_list` |
 | Follow account changes live | `flowscribe events` | `flow.events()` | (not exposed) |
+| Read Wispr Memory | `flowscribe memory tree` / `file` / `grep` | `flow.memory` | (not exposed) |
+| Meeting imports from Zoom or Fireflies | `flowscribe imports zoom status` / `catalog` | `flow.imports("zoom")` | (not exposed) |
 | Call any endpoint by name | `flowscribe api METHOD [args]` | `flow.api.METHOD()` | (not exposed) |
 | Sign in, check the sign-in | `flowscribe auth login` / `status` | `flowscribe.auth` | `flow_account_status` |
 | Remove what live tests left | `flowscribe cleanup-tests [--dry-run]` | | |
@@ -119,7 +122,7 @@ with Flow() as flow:
         print(meeting.transcript_text())
 ```
 
-The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders` and `account`. The `api` area has 196 methods, one for each REST call whose path is fixed (the few calls whose path the app builds at run time have none), and each method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
+The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders`, `account` and `memory`, and `imports("zoom")` or `imports("fireflies")` reaches the meeting imports. The `api` area has 211 methods, one for each REST call whose path is fixed (the few calls whose path the app builds at run time have none), and each method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
 
 ## Using it with coding agents
 
@@ -152,7 +155,7 @@ Dictation runs over a bidirectional gRPC stream. The client opens the stream wit
 
 The [protocol reference](docs/reference/README.md) describes every service in full: sign-in, the
 dictation stream, meetings and their upload pipeline, the text services, the websockets, and a catalogue of
-all 211 REST calls. Each page says what was observed live and when. The wire schema is in
+all 228 REST calls. Each page says what was observed live and when. The wire schema is in
 [src/flowscribe/proto/flow_api.proto](src/flowscribe/proto/flow_api.proto).
 
 ## Safety rules built in

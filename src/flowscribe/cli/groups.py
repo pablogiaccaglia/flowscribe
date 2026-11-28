@@ -6,6 +6,7 @@ import argparse
 import inspect
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
 from flowscribe.client import Flow
@@ -107,6 +108,31 @@ def meetings_show(args):
     if not args.summary_only:
         print("## Transcript\n")
         print(m.transcript_text(timestamps=not args.no_timestamps))
+
+
+def meetings_upload(args):
+    from flowscribe.cli.transcribe import run_speakers
+
+    return run_speakers(args)
+
+
+@_guard
+def memory(args):
+    m = _flow(args).memory
+    calls = {
+        "tree": lambda: m.tree(),
+        "file": lambda: m.file(args.path),
+        "runs": lambda: m.runs(),
+        "grep": lambda: m.grep(args.query, limit=args.limit),
+        "status": lambda: m.onboarding(),
+    }
+    _emit(calls[args.memory_cmd](), True)
+
+
+@_guard
+def imports(args):
+    i = _flow(args).imports(args.provider)
+    _emit(i.connection() if args.imports_cmd == "status" else i.catalog(args.cursor), True)
 
 
 @_guard
@@ -273,15 +299,43 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--transcript-only", action="store_true")
     p.set_defaults(func=meetings_show)
     p = msub.add_parser("upload", help="transcribe a recording as a meeting (speaker labels, summary)")
-    p.add_argument("files", nargs="+", type=__import__("pathlib").Path)
+    p.add_argument("files", nargs="+", type=Path)
     p.add_argument("--title", help="meeting title (default: the file name)")
     p.add_argument("--no-keep", action="store_true", help="delete the meeting once the transcript is read")
-    p.add_argument("-o", "--out-dir", type=__import__("pathlib").Path, help="write NAME.md here")
+    p.add_argument(
+        "--multipart", action="store_true", help="upload in parts, as the app does for long recordings"
+    )
+    p.add_argument("-o", "--out-dir", type=Path, help="write NAME.md here")
     p.add_argument("--stdout", action="store_true", help="print instead of writing NAME.md")
     p.add_argument("--json", action="store_true")
-    p.set_defaults(func=lambda a: __import__("flowscribe.cli.transcribe", fromlist=["x"]).run_speakers(a))
+    p.set_defaults(func=meetings_upload)
     p = msub.add_parser("quota", help="the weekly meeting quota")
     p.set_defaults(func=meetings_quota)
+
+    mem = sub.add_parser("memory", help="Wispr Memory: what the assistant has learned (read only)")
+    memsub = mem.add_subparsers(dest="memory_cmd", required=True)
+    for name, help_text in (
+        ("status", "onboarding and curator state"),
+        ("tree", "the memory files"),
+        ("runs", "the learning runs"),
+    ):
+        p = memsub.add_parser(name, help=help_text)
+        p.set_defaults(func=memory)
+    p = memsub.add_parser("file", help="one memory file")
+    p.add_argument("path")
+    p.set_defaults(func=memory)
+    p = memsub.add_parser("grep", help="search the memory files")
+    p.add_argument("query")
+    p.add_argument("--limit", type=int, default=20)
+    p.set_defaults(func=memory)
+
+    imp = sub.add_parser("imports", help="meeting imports from Zoom or Fireflies (status and catalog)")
+    imp.add_argument("provider", choices=("zoom", "fireflies"))
+    impsub = imp.add_subparsers(dest="imports_cmd", required=True)
+    impsub.add_parser("status", help="whether the provider is connected").set_defaults(func=imports)
+    p = impsub.add_parser("catalog", help="meetings that can be imported")
+    p.add_argument("--cursor", help="next page (Fireflies: skip count; Zoom: a timestamp)")
+    p.set_defaults(func=imports)
 
     d = sub.add_parser("dictionary", help="the personal dictionary")
     dsub = d.add_subparsers(dest="dictionary_cmd", required=True)

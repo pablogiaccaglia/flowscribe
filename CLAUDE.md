@@ -31,5 +31,8 @@ flowscribe is a public repository, so anyone can read whatever is committed to i
 - Generated files are regenerated, never edited: after the inventory or the probe data change, run
   `uv run python -m tools.extract.gen_api` and `uv run python -m tools.extract.gen_reference`;
   `tests/test_generated_up_to_date.py` fails otherwise.
+- A call written by hand (one the app makes through its own wrapper code) is added to
+  `tools/extract/handwritten.py`, so the REST catalogue names it; `tests/test_handwritten_map.py` checks the
+  names.
 - No unit test reaches the network. Tests that call the live service are marked `live` or `live_write`, and they run only when someone asks for them.
 - Every endpoint you touched has a reference page that says what was observed on the live service and which app version it was observed on.

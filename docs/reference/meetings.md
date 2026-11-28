@@ -34,8 +34,59 @@ The steps in the list that follows copy the way the app uploads a recorded call.
 6. **Wait for processing.** Poll `GET /api/v1/meetings/{id}/status?client_status=transcribing`. The `client_status` parameter is required and must be one of `awaiting_audio`, `transcribing`, `summarizing`, `complete`, `failed` or `abandoned`. The answer's `refine_status` moved from `awaiting_audio` through `summarizing` to `complete`. The finished answer holds the summary, the speaker map and `refined_transcript`, which in this answer is a presigned link to the JSON Lines file. The sync, by contrast, inlines the text itself.
 7. **Delete the meeting** if it is no longer needed. Send `DELETE /api/v1/meetings/{id}`. After that the sync reports the meeting with `is_deleted: true`, and the server no longer serves its transcript.
 
-For long recordings the app has a separate multipart upload route (`POST /api/v1/meetings/{id}/audio-uploads/start`, `/urls` with a SHA-256 checksum for each part, and `/complete`). That route has not been tested.
+### Uploading in parts
+
+For long recordings the app sends the audio in parts instead of one form. flowscribe does the same with
+`upload(multipart=True)` (`--multipart` on the command line). Steps 4 and 5 above are then replaced by
+three calls:
+
+1. `POST /api/v1/meetings/{id}/audio-uploads/start` with `{job_id, content_type: "audio/ogg", mode:
+   "primary"}` answers `{s3_upload_id}`.
+2. `POST …/audio-uploads/urls` with the same fields, the `s3_upload_id` and `parts: [{number, sha256_b64,
+   size}]` answers a presigned `url` for each part. S3 needs at least 5 MB per part, except the last;
+   flowscribe uses 8 MB.
+3. Each part is sent with `PUT` to its link, with its base64 SHA-256 in the `x-amz-checksum-sha256` header.
+   S3 answers with an `etag`. `POST …/audio-uploads/complete` then sends `content_type`, `size_bytes`,
+   `job_id`, `audio_snapshot_identity`, `s3_upload_id` and `parts: [{number, etag}]`, and answers with an
+   `outcome` (`completed`, `stitching_ongoing` or `missing_parts`).
+
+Live on 28 Nov 2026, a two-voice test recording uploaded this way came back with both speakers.
+
+## Summary language, upload links, diagnostics and reports
+
+- **Summary language.** `GET /api/v1/meetings/{id}/summary-language?supports_name_chips=true` returns
+  `{default_language, chosen_language, supported_languages, can_choose, can_generate, versions,
+  pending_until, body}`, and `PUT` with `{language}` asks for the summary in another language. A shared
+  note has the same calls under `/api/v1/meetings/shared/{slug}/summary-language`. On 28 Nov 2026 the server
+  answered "Summary language isn't available for this meeting" (HTTP 404) for every meeting tried, including
+  a fresh test meeting, so when the option applies is not known.
+- **Upload links.** While recording, the app uploads its own live transcript and its speaker observations
+  as NDJSON files. `POST meetings/{id}/live-transcript/upload-url` and `…/speaker-observations/upload-url`,
+  with `{content_type: "application/x-ndjson", size_bytes}`, return the upload target. Both answered on a
+  test meeting on 28 Nov.
+- **Diagnostics.** `GET meetings/{id}/refine/canary-diagnostics` returned `{enabled, controls, markers}`.
+- **Reports.** `POST meetings/{id}/report` sends a meeting package to Wispr as a multipart form, for
+  feedback or for model training (the `purpose` field). The form carries the meeting's transcripts, notes,
+  todos and optionally its audio. Because it shares the meeting's content with Wispr, flowscribe requires
+  `confirm=True`, and it was never called live.
+
+## Importing from Zoom and Fireflies
+
+The notetaker can import meetings recorded by Zoom or Fireflies. In flowscribe these calls are
+`flow.imports("zoom")` and `flow.imports("fireflies")`, and on the command line `flowscribe imports`.
+
+| Call | Meaning |
+|---|---|
+| `GET /api/v1/meeting-import/{provider}/connection` | `{status}`; both answered `disconnected` on 28 Nov 2026 |
+| `POST …/connect` | Fireflies takes `{api_key}`; Zoom takes no body and answers with what the app needs to finish the sign-in |
+| `POST …/disconnect` | removes the connection |
+| `GET …/catalog` | the meetings that can be imported; Fireflies pages with `?skip=`, Zoom with `?before=` |
+| `POST …/runs` | imports the chosen meetings into the account |
+| `GET …/runs/{id}`, `POST …/runs/{id}/cancel` | follows or cancels an import |
+
+Only the connection status was called live, because connecting needs an account at the provider and
+importing creates meetings.
 
 ## Other meeting calls
 
-The meeting area of the API has 54 REST calls in all, listed in [rest-api.md](rest-api.md#meetings-and-the-notetaker). They cover sharing and recipients, reassigning and splitting speakers, quick summaries, folder suggestions, media images and the notetaker chat, and flowscribe reaches each of them through `flow.api`. The imports from Zoom and Fireflies go through wrapper methods in the app instead; they appear in the catalogue's list of [paths used outside the API client](rest-api.md#paths-used-outside-the-api-client) and have no generated method yet. Only the calls described on this page have been exercised live.
+The meeting area of the API has 68 REST calls in all, listed in [rest-api.md](rest-api.md#meetings-and-the-notetaker). They cover sharing and recipients, reassigning and splitting speakers, quick summaries, folder suggestions, media images, the imports and the notetaker chat, and flowscribe reaches each of them through `flow.api` or the methods above. Only the calls described on this page have been exercised live.
