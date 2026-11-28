@@ -164,7 +164,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | # | Step | State | Evidence |
 |---|---|---|---|
 | 13.1 | Independent review of code and docs | done | 28 Nov review: 1 high, 7 medium, 8 low, privacy and docs findings; all fixed with regression tests (`tests/test_review_fixes.py`) except the free-form transform item already open |
-| 13.2 | Tree check, tag v0.1.0, end-to-end install from GitHub | todo | |
+| 13.2 | Tree check, tag v0.1.0, end-to-end install from GitHub | doing | 13 live checks pass after the review fixes (28 Nov); version set to 0.1.0 |
 | 13.3 | Pointer from the prototype folder to the repo | done | `~/Desktop/wisprflow-transcribe/README.md` points to the repo; prototype files untouched |
 
 ## Protocol facts established
