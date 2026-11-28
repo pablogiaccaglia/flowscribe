@@ -27,6 +27,7 @@ PATTERNS = {
     "bearer token": re.compile(r"Bearer\s+[A-Za-z0-9._-]{40,}"),
     "extracted webpack bundle": re.compile(r"__webpack_require__|webpackChunk"),
 }
+NAME_ALLOWED: set[str] = set()
 # Files allowed to mention the patterns as examples.
 ALLOW = {"tools/check_tree.py"}
 
@@ -51,7 +52,23 @@ def local_wispr_identifiers() -> set[str]:
         consts = read_app_constants()
     except Exception:
         return set()
-    return {v for v in consts.values() if isinstance(v, str) and len(v) >= 16}
+    values = {v for v in consts.values() if isinstance(v, str) and len(v) >= 16}
+    return values | account_identity()
+
+
+def account_identity() -> set[str]:
+    """The signed-in account's email, full name and user UUID, read from the app at run time."""
+    try:
+        from flowscribe.auth import read_app_account  # type: ignore
+
+        acct = read_app_account()
+    except Exception:
+        return set()
+    full_name = f"{acct.first_name} {acct.last_name}".strip()
+    NAME_ALLOWED.add(full_name)
+    return {
+        v for v in (acct.email, acct.user_uuid, full_name if " " in full_name else "") if v and len(v) >= 6
+    }
 
 
 def main() -> int:
@@ -77,8 +94,10 @@ def main() -> int:
             if pattern.search(text):
                 problems.append(f"{rel}: contains a {name}")
         for value in secrets:
+            if rel == "LICENSE" and value in NAME_ALLOWED:
+                continue  # the copyright line names the author on purpose
             if value in text:
-                problems.append(f"{rel}: contains a Wispr identifier read from the installed app")
+                problems.append(f"{rel}: contains a Wispr identifier or account detail read from the app")
     if problems:
         print("tree check FAILED:")
         for p in problems:

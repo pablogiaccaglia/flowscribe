@@ -162,14 +162,17 @@ class RestClient:
                     raise AuthError(
                         f"{what}: the server refused the sign-in ({detail}). {exc}", status=401, detail=detail
                     ) from exc
-                resp = self._http.request(
-                    method,
-                    path,
-                    content=content,
-                    params=params,
-                    headers=self._headers(self.credentials.token().value),
-                    timeout=timeout or httpx.USE_CLIENT_DEFAULT,
-                )
+                try:
+                    resp = self._http.request(
+                        method,
+                        path,
+                        content=content,
+                        params=params,
+                        headers=self._headers(self.credentials.token().value),
+                        timeout=timeout or httpx.USE_CLIENT_DEFAULT,
+                    )
+                except httpx.TransportError as exc:
+                    raise FlowError(f"{what}: network error after refreshing the sign-in ({exc})") from exc
             if resp.status_code >= 500 and attempt + 1 < attempts:
                 time.sleep(0.5 * (attempt + 1))
                 continue
@@ -201,16 +204,25 @@ class RestClient:
     # Server-sent events -------------------------------------------------------------------------
 
     def stream_events(self, path: str, body: Any, timeout: float = 120.0) -> Iterator[SseEvent]:
-        """POST `body` and yield each server-sent event as it arrives."""
-        headers = self._headers(self.credentials.token().value, accept="text/event-stream")
-        headers["Cache-Control"] = "no-cache"
-        with self._http.stream(
-            "POST", path, content=json.dumps(body), headers=headers, timeout=timeout
-        ) as resp:
-            if resp.status_code >= 400:
-                resp.read()
-                raise_for(resp, f"POST {path}")
-            yield from parse_sse(resp.iter_lines())
+        """POST `body` and yield each server-sent event as it arrives (one refresh and retry after a 401)."""
+        for attempt in range(2):
+            headers = self._headers(self.credentials.token().value, accept="text/event-stream")
+            headers["Cache-Control"] = "no-cache"
+            try:
+                with self._http.stream(
+                    "POST", path, content=json.dumps(body), headers=headers, timeout=timeout
+                ) as resp:
+                    if resp.status_code == 401 and attempt == 0:
+                        resp.read()
+                        self.credentials.force_refresh()
+                        continue
+                    if resp.status_code >= 400:
+                        resp.read()
+                        raise_for(resp, f"POST {path}")
+                    yield from parse_sse(resp.iter_lines())
+                    return
+            except httpx.TransportError as exc:
+                raise FlowError(f"POST {path}: network error ({exc})") from exc
 
     def stream_result(self, path: str, body: Any, timeout: float = 120.0) -> Any:
         """POST to a `*/stream` endpoint and return the JSON of its final `result` event."""

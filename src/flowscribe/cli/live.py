@@ -36,6 +36,8 @@ def dictate(args: argparse.Namespace) -> int:
             return
         try:
             session.send(bytes(indata))
+            if session.full:
+                stop.set()
         except FlowError as exc:
             errors.append(exc)
             stop.set()
@@ -50,7 +52,7 @@ def dictate(args: argparse.Namespace) -> int:
             )
             waiter = threading.Thread(target=lambda: (sys.stdin.readline(), stop.set()), daemon=True)
             waiter.start()
-            stop.wait(LiveSession.MAX_SECONDS)
+            stop.wait(LiveSession.MAX_SECONDS + 5)  # the session itself stops at the limit
             stop.set()
         if errors:
             raise errors[0]

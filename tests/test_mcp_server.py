@@ -25,7 +25,9 @@ ACCOUNT = {
         "email": "a@example.com",
     },
     "/api/v1/user/preferences": {"preferences": {"output_languages": ["en"], "auto_cleanup_level": "none"}},
-    "/api/v1/dictionary/personal": [{"id": "d1", "word": "Contoso", "replacement": None, "is_snippet": False}],
+    "/api/v1/dictionary/personal": [
+        {"id": "d1", "word": "Contoso", "replacement": None, "is_snippet": False}
+    ],
     "/llm/command_mode": {"content": "Formal text."},
     "/api/v1/meetings/sync": {
         "pull": [

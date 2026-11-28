@@ -32,7 +32,8 @@ def shape(value, depth: int = 0):
     if isinstance(value, dict):
         if not value:
             return {}
-        if not all(IDENT.match(k) for k in value):
+        looks_like_ids = any(re.fullmatch(r"[0-9a-fA-F-]{16,}", k) for k in value)
+        if len(value) > 40 or looks_like_ids or not all(IDENT.match(k) for k in value):
             sample = next(iter(value.values()))
             return {"<map>": shape(sample, depth + 1) if depth < 6 else type(sample).__name__}
         return {k: shape(v, depth + 1) if depth < 6 else type(v).__name__ for k, v in value.items()}
@@ -59,13 +60,13 @@ def main() -> int:
             try:
                 results[path] = {"status": 200, "shape": shape(rest.get(path))}
             except FlowError as exc:
-                detail = exc.detail if isinstance(exc.detail, str) else type(exc.detail).__name__
-                results[path] = {"status": exc.status, "detail": str(detail)[:120]}
+                # Only the status: the server's message can describe the account (plan, team, eligibility).
+                results[path] = {"status": exc.status}
             print(f"{results[path]['status']!s:>4} {path}", file=sys.stderr)
     out = {
         "app_version": meta["app_version"],
         "observed": dt.date.today().isoformat(),
-        "note": "Structure only (field names and types); values are never recorded.",
+        "note": "Structure only (field names and types, statuses); values and messages are never recorded.",
         "reads": results,
     }
     target = ROOT / "docs/reference/generated/observed-reads.json"

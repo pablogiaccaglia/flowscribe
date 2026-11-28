@@ -23,22 +23,28 @@ from typing import Any
 import httpx
 
 from flowscribe.api.endpoints import Endpoints
-from flowscribe.errors import ProtocolError
+from flowscribe.errors import FlowError, ProtocolError
 from flowscribe.transport.rest import RestClient
 
 MAX_SYNC_PAGES = 50
+KEEP = object()  # "leave this field as it is" in Dictionary.update
 
 
 def pull_all(rest: RestClient, path: str, key: str, items_key: str = "pull") -> list[dict]:
     """Read every object of one synced kind by syncing with no local changes, following cursors."""
     items: list[dict] = []
+    ids: set[str] = set()
     body: dict[str, Any] = {key: []}
     seen: set[str] = set()
     for _ in range(MAX_SYNC_PAGES):
         out = rest.post(path, body) or {}
-        items.extend(out.get(items_key) or [])
+        fresh = [i for i in out.get(items_key) or [] if i.get("id") is None or i.get("id") not in ids]
+        ids.update(i["id"] for i in fresh if i.get("id") is not None)
+        items.extend(fresh)
         cursor = out.get("next_cursor") or out.get("next_page_cursor")
-        if not cursor or cursor in seen:
+        # Stop when there is no next page, the cursor repeats, or a page brought nothing new (a server that
+        # ignores the cursor fields would otherwise return page one again and again).
+        if not cursor or cursor in seen or not fresh:
             return items
         seen.add(cursor)
         body = {key: [], "cursor": cursor, "page_cursor": cursor, "last_sync_time": out.get("sync_time")}
@@ -111,7 +117,9 @@ def _transcript_rows(value: str | None, http: httpx.Client | None = None) -> lis
         return []
     if value.startswith("http"):
         resp = (http or httpx).get(value, timeout=60)
-        resp.raise_for_status()
+        if resp.status_code >= 400:
+            # The link itself is a credential for the transcript, so it stays out of the message.
+            raise ProtocolError(f"the transcript download failed with HTTP {resp.status_code}")
         value = resp.text
     return value.splitlines()
 
@@ -276,11 +284,15 @@ class Meetings:
                     raise ProtocolError(f"the meeting pipeline reported {state}")
                 time.sleep(poll_seconds)
             raise ProtocolError(
-                f"the meeting was not processed within {timeout:.0f} s; it stays in the account"
+                f"the meeting was not processed within {timeout:.0f} s"
+                + ("" if not keep else f"; it stays in the account as meeting {meeting_id}")
             )
         finally:
             if not keep:
-                self.delete(meeting_id)
+                try:
+                    self.delete(meeting_id)
+                except FlowError:
+                    pass  # never hide the original outcome; `flowscribe cleanup-tests` lists leftovers
 
 
 # Dictionary -------------------------------------------------------------------------------------------
@@ -337,7 +349,10 @@ class Dictionary:
             raise ValueError("a snippet needs the text it expands to (replacement)")
         existing = next((e for e in self.list() if e.word.lower() == word.lower()), None)
         if existing:
-            return self.update(existing, replacement=replacement, snippet=snippet)
+            # Change only what was asked for: a plain add must not erase a replacement or a snippet.
+            if replacement is None and not snippet:
+                return existing
+            return self.update(existing, replacement=replacement, snippet=snippet if snippet else None)
         now = _now()
         entry = {
             "id": str(uuid.uuid4()),
@@ -358,9 +373,13 @@ class Dictionary:
         return DictionaryEntry(entry["id"], word, replacement, bool(snippet), True, 0, entry)
 
     def update(
-        self, entry: DictionaryEntry, *, replacement: str | None = None, snippet: bool | None = None
+        self, entry: DictionaryEntry, *, replacement: str | None | object = KEEP, snippet: bool | None = None
     ) -> DictionaryEntry:
-        raw = {**entry.raw, "replacement": replacement, "is_deleted": False, "modified_at": _now()}
+        """Change an entry. Fields left out (`replacement=KEEP`, `snippet=None`) keep their current value;
+        `replacement=None` clears the replacement."""
+        raw = {**entry.raw, "is_deleted": False, "modified_at": _now()}
+        if replacement is not KEEP:
+            raw["replacement"] = replacement
         if snippet is not None:
             raw["is_snippet"] = snippet
         raw.setdefault("team_dictionary_id", self.PERSONAL_TEAM_ID)
@@ -368,7 +387,7 @@ class Dictionary:
         return DictionaryEntry(
             raw["id"],
             raw["word"],
-            replacement,
+            raw.get("replacement"),
             bool(raw.get("is_snippet")),
             bool(raw.get("is_manual")),
             int(raw.get("frequency_used") or 0),

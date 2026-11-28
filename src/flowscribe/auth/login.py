@@ -25,6 +25,7 @@ import uuid
 import webbrowser
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlencode
 
 import httpx
@@ -118,7 +119,9 @@ def login(
     return session
 
 
-def refresh(session: StoredSession, client: httpx.Client | None = None) -> StoredSession:
+def refresh(
+    session: StoredSession, client: httpx.Client | None = None, *, folder: Path | None = None
+) -> StoredSession:
     """Refresh flowscribe's own session and save the rotated tokens. Never call this on the app's tokens."""
     own = client is None
     client = client or httpx.Client()
@@ -168,7 +171,7 @@ def refresh(session: StoredSession, client: httpx.Client | None = None) -> Store
     session.refresh_token = refresh_token or session.refresh_token
     session.client_id = session.client_id or session.token.client_id
     session.refreshed_at = time.time()
-    save_session(session)
+    save_session(session, folder)
     return session
 
 

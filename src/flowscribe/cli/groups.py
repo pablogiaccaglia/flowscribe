@@ -168,6 +168,7 @@ def cleanup_tests(args):
         print("nothing to clean up", file=sys.stderr)
 
 
+@_guard
 def events(args):
     """Print account change events as JSON lines until interrupted."""
     import asyncio
@@ -235,6 +236,8 @@ def api(args):
     keywords = dict(a.split("=", 1) for a in args.args if "=" in a)
     kwargs = {k: _parse_value(v) for k, v in keywords.items()}
     if args.yes:
+        if "confirm" not in inspect.signature(methods[args.method]).parameters:
+            raise FlowError(f"{args.method} is not a guarded call; --yes is only for guarded calls")
         kwargs["confirm"] = True
     result = getattr(_flow(args).api, args.method)(*positional, **kwargs)
     _emit(result, True)

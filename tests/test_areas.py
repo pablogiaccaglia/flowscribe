@@ -70,9 +70,14 @@ def test_pull_all_follows_cursors_and_stops_on_repeats(tmp_path: Path) -> None:
     with rest(tmp_path, lambda r: httpx.Response(200, json={"pull": [], "next_cursor": "same"})) as client:
         assert pull_all(client, "/x", "meetings") == []
 
+    # A server that ignores the cursor returns page one again: it is read once.
+    page = {"pull": [{"id": 1}, {"id": 2}], "next_cursor": "next"}
+    with rest(tmp_path, lambda r: httpx.Response(200, json=page)) as client:
+        assert [i["id"] for i in pull_all(client, "/x", "meetings")] == [1, 2]
+
     def endless(request: httpx.Request) -> httpx.Response:
         endless.n = getattr(endless, "n", 0) + 1
-        return httpx.Response(200, json={"pull": [], "next_cursor": f"c{endless.n}"})
+        return httpx.Response(200, json={"pull": [{"id": endless.n}], "next_cursor": f"c{endless.n}"})
 
     with rest(tmp_path, endless) as client, pytest.raises(ProtocolError):
         pull_all(client, "/x", "meetings")

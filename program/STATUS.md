@@ -148,7 +148,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | # | Step | State | Evidence |
 |---|---|---|---|
 | 11.1 | Full CLI tree with `--json` and `--yes` | done | transcribe, polish, command, instruct, meetings, dictionary, account, api (all 197 methods), auth; live 28 Nov; guarded call refused without `--yes` |
-| 11.2 | MCP server with background transcription jobs and agent instructions | done | 10 tools; in-process tests against fakes; live over real stdio (handshake, tool list, a live call, a refused call) |
+| 11.2 | MCP server with background transcription jobs and agent instructions | done | 11 tools (10 at the stdio test; `flow_dictionary_add` added in phase 8); in-process tests against fakes; live over real stdio (handshake, tool list, a live call, a refused call) |
 | 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | done | Install lines verified from GitHub; 28 Nov a fresh `claude -p` session (Haiku) given only the MCP server read the sign-in and quota and transcribed a clip word for word via the job tools |
 
 ### Phase 12: docs
@@ -163,7 +163,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 13.1 | Independent review of code and docs | doing | Reviewer agent started 28 Nov |
+| 13.1 | Independent review of code and docs | done | 28 Nov review: 1 high, 7 medium, 8 low, privacy and docs findings; all fixed with regression tests (`tests/test_review_fixes.py`) except the free-form transform item already open |
 | 13.2 | Tree check, tag v0.1.0, end-to-end install from GitHub | todo | |
 | 13.3 | Pointer from the prototype folder to the repo | done | `~/Desktop/wisprflow-transcribe/README.md` points to the repo; prototype files untouched |
 
@@ -279,6 +279,18 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   debugging port, if the packaged app allows it).
 - **`/llm/asr` length limit.** Tested on a 4 s clip only; test 1, 5 and 20 minutes before offering it as a
   file route.
+
+- **Review fixes (28 Nov).** `delete_account` (`DELETE /api/v1/support/users`), team joins and team-dictionary
+  writes are now guarded; generated methods exist only for absolute paths with whole-segment placeholders;
+  a full live session finishes with the audio up to the limit; refreshes take a file lock and reuse a session
+  another process refreshed; a plain dictionary add keeps an existing replacement; the event stream survives
+  refused handshakes and reconnects after 60 s of silence; `--yes` is refused on unguarded calls; synced
+  pages are deduplicated; presigned links stay out of error messages; the read probe no longer records
+  server messages; `tools/check_tree.py` also refuses the account's email, name and user UUID.
+- **Already public in git history (low risk, Claude's judgement):** one real meeting id in an earlier README
+  example, the company name used as a test word, and the name of the meeting used for the end-to-end check.
+  None gives access to anything without the account's sign-in. Rewriting public history would need a force
+  push, so it is left to Pablo.
 
 ## Open questions
 

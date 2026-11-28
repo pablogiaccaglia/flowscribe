@@ -418,6 +418,7 @@ class LiveSession:
         self._queue: queue.Queue[bytes | None] = queue.Queue(maxsize=600)
         self._buffer = bytearray()
         self._sent = 0
+        self._finished = False
         self._result: Piece | None = None
         self._error: BaseException | None = None
         self._thread: threading.Thread | None = None
@@ -467,8 +468,19 @@ class LiveSession:
         """The finished result, once `finish()` (or leaving the `with` block) has run."""
         return self._result if self._thread is not None and not self._thread.is_alive() else None
 
+    @property
+    def full(self) -> bool:
+        """True once the session holds `MAX_SECONDS` of audio; later audio is not sent."""
+        return self._sent >= int(self.MAX_SECONDS * audio.BYTES_PER_SECOND)
+
     def send(self, pcm: bytes) -> None:
-        """Queue audio; it is sent in one-second requests."""
+        """Queue audio; it is sent in one-second requests.
+
+        Audio beyond `MAX_SECONDS` is dropped and `full` becomes true, so `finish()` still delivers the text
+        of everything up to the limit.
+        """
+        if self._finished:
+            raise FlowError("this live session has finished; start another")
         self._buffer.extend(pcm)
         step = BATCH_PACKETS * audio.PACKET_BYTES
         while len(self._buffer) >= step:
@@ -476,14 +488,18 @@ class LiveSession:
             del self._buffer[:step]
 
     def _push(self, chunk: bytes) -> None:
-        self._sent += len(chunk)
-        if self._sent / audio.BYTES_PER_SECOND > self.MAX_SECONDS:
-            raise FlowError(
-                f"a live session holds at most {self.MAX_SECONDS:.0f} s; finish it and start another"
-            )
-        self._queue.put(chunk)
+        room = int(self.MAX_SECONDS * audio.BYTES_PER_SECOND) - self._sent
+        chunk = chunk[: max(0, room) // 2 * 2]
+        if chunk:
+            self._sent += len(chunk)
+            self._queue.put(chunk)
 
     def finish(self, timeout: float = 120.0) -> Piece:
+        if self._finished:
+            if self._result is None:
+                raise ProtocolError("the live session ended without a result")
+            return self._result
+        self._finished = True
         if self._buffer:
             self._push(bytes(self._buffer))
             self._buffer.clear()

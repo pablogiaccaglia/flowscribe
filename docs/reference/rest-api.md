@@ -9,10 +9,13 @@ All calls go to `https://api.wisprflow.ai`. Authenticated calls send the access 
 `Authorization`, with no `Bearer` prefix, and `Content-Type: application/json`; see
 [conventions](README.md#conventions). Each row gives the app function that makes the call, the body
 fields and query parameters the app sends, and the status a live call returned where one was made.
-In Python, every row is a method of `flow.api` named after its app function in snake case.
+In Python, each row with an absolute path is a method of `flow.api`, named after its app function in snake
+case (`getUserDictionary` is `get_user_dictionary`); a function name shared by several endpoints gets a name
+built from the method and path instead. Rows marked *no method* in the Use column have none.
 
-In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`), and *not implemented*
-calls are listed for completeness only (staff-only, test and throwaway-account endpoints).
+In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`); *not implemented* calls are
+listed for completeness only (staff-only, test and throwaway-account endpoints); *no method* marks paths the
+app computes at run time, which have no generated method.
 Paths written `<computed: …>` are built at run time by the app; their meaning is in the app
 function's name.
 
@@ -61,7 +64,7 @@ function's name.
 | POST | `/llm/polish_text` | `polishText` | `selected_text`, `instructions`, `provider_config`, `writing_samples`, `custom_prompt`, `user_voice_preference` |  |  |  |
 | POST | `/llm/voice_profile` | `createVoiceProfile` |  |  |  |  |
 | GET | `/llm/voice_profile/latest` | `fetchLatestVoiceProfile` |  |  | 200 |  |
-| GET | `/llm/voice_profile{id}` | `fetchVoiceProfileWithStatus` |  |  |  |  |
+| GET | `/llm/voice_profile{id}` | `fetchVoiceProfileWithStatus` |  |  |  | no method |
 | GET | `/warmup` | `warmup` |  |  | 200 |  |
 
 ## Account, profile and preferences
@@ -73,7 +76,7 @@ function's name.
 | POST | `/api/v1/learned-preferences/generate` | `generateLearnedPreferences` |  | `source` |  |  |
 | GET | `/api/v1/me/active-cost-center` | `getMyDepartmentId` |  |  | 404 |  |
 | POST | `/api/v1/memory/context` | `getMemoryContext` | `context` |  |  |  |
-| DELETE | `/api/v1/support/users` | `deleteAccount` |  |  |  |  |
+| DELETE | `/api/v1/support/users` | `deleteAccount` |  |  |  | guarded |
 | GET | `/api/v1/sync/check` | `checkSync` |  | `<computed>` | 200 |  |
 | DELETE | `/api/v1/user/hipaa-baa` | `revokeHipaaBaa` |  |  |  | guarded |
 | GET | `/api/v1/user/hipaa-baa` | `getHipaaBaaStatus` |  |  | 200 |  |
@@ -92,7 +95,7 @@ function's name.
 | GET | `/geo` (no auth) | `getGeoRegion` |  |  |  |  |
 | POST | `/marketing/mic-quiz/email-results` | `sendMicQuizEmail` |  |  |  |  |
 | POST | `/marketing/mic-quiz/email-results-v2` | `sendMicQuizV2Email` |  |  |  |  |
-| POST | `<computed: s>` | `completeOnboarding` |  |  |  |  |
+| POST | `<computed: s>` | `completeOnboarding` |  |  |  | no method |
 
 ## Dictionary
 
@@ -100,11 +103,11 @@ function's name.
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/dictionary/personal` | `getUserDictionary` |  |  | 200 |  |
 | POST | `/api/v1/dictionary/personal` | `updateUserDictionary` |  |  |  |  |
-| POST | `/api/v1/dictionary/team` | `addTeamDictionaryWord` | `word`, `replacement`, `replacement_html`, `is_manual`, `frequency_used`, `source`, `is_snippet` |  |  |  |
-| POST | `/api/v1/dictionary/team/bulk` | `bulkCreateTeamDictionaryItems` |  |  |  |  |
-| POST | `/api/v1/dictionary/team/update` | `deleteTeamDictionaryWord` | `word_id`, `word`, `replacement`, `replacement_html`, `is_snippet` |  |  |  |
-| DELETE | `/api/v1/dictionary/team/{id}` | `deleteTeamDictionaryWord` |  |  |  |  |
-| GET | `<computed: e>` | `getTeamDictionary` |  |  |  |  |
+| POST | `/api/v1/dictionary/team` | `addTeamDictionaryWord` | `word`, `replacement`, `replacement_html`, `is_manual`, `frequency_used`, `source`, `is_snippet` |  |  | guarded |
+| POST | `/api/v1/dictionary/team/bulk` | `bulkCreateTeamDictionaryItems` |  |  |  | guarded |
+| POST | `/api/v1/dictionary/team/update` | `deleteTeamDictionaryWord` | `word_id`, `word`, `replacement`, `replacement_html`, `is_snippet` |  |  | guarded |
+| DELETE | `/api/v1/dictionary/team/{id}` | `deleteTeamDictionaryWord` |  |  |  | guarded |
+| GET | `<computed: e>` | `getTeamDictionary` |  |  |  | no method |
 
 ## Meetings and the notetaker
 
@@ -209,7 +212,7 @@ function's name.
 | PATCH | `/api/v1/contacts/{id}` | `updateContact` |  |  |  |  |
 | POST | `/api/v1/linkedin/disconnect` | `disconnectLinkedIn` |  |  |  |  |
 | GET | `/api/v1/linkedin/status` | `getLinkedInStatus` |  |  | 200 |  |
-| POST | `<computed: e>` | `sendConnectorAction`, `postConsentNoticeRequest` | `legal_name` |  |  |  |
+| POST | `<computed: e>` | `sendConnectorAction`, `postConsentNoticeRequest` | `legal_name` |  |  | no method |
 
 ## Notifications and insights
 
@@ -256,7 +259,7 @@ function's name.
 | POST | `/api/v1/referral/refer` | `sendInvites` | `emails` |  |  | guarded |
 | POST | `/api/v1/referral/regenerate` | `regenerateReferralCode` |  |  |  | guarded |
 | GET | `/api/v1/referral/student-challenge/leaderboard` | `getStudentChallengeLeaderboard` |  |  | 403 |  |
-| POST | `<computed: t>` | `claimTrialExtension` |  |  |  | guarded |
+| POST | `<computed: t>` | `claimTrialExtension` |  |  |  | no method |
 
 ## Enterprise and teams
 
@@ -265,7 +268,7 @@ function's name.
 | GET | `/api/v1/enterprise/` | `getEnterprise` |  |  | 200 |  |
 | POST | `/api/v1/enterprise/check-eligibility` | `checkEligibility` | `email` |  |  | guarded |
 | POST | `/api/v1/enterprise/consent/confirm` | `confirmMeetingConsent` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/contact-admin` | `contactTeamAdmins` |  |  |  | not implemented |
+| POST | `/api/v1/enterprise/contact-admin` | `contactTeamAdmins` |  |  |  | guarded |
 | POST | `/api/v1/enterprise/create` | `createEnterpriseNew` |  |  |  | guarded |
 | GET | `/api/v1/enterprise/domain-info` | `getDomainInfo` |  |  | 200 |  |
 | GET | `/api/v1/enterprise/invitations` | `getTeamInvitations` |  |  | 404 |  |
@@ -286,9 +289,9 @@ function's name.
 | POST | `/api/v1/enterprise/self-invite` | `inviteSelf` |  |  |  | guarded |
 | PATCH | `/api/v1/enterprise/settings` | `updateEnterpriseSettings` | `settings` |  |  | guarded |
 | GET | `/api/v1/enterprise/{id}/teams` | `listEnterpriseTeams` |  |  |  |  |
-| POST | `/api/v1/teams/{id}/join` | `joinTeam` |  |  |  |  |
-| POST | `<computed: Ne.SEAT_REQUESTS_ENDPOINT>` | `requestFullSeat` |  |  |  | guarded |
-| GET | `{id}/me` | `getFullSeatRequest` |  |  |  |  |
+| POST | `/api/v1/teams/{id}/join` | `joinTeam` |  |  |  | guarded |
+| POST | `<computed: Ne.SEAT_REQUESTS_ENDPOINT>` | `requestFullSeat` |  |  |  | no method |
+| GET | `{id}/me` | `getFullSeatRequest` |  |  |  | no method |
 
 ## Data export, erasure and support
 
@@ -297,8 +300,8 @@ function's name.
 | POST | `/api/v1/support/image-feedback` | `sendUserFeedback` | `to`, `body`, `attachments`, `comment`, `subject`, `imageData`, `imageType` |  |  |  |
 | POST | `/api/v1/support/instruct-feedback` | `sendInstructFeedback` |  |  |  |  |
 | POST | `/api/v1/support/pre-login-feedback` (no auth) | `sendPreLoginFeedback` | `body`, `name`, `email`, `comment`, `subject`, `imageData`, `imageType`, `platform` |  |  |  |
-| POST | `<computed: Ne.USAGE_DATA_ERASURE_SELF_ENDPOINT>` | `startUsageDataErasure` |  |  |  | guarded |
-| GET | `<computed: n` | `getUsageDataErasureStatus` |  |  |  |  |
+| POST | `<computed: Ne.USAGE_DATA_ERASURE_SELF_ENDPOINT>` | `startUsageDataErasure` |  |  |  | no method |
+| GET | `<computed: n` | `getUsageDataErasureStatus` |  |  |  | no method |
 
 ## Device sign-in
 

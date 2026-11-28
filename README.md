@@ -33,10 +33,15 @@ flowscribe's knowledge of the protocol comes from the desktop app itself, versio
 | Rewrite text with Polish | `flowscribe polish TEXT` | `flow.text.polish()` | `flow_polish` |
 | Apply an instruction ("make it formal") | `flowscribe command INSTR TEXT` | `flow.text.command()` | `flow_command` |
 | Free instruction (translate, summarise) | `flowscribe instruct INSTR [TEXT]` | `flow.text.instruct()` | `flow_instruct` |
+| Dictate from the microphone | `flowscribe dictate` (needs the `mic` extra) | `flow.dictation.live()` | (not exposed) |
 | List meetings, read a transcript | `flowscribe meetings list` / `show ID` | `flow.meetings` | `flow_meetings_list`, `flow_meeting_transcript` |
-| Read the personal dictionary | `flowscribe dictionary list` | `flow.dictionary.list()` | `flow_dictionary_list` |
+| Upload a recording as a meeting | `flowscribe meetings upload FILE` | `flow.meetings.upload()` | `flow_transcribe_file(speakers=true)` |
+| Read or change the dictionary | `flowscribe dictionary list` / `add` / `remove` | `flow.dictionary` | `flow_dictionary_list`, `flow_dictionary_add` |
+| Read notes | (via `flowscribe api`) | `flow.notes.list()` | `flow_notes_list` |
+| Follow account changes live | `flowscribe events` | `flow.events()` | (not exposed) |
 | Call any endpoint by name | `flowscribe api METHOD [args]` | `flow.api.METHOD()` | (not exposed) |
 | Sign in, check the sign-in | `flowscribe auth login` / `status` | `flowscribe.auth` | `flow_account_status` |
+| Remove what live tests left | `flowscribe cleanup-tests [--dry-run]` | | |
 
 Files are transcribed in one of two ways.
 
@@ -116,7 +121,7 @@ The `Flow` object gives you every area of the account through a single sign-in. 
 
 ## Using it with coding agents
 
-The `flowscribe-mcp` command starts an MCP server that talks over stdio and offers ten tools. To add it to Claude Code, run:
+The `flowscribe-mcp` command starts an MCP server that talks over stdio and offers eleven tools. To add it to Claude Code, run:
 
 ```sh
 claude mcp add --scope user flowscribe -- uvx --from git+https://github.com/pablogiaccaglia/flowscribe flowscribe-mcp

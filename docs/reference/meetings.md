@@ -38,4 +38,4 @@ For long recordings the app has a separate multipart upload route (`POST /api/v1
 
 ## Other meeting calls
 
-The meeting area of the API has 54 REST calls in all, listed in [rest-api.md](rest-api.md#meetings-and-the-notetaker). They cover sharing and recipients, reassigning and splitting speakers, quick summaries, folder suggestions, media images, imports from Zoom and Fireflies, and the notetaker chat. flowscribe reaches each of them through `flow.api`. The only calls that have been exercised live are the ones described on this page.
+The meeting area of the API has 54 REST calls in all, listed in [rest-api.md](rest-api.md#meetings-and-the-notetaker). They cover sharing and recipients, reassigning and splitting speakers, quick summaries, folder suggestions, media images and the notetaker chat, and flowscribe reaches each of them through `flow.api`. The imports from Zoom and Fireflies go through wrapper methods in the app instead; they appear in the catalogue's list of [paths used outside the API client](rest-api.md#paths-used-outside-the-api-client) and have no generated method yet. Only the calls described on this page have been exercised live.

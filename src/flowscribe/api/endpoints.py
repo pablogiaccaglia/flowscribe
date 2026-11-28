@@ -257,41 +257,51 @@ class Endpoints(EndpointGroup):
             "POST", "/api/v1/dictionary/personal", query=None, body=body, fields=fields, auth=True
         )
 
-    def add_team_dictionary_word(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/dictionary/team`
+    def add_team_dictionary_word(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/dictionary/team` (guarded)
 
         App function: addTeamDictionaryWord.
 
         Body fields the app sends: word, replacement, replacement_html, is_manual, frequency_used, source,
         is_snippet.
         """
+        self._require_confirm(confirm, "POST /api/v1/dictionary/team")
         return self._call("POST", "/api/v1/dictionary/team", query=None, body=body, fields=fields, auth=True)
 
-    def bulk_create_team_dictionary_items(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/dictionary/team/bulk`
+    def bulk_create_team_dictionary_items(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/dictionary/team/bulk` (guarded)
 
         App function: bulkCreateTeamDictionaryItems.
         """
+        self._require_confirm(confirm, "POST /api/v1/dictionary/team/bulk")
         return self._call(
             "POST", "/api/v1/dictionary/team/bulk", query=None, body=body, fields=fields, auth=True
         )
 
-    def post_team_update(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/dictionary/team/update`
+    def post_team_update(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`POST /api/v1/dictionary/team/update` (guarded)
 
         App function: deleteTeamDictionaryWord.
 
         Body fields the app sends: word_id, word, replacement, replacement_html, is_snippet.
         """
+        self._require_confirm(confirm, "POST /api/v1/dictionary/team/update")
         return self._call(
             "POST", "/api/v1/dictionary/team/update", query=None, body=body, fields=fields, auth=True
         )
 
-    def delete_dictionary_team(self, entry_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`DELETE /api/v1/dictionary/team/{id}`
+    def delete_dictionary_team(
+        self, entry_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`DELETE /api/v1/dictionary/team/{id}` (guarded)
 
         App function: deleteTeamDictionaryWord.
         """
+        self._require_confirm(confirm, "DELETE /api/v1/dictionary/team/{id}")
         return self._call(
             "DELETE", f"/api/v1/dictionary/team/{entry_id}", query=None, body=body, fields=fields, auth=True
         )
@@ -329,6 +339,16 @@ class Endpoints(EndpointGroup):
         self._require_confirm(confirm, "POST /api/v1/enterprise/consent/confirm")
         return self._call(
             "POST", "/api/v1/enterprise/consent/confirm", query=None, body=body, fields=fields, auth=True
+        )
+
+    def contact_team_admins(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`POST /api/v1/enterprise/contact-admin` (guarded)
+
+        App function: contactTeamAdmins.
+        """
+        self._require_confirm(confirm, "POST /api/v1/enterprise/contact-admin")
+        return self._call(
+            "POST", "/api/v1/enterprise/contact-admin", query=None, body=body, fields=fields, auth=True
         )
 
     def create_enterprise_new(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
@@ -1593,11 +1613,12 @@ class Endpoints(EndpointGroup):
             "POST", "/api/v1/support/pre-login-feedback", query=None, body=body, fields=fields, auth=False
         )
 
-    def delete_account(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`DELETE /api/v1/support/users`
+    def delete_account(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`DELETE /api/v1/support/users` (guarded)
 
         App function: deleteAccount.
         """
+        self._require_confirm(confirm, "DELETE /api/v1/support/users")
         return self._call("DELETE", "/api/v1/support/users", query=None, body=body, fields=fields, auth=True)
 
     def check_sync(self, *, params: dict | None = None) -> Any:
@@ -1609,11 +1630,14 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", "/api/v1/sync/check", query=params, auth=True)
 
-    def join_team(self, team_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/teams/{id}/join`
+    def join_team(
+        self, team_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/teams/{id}/join` (guarded)
 
         App function: joinTeam.
         """
+        self._require_confirm(confirm, "POST /api/v1/teams/{id}/join")
         return self._call(
             "POST", f"/api/v1/teams/{team_id}/join", query=None, body=body, fields=fields, auth=True
         )
@@ -2039,13 +2063,6 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", "/llm/voice_profile/latest", query=None, auth=True)
 
-    def fetch_voice_profile_with_status(self) -> Any:
-        """`GET /llm/voice_profile{id}`
-
-        App function: fetchVoiceProfileWithStatus.
-        """
-        return self._call("GET", "/llm/voice_profile{id}", query=None, auth=True)
-
     def send_mic_quiz_email(self, *, body: dict | None = None, **fields: Any) -> Any:
         """`POST /marketing/mic-quiz/email-results`
 
@@ -2072,10 +2089,3 @@ class Endpoints(EndpointGroup):
         Live: HTTP 200.
         """
         return self._call("GET", "/warmup", query=None, auth=True)
-
-    def get_full_seat_request(self, item_id: str) -> Any:
-        """`GET {id}/me`
-
-        App function: getFullSeatRequest.
-        """
-        return self._call("GET", f"{item_id}/me", query=None, auth=True)

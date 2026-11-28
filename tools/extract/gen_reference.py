@@ -14,7 +14,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from tools.extract.gen_api import EXCLUDE, GUARDED
+from tools.extract.gen_api import EXCLUDE, GUARDED, generatable
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "docs/reference/generated"
@@ -94,10 +94,13 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
         "`Authorization`, with no `Bearer` prefix, and `Content-Type: application/json`; see",
         "[conventions](README.md#conventions). Each row gives the app function that makes the call, the body",
         "fields and query parameters the app sends, and the status a live call returned where one was made.",
-        "In Python, every row is a method of `flow.api` named after its app function in snake case.",
+        "In Python, each row with an absolute path is a method of `flow.api`, named after its app function in snake",
+        "case (`getUserDictionary` is `get_user_dictionary`); a function name shared by several endpoints gets a name",
+        "built from the method and path instead. Rows marked *no method* in the Use column have none.",
         "",
-        "In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`), and *not implemented*",
-        "calls are listed for completeness only (staff-only, test and throwaway-account endpoints).",
+        "In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`); *not implemented* calls are",
+        "listed for completeness only (staff-only, test and throwaway-account endpoints); *no method* marks paths the",
+        "app computes at run time, which have no generated method.",
         "Paths written `<computed: …>` are built at run time by the app; their meaning is in the app",
         "function's name.",
         "",
@@ -121,6 +124,8 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
             live = str(seen["status"]) if seen else ""
             if EXCLUDE.search(e["path"]):
                 use = "not implemented"
+            elif not generatable(e["path"]):
+                use = "no method"
             elif (GUARDED.search(e["path"]) and e["method"] != "GET") or FN_GUARDED & set(e["app_functions"]):
                 use = "guarded"
             else:

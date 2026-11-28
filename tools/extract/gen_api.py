@@ -23,13 +23,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "src/flowscribe/api/endpoints.py"
-EXCLUDE = re.compile(r"/internal/|admin|sandbox|test-publish|/notification/create|/notification/send-ios")
-# Calls that spend money, change the plan, use referral/promo/trial codes, erase data or act on an
-# enterprise. They need confirm=True and are never exposed to agents.
+EXCLUDE = re.compile(
+    r"/internal/|/admin(?:/|$)|sandbox|test-publish|/notification/create|/notification/send-ios"
+)
+# Calls that spend money, change the plan, use referral/promo/trial codes, erase data, delete the account,
+# or act on an enterprise or a team. They need confirm=True and are never exposed to agents.
 GUARDED = re.compile(
     r"/payment/|/promos/|/referral/|claim_trial|usage-data-erasure|/enterprise|seat-request"
-    r"|/sandbox|hipaa-baa"
+    r"|/sandbox|hipaa-baa|/support/users|/teams/|/dictionary/team"
 )
+
+
+def generatable(path: str) -> bool:
+    """Only absolute API paths whose placeholders are whole segments become methods.
+
+    A path such as `{id}/me` (computed by the app) would let a caller choose the host, and `/x{id}` would
+    send the braces; both are left to the hand-written layer.
+    """
+    return path.startswith("/") and not re.search(r"[^/]\{", path) and not EXCLUDE.search(path)
+
+
 ID_NAMES = {
     "meetings": "meeting_id",
     "folders": "folder_id",
@@ -88,7 +101,7 @@ def method_name(entry: dict, taken: set[str], shared: set[str]) -> str:
 
 
 def render(inv: dict, observed: dict) -> str:
-    entries = [e for e in inv["endpoints"] if not e["path"].startswith("<") and not EXCLUDE.search(e["path"])]
+    entries = [e for e in inv["endpoints"] if generatable(e["path"])]
     counts: dict[str, int] = {}
     for e in inv["endpoints"]:
         for f in e["app_functions"]:

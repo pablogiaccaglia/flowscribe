@@ -1,6 +1,6 @@
 {
  "app_version": "1.6.1655",
- "note": "Structure only (field names and types); values are never recorded.",
+ "note": "Structure only (field names and types, statuses); values and messages are never recorded.",
  "observed": "2026-11-28",
  "reads": {
   "/api/v1/access": {
@@ -14,7 +14,6 @@
    "status": 200
   },
   "/api/v1/calendar/events/batch": {
-   "detail": "list",
    "status": 422
   },
   "/api/v1/calendar/prereads/agentic_sync": {
@@ -106,7 +105,6 @@
    "status": 200
   },
   "/api/v1/enterprise/invitations": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/api/v1/enterprise/invitations/my": {
@@ -116,11 +114,9 @@
    "status": 200
   },
   "/api/v1/enterprise/invite-link": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/api/v1/enterprise/join-requests": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/api/v1/enterprise/join-requests/my": {
@@ -128,7 +124,6 @@
    "status": 200
   },
   "/api/v1/enterprise/members": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/api/v1/folders": {
@@ -146,11 +141,9 @@
    "status": 200
   },
   "/api/v1/folders/meeting-rule-domain": {
-   "detail": "list",
    "status": 422
   },
   "/api/v1/folders/meeting-rules": {
-   "detail": "Folder not found",
    "status": 404
   },
   "/api/v1/insights": {
@@ -223,7 +216,6 @@
    "status": 200
   },
   "/api/v1/learned-preferences": {
-   "detail": "list",
    "status": 422
   },
   "/api/v1/linkedin/status": {
@@ -237,7 +229,6 @@
    "status": 200
   },
   "/api/v1/me/active-cost-center": {
-   "detail": "No active team for caller",
    "status": 404
   },
   "/api/v1/meetings/shared": {
@@ -294,7 +285,6 @@
    "status": 200
   },
   "/api/v1/payment/pricing/by-currency": {
-   "detail": "list",
    "status": 422
   },
   "/api/v1/payment/pricing/by-ip": {
@@ -423,7 +413,6 @@
    "status": 200
   },
   "/api/v1/referral/student-challenge/leaderboard": {
-   "detail": "Not eligible for the student challenge leaderboard",
    "status": 403
   },
   "/api/v1/skills": {
@@ -654,15 +643,12 @@
    "status": 200
   },
   "/history/stats/enterprise": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/history/stats/enterprise/podiums": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/history/stats/enterprise/weekly-ranks": {
-   "detail": "User not found in any enterprise",
    "status": 404
   },
   "/llm/voice_profile/latest": {
