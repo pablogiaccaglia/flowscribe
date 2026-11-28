@@ -180,6 +180,26 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | 13.2 | Tree check, tag v0.1.0, end-to-end install from GitHub | done | 28 Nov: tag v0.1.0 and GitHub release; clean install of the tag ran version, status, a text call, a transcription and the MCP server (11 tools) |
 | 13.3 | Pointer from the prototype folder to the repo | done | `~/Desktop/wisprflow-transcribe/README.md` points to the repo; prototype files untouched |
 
+### Phase 14: calls outside the app's API client (Pablo, 28 Nov: implement all)
+
+About 30 calls the app makes through wrapper code instead of its standard request method (audit finding
+F2). Each is read from the app's code, implemented in `src/flowscribe/api/extra.py`, unit-tested on a mock
+transport, and checked live where that is safe. Calls that send email, file a report with Wispr, claim a
+trial, change the onboarding state or confirm an import get client code but no live call; the reference marks
+them "not observed" with the reason.
+
+| # | Step | State | Evidence |
+|---|---|---|---|
+| 14.1 | Read the wrapper code of every call; record method, path, body, query and answer handling | done | Facts below (28 Nov); safe reads and compute calls checked live |
+| 14.2 | Zoom and Fireflies meeting imports (14 calls) | todo | |
+| 14.3 | Meeting summary language (meeting and shared note) | todo | |
+| 14.4 | Multipart audio upload for long recordings | todo | |
+| 14.5 | Live-transcript and speaker-observation upload URLs; refine diagnostics; meeting report | todo | |
+| 14.6 | Suggestion transform stream; `/llm/dictation`; voice profile with status | todo | |
+| 14.7 | `wispr-memory`; onboarding completion; trial extension (guarded) | todo | |
+| 14.8 | Gmail send; enterprise consent notices and seat requests (guarded) | todo | |
+| 14.9 | CLI and docs: reference pages, README, catalogue marks these calls as reached | todo | |
+
 ## Protocol facts established
 
 Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
@@ -281,6 +301,43 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   entries and upserts them by `id`. Required per entry: `id`, `word`, `is_manual`, `created_at`, `modified_at`,
   `is_deleted`, `frequency_used`, `is_snippet`, `team_dictionary_id` (the all-zero UUID for personal words).
   Removing is an upsert with `is_deleted: true`.
+
+- **Calls outside the API client (read 28 Nov, phase 14).**
+  - *Meeting imports.* `meetingImportCall(method, path, body)` wraps the standard request for Zoom and
+    Fireflies: `GET …/{zoom,fireflies}/connection` (live: `{status}`), `POST …/connect` (Fireflies body
+    `{api_key}`, Zoom none), `POST …/disconnect`, `GET …/catalog` (Fireflies `?skip=`, Zoom `?before=`),
+    `POST …/runs` (confirms an import; body from the catalog choice), `GET …/runs/{id}`, `POST …/runs/{id}/cancel`.
+  - *Summary language.* `GET|PUT /api/v1/meetings/{id}/summary-language` or `/meetings/shared/{slug}/…`,
+    query `supports_name_chips`, PUT body `{language}`; answer `{default_language, chosen_language,
+    supported_languages, can_choose, can_generate, versions, pending_until, body}`. Live: 404 on the meeting tried.
+  - *Upload links.* `POST meetings/{id}/live-transcript/upload-url` and `…/speaker-observations/upload-url`,
+    body `{content_type: "application/x-ndjson", size_bytes}`. `GET meetings/{id}/refine/canary-diagnostics`
+    (live: `{enabled, controls, markers}`).
+  - *Multipart upload.* `POST meetings/{id}/audio-uploads/start {job_id, content_type: "audio/ogg", mode:
+    "primary"}` → `{s3_upload_id}`; `…/urls {job_id, …, s3_upload_id, parts: [{number, sha256_b64, size}]}` →
+    `{parts: [{number, url, expires_at}]}`; each part `PUT` with header `x-amz-checksum-sha256`, keeping the
+    answer's `etag`; `…/complete {content_type, size_bytes, job_id, audio_snapshot_identity, s3_upload_id,
+    parts: [{number, etag}], mode}` → `outcome` (`completed`, `stitching_ongoing`, `missing_parts`).
+  - *Meeting report.* `POST meetings/{id}/report`, multipart form (`report_id`, `purpose`, `reported_at`,
+    `feedback`, `report_category`, `context_envelope`, client transcripts, notes, todos, meta, optional
+    `audio`). It sends meeting data to Wispr; never called live.
+  - *HTTP dictation.* `POST /llm/dictation {"request": {access_token, audio (base64 WAV), pipeline:
+    ["transcribe", "align", "format"], language, app, context, user: {uuid}, metadata}}`. Live: a synthetic
+    clip came back `status: formatted` with `asr_text`, `llm_text`, `detected_language`.
+  - *Suggestion stream.* `POST /api/v1/transform/apply/stream {source, editable_content, read_only_content,
+    suggestion_id, suggestions_count >= 1}` (server-sent events). Live: a `rewrite` step plus
+    `transformed_text` and new suggestions.
+  - *Voice profile.* `GET /llm/voice_profile?word_count_milestone=` with one of 2000, 12000, 37000, 87000,
+    162000, 262000, 362000, 462000, 562000, 662000.
+  - *Wispr Memory* (`/api/v1/wispr-memory`). `GET /onboarding`, `POST /onboarding/start`, `GET /tree`,
+    `GET /file?path=`, `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/diff?path=`, `GET /blame?path=`,
+    `GET /versions?path=&before=`, `GET /artifacts`, `GET /events` (live: 403), `POST /grep {query, prefix,
+    cursor, limit}`, `POST /checkout`, `POST /commits {operation_id, token, operations, strict_versions}`,
+    `POST /debug/curator`, `POST /debug/reset`. Live: onboarding, tree, runs, artifacts and grep answer 200.
+  - *Account and enterprise.* `POST /api/v1/user/onboarding_complete?trial_variant&platform&fbp&fbc`,
+    `POST /api/v1/user/claim_trial_extension?variant=`, `GET /api/v1/me/active-cost-center`,
+    `POST|GET /api/v1/enterprise/seat-requests[/me]` (live `/me`: 403), `POST /api/v1/enterprise/consent/
+    notice/{claim,confirm,release}` (body from the caller), `POST /api/v1/automations/actions/gmail/send`.
 
 ## Open items
 
