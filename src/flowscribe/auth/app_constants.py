@@ -11,6 +11,9 @@ an environment variable on machines without the app.
 | `supabase_url` | main bundle | `FLOWSCRIBE_SUPABASE_URL` |
 | `supabase_anon_key` | main bundle | `FLOWSCRIBE_SUPABASE_ANON_KEY` |
 | `workos_client_id` | app session file | `FLOWSCRIBE_WORKOS_CLIENT_ID` |
+
+flowscribe's own sign-in does not need the WorkOS client ID from here: every WorkOS access token carries it
+in its `client_id` claim. The value is read here so `tools/check_tree.py` can refuse it in the repository.
 """
 
 from __future__ import annotations

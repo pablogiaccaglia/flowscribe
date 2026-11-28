@@ -73,8 +73,8 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 3.1 | App-token reader (WorkOS and Supabase sessions), expiry, identifiers | todo | |
-| 3.2 | Reverse the app's WorkOS sign-in, code exchange, refresh and Supabase migration | todo | |
+| 3.1 | App-token reader (WorkOS and Supabase sessions), expiry, identifiers | done | `auth/app_session.py`; unit tests on fake folders; never refreshes (test checks the files stay unchanged) |
+| 3.2 | Reverse the app's WorkOS sign-in, code exchange, refresh and Supabase migration | done | Device code flow and both refresh paths read from 1.6.1655; implemented in `auth/login.py` with unit tests; live proof in 3.4 |
 | 3.3 | Recovery path documented; back up the app's `session.json` | todo | |
 | 3.4 | Own login and refresh with the separate store; live test | todo | |
 | 3.5 | `auth status` | todo | |
@@ -212,8 +212,16 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   racing the stream), `use-opus` and `opus-desktop-experiment` (Opus audio), `grpc-timeouts` (commit and ping
   timeouts), `enable-sync-ws`, `canto-2-launch`. The app keeps the account's current values in
   `feature-flags-cache.json` in its data folder (private; never commit).
-- **Possible device-code login.** `/device/poll` is called without auth; it may be a device-code sign-in, which
-  would simplify flowscribe's own login (phase 3).
+- **Sign-in (from 1.6.1655).** Device code: client UUID; browser opens
+  `https://wisprflow.ai/login?device_code=…&auto_signin=…&workos_capable=true` (the app also adds
+  `skip_default_trial=true&grant_weekly_bonus=true`, which flowscribe leaves out); poll
+  `GET https://api.wisprflow.ai/device/poll?device_code=…` (no auth, the app polls every 10 s and also listens on
+  `/device/stream` as server-sent events) until `{status: "complete", access_token, refresh_token, provider,
+  first_name, last_name, …}`. The device code lives 15 min; the app gives up after 5 min.
+- **Refresh.** WorkOS: `POST https://api.workos.com/user_management/authenticate`
+  `{grant_type: "refresh_token", client_id, refresh_token}`, public client, `User-Agent: wispr-desktop-main/<v>`
+  in the app. The client ID is the access token's `client_id` claim (the bundle's fallback is empty). Refresh
+  tokens rotate, so refreshing the app's session from outside would break the app.
 
 ## Open questions
 

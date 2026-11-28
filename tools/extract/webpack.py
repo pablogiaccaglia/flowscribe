@@ -13,8 +13,6 @@ import re
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from tools.extract.jsparse import balanced
-
 _MODULE_START = re.compile(r"(?<=[,{])(\d{2,7})\(e,t,n\)\{")
 
 
@@ -37,14 +35,15 @@ class Bundle:
 
     @cached_property
     def _bodies(self) -> dict[str, tuple[int, int]]:
-        spans = {}
-        for start, mid in zip(self._starts, self._ids, strict=True):
-            brace = self.source.index("{", start)
-            try:
-                body = balanced(self.source, brace)
-            except ValueError:
-                continue
-            spans.setdefault(mid, (brace, brace + len(body)))
+        """Span of each module. Modules sit back to back, so one ends where the next begins.
+
+        Matching braces instead would need a full JavaScript lexer (regex literals and nested template
+        strings break simple bracket counting), and the back-to-back rule is exact for webpack's module map.
+        """
+        spans: dict[str, tuple[int, int]] = {}
+        ends = self._starts[1:] + [len(self.source)]
+        for start, end, mid in zip(self._starts, ends, self._ids, strict=True):
+            spans.setdefault(mid, (start, end))
         return spans
 
     def module_body(self, mid: str) -> str:
