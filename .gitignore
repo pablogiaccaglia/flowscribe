@@ -1,0 +1,39 @@
+# Python and tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and account data: never commit
+session.json
+*.token
+.env
+.env.*
+config.local.json
+
+# Wispr's app code extracted for analysis (the extractor writes to ~/Library/Caches/flowscribe)
+app-extract/
+*.asar
+asar-unpacked/
+
+# Audio, video and transcripts: test audio is synthesised at test time
+*.wav
+*.aiff
+*.aif
+*.mp3
+*.m4a
+*.mp4
+*.ogg
+*.opus
+*.flac
+*.webm
+transcripts/
+out/
+
+# Local scratch
+scratch/
+.DS_Store
