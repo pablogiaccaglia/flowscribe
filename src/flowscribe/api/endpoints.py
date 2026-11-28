@@ -70,7 +70,7 @@ class Endpoints(EndpointGroup):
 
         Query parameters: ids.
 
-        Live: HTTP 422 (list).
+        Live: HTTP 422.
         """
         return self._call("GET", "/api/v1/calendar/events/batch", query={"ids": ids}, auth=True)
 
@@ -375,7 +375,7 @@ class Endpoints(EndpointGroup):
 
         App function: getTeamInvitations.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/enterprise/invitations", query=None, auth=True)
 
@@ -444,7 +444,7 @@ class Endpoints(EndpointGroup):
 
         App function: getTeamInviteLink.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/enterprise/invite-link", query=None, auth=True)
 
@@ -467,7 +467,7 @@ class Endpoints(EndpointGroup):
 
         App function: getJoinRequests.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/enterprise/join-requests", query=None, auth=True)
 
@@ -522,7 +522,7 @@ class Endpoints(EndpointGroup):
 
         App function: getTeamMembers.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/enterprise/members", query=None, auth=True)
 
@@ -601,7 +601,7 @@ class Endpoints(EndpointGroup):
 
         Query parameters: meeting_id.
 
-        Live: HTTP 422 (list).
+        Live: HTTP 422.
         """
         return self._call(
             "GET", "/api/v1/folders/meeting-rule-domain", query={"meeting_id": meeting_id}, auth=True
@@ -614,7 +614,7 @@ class Endpoints(EndpointGroup):
 
         Query parameters: kinds.
 
-        Live: HTTP 404 (Folder not found).
+        Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/folders/meeting-rules", query={"kinds": kinds}, auth=True)
 
@@ -862,7 +862,7 @@ class Endpoints(EndpointGroup):
 
         Query parameters: source.
 
-        Live: HTTP 422 (list).
+        Live: HTTP 422.
         """
         return self._call("GET", "/api/v1/learned-preferences", query={"source": source}, auth=True)
 
@@ -907,7 +907,7 @@ class Endpoints(EndpointGroup):
 
         App function: getMyDepartmentId.
 
-        Live: HTTP 404 (No active team for caller).
+        Live: HTTP 404.
         """
         return self._call("GET", "/api/v1/me/active-cost-center", query=None, auth=True)
 
@@ -1385,7 +1385,7 @@ class Endpoints(EndpointGroup):
 
         Query parameters: currency.
 
-        Live: HTTP 422 (list).
+        Live: HTTP 422.
         """
         return self._call(
             "GET", "/api/v1/payment/pricing/by-currency", query={"currency": currency}, auth=True
@@ -1531,7 +1531,7 @@ class Endpoints(EndpointGroup):
 
         App function: getStudentChallengeLeaderboard.
 
-        Live: HTTP 403 (Not eligible for the student challenge leaderboard).
+        Live: HTTP 403.
         """
         return self._call("GET", "/api/v1/referral/student-challenge/leaderboard", query=None, auth=True)
 
@@ -1885,7 +1885,7 @@ class Endpoints(EndpointGroup):
 
         App function: getEnterpriseUserStats.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/history/stats/enterprise", query=None, auth=True)
 
@@ -1894,7 +1894,7 @@ class Endpoints(EndpointGroup):
 
         App function: getEnterprisePodiums.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/history/stats/enterprise/podiums", query=None, auth=True)
 
@@ -1903,7 +1903,7 @@ class Endpoints(EndpointGroup):
 
         App function: getEnterpriseWeeklyRanks.
 
-        Live: HTTP 404 (User not found in any enterprise).
+        Live: HTTP 404.
         """
         return self._call("GET", "/history/stats/enterprise/weekly-ranks", query=None, auth=True)
 
