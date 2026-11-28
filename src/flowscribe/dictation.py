@@ -371,13 +371,22 @@ class Dictation:
     ) -> Transcript:
         """Transcribe an audio or video file, cutting it at pauses into pieces of at most `max_piece` s."""
         options = options or DictationOptions()
-        pcm = audio.decode_pcm(path)
-        total = audio.seconds(pcm)
+        # Long files are decoded one piece at a time, so memory stays at a few megabytes whatever the length.
+        # Without ffprobe the duration is unknown and the whole file is decoded at once.
+        total = audio.probe_duration(path)
+        whole = audio.decode_pcm(path) if total is None or total <= max_piece else None
+        if whole is not None:
+            total = audio.seconds(whole)
         pauses = audio.find_pauses(path) if total > max_piece else []
         plan = audio.plan_pieces(total, pauses, max_piece)
         pieces: list[Piece] = []
         for n, (start, end) in enumerate(plan, 1):
-            chunk = audio.slice_pcm(pcm, start, end)
+            if whole is not None:
+                chunk = audio.slice_pcm(whole, start, end)
+            else:
+                chunk = audio.decode_pcm(path, start=start, duration=end - start, allow_empty=True)
+                if not chunk:
+                    continue
             for attempt in range(retries + 1):
                 try:
                     piece = self.transcribe_pcm(chunk, options, start=start)
@@ -401,6 +410,9 @@ class Dictation:
         return LiveSession(self, options or DictationOptions(), on_message)
 
 
+_ABORT = object()  # queued by LiveSession.abort(): end the request stream without a commit
+
+
 class LiveSession:
     """A dictation stream that accepts audio as it arrives (16 kHz mono PCM16 bytes)."""
 
@@ -415,10 +427,12 @@ class LiveSession:
         self._dictation = dictation
         self._options = options
         self._on_message = on_message
-        self._queue: queue.Queue[bytes | None] = queue.Queue(maxsize=600)
+        self._queue: queue.Queue[bytes | object | None] = queue.Queue(maxsize=600)
         self._buffer = bytearray()
         self._sent = 0
         self._finished = False
+        self._aborted = False
+        self._chan: TranscriptionChannel | None = None
         self._result: Piece | None = None
         self._error: BaseException | None = None
         self._thread: threading.Thread | None = None
@@ -430,6 +444,19 @@ class LiveSession:
     def __exit__(self, exc_type, *rest) -> None:
         if exc_type is None:
             self.finish()
+        else:
+            self.abort()
+
+    def abort(self) -> None:
+        """Stop without a result: no commit is sent and the call is cancelled, so the thread ends at once."""
+        if self._finished:
+            return
+        self._finished = self._aborted = True
+        self._queue.put(_ABORT)
+        if self._chan is not None:
+            self._chan.close()
+        if self._thread:
+            self._thread.join(5)
 
     def start(self) -> None:
         init = self._dictation.build_init(self._options)
@@ -438,6 +465,8 @@ class LiveSession:
             yield pb.Request(init=init, commit=pb.COMMIT_FALSE)
             while True:
                 item = self._queue.get()
+                if item is _ABORT:
+                    return
                 if item is None:
                     yield pb.Request(commit=pb.COMMIT_TRUE)
                     return
@@ -450,6 +479,7 @@ class LiveSession:
             began = time.monotonic()
             try:
                 with self._dictation._channel() as chan:
+                    self._chan = chan
                     responses = chan.stream(
                         requests(),
                         self._dictation.credentials.token().value,
@@ -457,8 +487,9 @@ class LiveSession:
                         timeout=self.MAX_SECONDS + 120,
                     )
                     self._result = self._dictation._collect(responses, 0.0, 0.0, 0.0, began, self._on_message)
-            except BaseException as exc:  # surfaced in finish()
-                self._error = exc
+            except BaseException as exc:  # surfaced in finish(); a cancelled call after abort() is expected
+                if not self._aborted:
+                    self._error = exc
 
         self._thread = threading.Thread(target=run, daemon=True)
         self._thread.start()

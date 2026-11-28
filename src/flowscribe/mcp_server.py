@@ -301,7 +301,7 @@ def flow_account_status() -> dict:
     token = f.credentials.token()
     quota = f.meetings.quota()
     return {
-        "name": " ".join(x for x in (profile.get("first_name"), profile.get("last_name")) if x),
+        "name_untrusted": " ".join(x for x in (profile.get("first_name"), profile.get("last_name")) if x),
         "sign_in": token.source,
         "sign_in_seconds_left": int(token.seconds_left() or 0),
         "meeting_quota": {k: quota.get(k) for k in ("counted", "limit", "remaining", "resets_at")},

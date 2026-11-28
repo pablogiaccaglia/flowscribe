@@ -32,30 +32,66 @@ def _ffmpeg() -> str:
     return exe
 
 
-def decode_pcm(path: str | Path) -> bytes:
-    """Decode any audio or video file to 16 kHz mono 16-bit little-endian PCM."""
-    proc = subprocess.run(
-        [
-            _ffmpeg(),
-            "-v",
-            "error",
-            "-nostdin",
-            "-i",
-            str(path),
-            "-vn",
-            "-ac",
-            "1",
-            "-ar",
-            str(SAMPLE_RATE),
-            "-f",
-            "s16le",
-            "-",
-        ],
-        capture_output=True,
-    )
+def decode_pcm(
+    path: str | Path, start: float | None = None, duration: float | None = None, *, allow_empty: bool = False
+) -> bytes:
+    """Decode any audio or video file to 16 kHz mono 16-bit little-endian PCM.
+
+    `start` and `duration` (seconds) decode only that stretch, so a long recording never has to sit in
+    memory at once (an hour of PCM is about 115 MB).
+    """
+    seek = ["-ss", f"{start:.3f}"] if start else []
+    length = ["-t", f"{duration:.3f}"] if duration is not None else []
+    cmd = [
+        _ffmpeg(),
+        "-v",
+        "error",
+        "-nostdin",
+        *seek,
+        "-i",
+        str(path),
+        *length,
+        "-vn",
+        "-ac",
+        "1",
+        "-ar",
+        str(SAMPLE_RATE),
+        "-f",
+        "s16le",
+        "-",
+    ]
+    proc = subprocess.run(cmd, capture_output=True)
+    if proc.returncode == 0 and not proc.stdout and allow_empty:
+        return b""  # a stretch past the end of the audio (a video can run longer than its sound)
     if proc.returncode != 0 or not proc.stdout:
         raise FlowError(f"ffmpeg could not decode {path}: {proc.stderr.decode(errors='replace')[-300:]}")
     return proc.stdout
+
+
+def probe_duration(path: str | Path) -> float | None:
+    """The file's duration in seconds from ffprobe, or None when ffprobe is missing or cannot tell."""
+    exe = shutil.which("ffprobe")
+    if not exe:
+        return None
+    proc = subprocess.run(
+        [
+            exe,
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    try:
+        value = float(proc.stdout.strip())
+    except ValueError:
+        return None
+    return value if value > 0 else None
 
 
 @dataclass(frozen=True)

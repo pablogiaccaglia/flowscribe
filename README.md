@@ -4,7 +4,7 @@ flowscribe is an unofficial Python library, command-line tool and MCP server for
 service. It talks to the same servers the Wispr Flow desktop app uses, with an account you already have, so
 you can do from scripts and agents what the app only does through its own window. With it you can transcribe recorded audio and video files, rewrite text with Wispr's Polish and command mode, and read your meetings, transcripts and dictionary.
 
-flowscribe's knowledge of the protocol comes from the desktop app itself, version 1.6.1655. From that app the repository rebuilds the wire schema with its 36 messages and an inventory of the 211 REST calls the app makes, and it generates 197 Python methods from them, one per endpoint. In a measurement on 28 Nov 2026 over ten dictations, the text flowscribe received matched the text the app had stored for the same audio with a mean word similarity of 0.97. flowscribe has also transcribed an 85-minute meeting in under five minutes.
+flowscribe's knowledge of the protocol comes from the desktop app itself, version 1.6.1655. From that app the repository rebuilds the wire schema with its 36 messages and an inventory of the 211 REST calls the app makes, and it generates 196 Python methods from them, one for each call whose path is fixed. In a measurement on 28 Nov 2026 over ten dictations, the text flowscribe received matched the text the app had stored for the same audio with a mean word similarity of 0.97. flowscribe has also transcribed an 85-minute meeting in under five minutes.
 
 > **Unofficial, and at your own risk.** flowscribe is not affiliated with or endorsed by Wispr. It relies
 > on undocumented interfaces that can change with any app update. Using them may conflict with Wispr's
@@ -119,7 +119,7 @@ with Flow() as flow:
         print(meeting.transcript_text())
 ```
 
-The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders` and `account`. The `api` area has one method for each of the 197 endpoints, and each method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
+The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders` and `account`. The `api` area has 196 methods, one for each REST call whose path is fixed (the few calls whose path the app builds at run time have none), and each method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
 
 ## Using it with coding agents
 
@@ -168,9 +168,14 @@ all 211 REST calls. Each page says what was observed live and when. The wire sch
 When Wispr ships a new version of the desktop app, run the extractor again against the installed copy:
 
 ```sh
-uv run python -m tools.extract           # regenerates the schema and inventory, shows the diff
-uv run python -m tools.extract.gen_api   # regenerates the endpoint methods
+uv run python -m tools.extract                # regenerates the schema and inventory, shows the diff
+uv run python -m tools.extract.gen_api        # regenerates the endpoint methods
+uv run python -m tools.extract.gen_reference  # regenerates the REST catalogue and the feature-flag table
+uv run python tools/probe_reads.py            # optional, live: records the structure of the read answers
 ```
+
+The unit tests check that the generated files match their generators, so a step left out shows up as a
+failing test.
 
 Once the extractor has seen a second app version, it records what changed between versions in [docs/reference/changelog-by-app-version.md](docs/reference/changelog-by-app-version.md).
 
@@ -180,11 +185,12 @@ Once the extractor has seen a second app version, it records what changed betwee
 uv sync
 uv run pytest -q                  # unit tests, against in-process fakes; no network
 uv run pytest -m live tests/live  # live checks on the signed-in account; changes nothing in it
+uv run pytest -m live_write tests/live_write  # live writes on flowscribe-test-* objects, deleted after
 uv run ruff check src tests tools
 uv run python tools/check_tree.py # run before every push
 ```
 
-The unit tests run against an in-process gRPC server, a mock HTTP transport and a local websocket server, so they need neither the network nor an account. Before each push, `tools/check_tree.py` checks the tracked files and refuses the push if it finds tokens, Wispr's identifiers, audio files or extracted app code. The plan, the decisions behind it
+The unit tests run against an in-process gRPC server, a mock HTTP transport and a local websocket server, so they need neither the network nor an account. Before each push, `tools/check_tree.py` checks the tracked files and refuses the push if it finds tokens, Wispr's identifiers, the account's email, name or user UUID, audio files or extracted app code. The live write checks use one unit of the weekly meeting quota per run. The plan, the decisions behind it
 and the open items live in [program/STATUS.md](program/STATUS.md).
 
 ## Layout
@@ -192,6 +198,8 @@ and the open items live in [program/STATUS.md](program/STATUS.md).
 | Path | What it is |
 |---|---|
 | `src/flowscribe/client.py` | `Flow`, the entry point |
+| `src/flowscribe/events.py` | Live account change events from the sync websocket |
+| `src/flowscribe/appbundle.py` | Reading the installed desktop app's code archive in place |
 | `src/flowscribe/dictation.py`, `audio.py` | File and live transcription over the gRPC stream |
 | `src/flowscribe/text.py` | Polish, command mode, instruct, transforms, completion |
 | `src/flowscribe/api/` | Generated endpoint methods and the hand-written account areas |

@@ -253,12 +253,15 @@ class Meetings:
                 },
             )
             fields = target.get("fields") or {}
-            resp = self.rest.http.post(
-                target["url"],
-                data=fields,
-                timeout=600,
-                files={"file": ("audio.ogg", audio, fields.get("Content-Type", "audio/ogg"))},
-            )
+            try:
+                resp = self.rest.http.post(
+                    target["url"],
+                    data=fields,
+                    timeout=600,
+                    files={"file": ("audio.ogg", audio, fields.get("Content-Type", "audio/ogg"))},
+                )
+            except httpx.TransportError as exc:
+                raise FlowError(f"the audio upload failed: network error ({exc})") from exc
             if resp.status_code >= 300:
                 raise ProtocolError(f"the audio upload failed with HTTP {resp.status_code}")
             report(f"uploaded {len(audio) / 1e6:.1f} MB")
@@ -291,8 +294,9 @@ class Meetings:
             if not keep:
                 try:
                     self.delete(meeting_id)
-                except FlowError:
-                    pass  # never hide the original outcome; `flowscribe cleanup-tests` lists leftovers
+                except FlowError as exc:
+                    # Never hide the original outcome, but say that the meeting stayed in the account.
+                    report(f"could not delete meeting {meeting_id} ({exc}); delete it in the Wispr Flow app")
 
 
 # Dictionary -------------------------------------------------------------------------------------------

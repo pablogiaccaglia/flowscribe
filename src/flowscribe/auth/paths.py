@@ -27,14 +27,3 @@ def config_dir() -> Path:
         return Path(override).expanduser()
     base = os.environ.get("XDG_CONFIG_HOME")
     return (Path(base) if base else Path.home() / ".config") / "flowscribe"
-
-
-def cache_dir() -> Path:
-    """Folder for extracted app code and other regenerable files, never inside the repository."""
-    override = os.environ.get("FLOWSCRIBE_CACHE_DIR")
-    if override:
-        return Path(override).expanduser()
-    if platform.system() == "Darwin":
-        return Path.home() / "Library/Caches/flowscribe"
-    base = os.environ.get("XDG_CACHE_HOME")
-    return (Path(base) if base else Path.home() / ".cache") / "flowscribe"

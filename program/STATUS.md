@@ -43,11 +43,13 @@ Defaults chosen without Pablo (revisit freely):
 - **Libraries.** grpcio and protobuf, httpx, websockets, `mcp>=2.3,<3` (`MCPServer`, stdio); `sounddevice`
   as the optional `mic` extra.
 - **Own session store.** `~/.config/flowscribe/session.json`, mode 600.
-- **Never in git.** Extracted app code (kept in `~/Library/Caches/flowscribe/app-<version>/`), tokens, Wispr's
-  identifiers, personal audio, transcripts and history. `tools/check_tree.py` runs before every push.
-- **In git.** The generated `.proto` and endpoint tables, which describe the wire protocol.
-- **Billing-type calls.** Spending, plan changes, erasure and leaving an enterprise need `confirm=True`;
-  none of them is exposed through MCP.
+- **Never in git.** The app's code (the extractor reads the archive in place and writes none of it to disk),
+  tokens, Wispr's identifiers, the account's email, name and user UUID, personal audio, transcripts and
+  history. `tools/check_tree.py` runs before every push.
+- **In git.** What the extractor derives: the `.proto` schema, the language codes, the endpoint inventory,
+  the generated endpoint methods and reference tables, and the structure (never the values) of live answers.
+- **Guarded calls.** Spending, plan changes, referral, promo and trial codes, erasure, account deletion, and
+  enterprise and team actions need `confirm=True` (`--yes`); none of them is exposed through MCP.
 - **Reference stopping rule.** An endpoint is complete when method, host, path, request fields and auth
   are known from the code, and its response was seen live or is marked "not observed" with the reason.
 
@@ -123,16 +125,16 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | 7.2 | Dictionary personal, team, shared | done | `flow.dictionary.list()` live (2 entries); team answered 404 (no team) |
 | 7.3 | Notes, todos, folders | done | Read by syncing with no local changes; live 28 Nov (0 notes, 0 todos, folders listed) |
 | 7.4 | Meetings: list, transcript, refined transcript, summary, media, speakers | done | `flow.meetings.list()` live: 8 meetings, 7 with speaker-labelled transcripts rendered via the speaker map |
-| 7.5 | Contacts, calendar, insights, memory and user context, skills, connectors | done | Generated `flow.api` methods (197); `tools/probe_reads.py`: 39 of 53 parameterless reads answer 200, rest 404/422/403 recorded |
+| 7.5 | Contacts, calendar, insights, memory and user context, skills, connectors | done | Generated `flow.api` methods (197 then; 196 since the review); `tools/probe_reads.py`: 39 of 53 parameterless reads answer 200, rest 404/422/403 recorded |
 | 7.6 | Shares, notifications, data-export status | done | Same generated layer; `flow.account.data_export_status()` |
 
 ### Phase 8: account data, write paths
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 8.1 | Writes for every area of phase 7 | doing | Dictionary add/update/remove (hand-written) and folder create/rename/delete (generated) live-tested 28 Nov on `flowscribe-test-*` objects; other areas' writes reachable via `flow.api`, not yet live-tested |
+| 8.1 | Writes for every area of phase 7 | doing | Dictionary, folders (with their sync events) and the meeting upload are covered by `tests/live_write` (passed 28 Nov); other areas' writes reachable via `flow.api`, not yet live-tested |
 | 8.2 | Meeting and live-transcript upload flows | done | `flow.meetings.upload()`, `transcribe --speakers`, `meetings upload`, MCP `speakers=true`; live 28 Nov: two-voice test clip came back as Speaker 1 / Speaker 2 with summary in under a minute; all 3 test meetings deleted. Live-transcript upload not done |
-| 8.3 | `flowscribe debug cleanup` for `flowscribe-test-*` leftovers | done | `flowscribe cleanup-tests [--dry-run]`: dictionary words, meetings, folders; live 28 Nov |
+| 8.3 | `flowscribe cleanup-tests` for `flowscribe-test-*` leftovers | done | `flowscribe cleanup-tests [--dry-run]`: dictionary words, meetings, folders; live 28 Nov |
 
 ### Phase 9: billing, referral, promo, trial, enterprise
 
@@ -151,7 +153,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 11.1 | Full CLI tree with `--json` and `--yes` | done | transcribe, polish, command, instruct, meetings, dictionary, account, api (all 197 methods), auth; live 28 Nov; guarded call refused without `--yes` |
+| 11.1 | Full CLI tree with `--json` and `--yes` | done | transcribe, polish, command, instruct, meetings, dictionary, account, api (all generated methods), auth; live 28 Nov; guarded call refused without `--yes` |
 | 11.2 | MCP server with background transcription jobs and agent instructions | done | 11 tools (10 at the stdio test; `flow_dictionary_add` added in phase 8); in-process tests against fakes; live over real stdio (handshake, tool list, a live call, a refused call) |
 | 11.3 | Plugin manifest and `claude mcp add` instructions; fresh-session agent test | done | Install lines verified from GitHub; 28 Nov a fresh `claude -p` session (Haiku) given only the MCP server read the sign-in and quota and transcribed a clip word for word via the job tools |
 
@@ -251,9 +253,10 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   `notes`, `speaker_map` and `refined_transcript` inlined as JSON Lines (`{id, timestamp, text, speaker: {id,
   source, name}}` per line). Speaker names: `speaker_map.assignments[<speaker id>].consensus` keys into
   `speaker_map.people[...].name`. `GET meetings/{id}/refined-transcript` gives `{url, expires_at}`.
-- **Generated endpoint layer.** `tools/extract/gen_api.py` writes `src/flowscribe/api/endpoints.py`: 197
-  methods named after the app's functions. Guarded calls (payment, promos, referral, trial, erasure,
-  enterprise writes, seat requests, HIPAA agreement) need `confirm=True`.
+- **Generated endpoint layer.** `tools/extract/gen_api.py` writes `src/flowscribe/api/endpoints.py`: 196
+  methods named after the app's functions, one for each absolute path whose placeholders are whole segments.
+  Guarded calls (payment, promos, referral, trial, erasure, account deletion, enterprise and team writes,
+  team dictionary writes, seat requests, HIPAA agreement) need `confirm=True`.
 - **Default ordering decided (Claude):** CLI and MCP (phase 11) come before writes (phase 8), because they
   make the finished read and dictation work usable; writes follow with the `flowscribe-test-` safeguards.
 

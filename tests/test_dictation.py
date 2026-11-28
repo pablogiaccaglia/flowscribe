@@ -10,6 +10,7 @@ import pytest
 from flowscribe import audio
 from flowscribe.account.settings import DictationSettings
 from flowscribe.dictation import Dictation, DictationOptions, TextContext, language_ids
+from flowscribe.errors import FlowError
 from flowscribe.proto import flow_api_pb2 as pb
 from flowscribe.transport.grpc import GrpcTarget
 from tests.fakes import FakeGrpcServer, FakeTranscriber, fake_credentials
@@ -141,3 +142,39 @@ def test_live_session(tmp_path: Path) -> None:
         manual.send(b"\0" * audio.BYTES_PER_SECOND)
         result = manual.finish()
     assert result.text == f"Heard {audio.BYTES_PER_SECOND} bytes." and result.sent_seconds == 1.0
+
+
+def test_long_file_is_decoded_piece_by_piece(tmp_path: Path, monkeypatch) -> None:
+    clip = _tone_file(tmp_path / "tones.flac")
+    calls = []
+    real = audio.decode_pcm
+
+    def spy(path, start=None, duration=None, **kw):
+        calls.append((start, duration))
+        return real(path, start=start, duration=duration, **kw)
+
+    monkeypatch.setattr(audio, "decode_pcm", spy)
+    with FakeGrpcServer() as server:
+        transcript = dictation(tmp_path, server).transcribe_file(clip, max_piece=5)
+    assert len(calls) == len(transcript.pieces) >= 2 and all(d is not None for _, d in calls)
+
+
+def test_stretch_past_the_audio_is_skipped(tmp_path: Path) -> None:
+    clip = _tone_file(tmp_path / "tones.flac")
+    assert audio.decode_pcm(clip, start=60, duration=5, allow_empty=True) == b""
+
+
+def test_live_session_aborts_when_the_block_raises(tmp_path: Path) -> None:
+    import time as _time
+
+    with FakeGrpcServer() as server:
+        d = dictation(tmp_path, server)
+        began = _time.monotonic()
+        with pytest.raises(RuntimeError, match="boom"):
+            with d.live() as session:
+                session.send(b"\0" * audio.BYTES_PER_SECOND)
+                raise RuntimeError("boom")
+        assert _time.monotonic() - began < 10
+        assert session._thread is not None and not session._thread.is_alive()
+        with pytest.raises(FlowError):
+            session.send(b"\0")

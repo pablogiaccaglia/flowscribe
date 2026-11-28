@@ -16,6 +16,11 @@ built from the method and path instead. Rows marked *no method* in the Use colum
 In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`); *not implemented* calls are
 listed for completeness only (staff-only, test and throwaway-account endpoints); *no method* marks paths the
 app computes at run time, which have no generated method.
+
+A blank **Live** cell means no live call was made to that endpoint. The probe calls only reads without
+parameters; writes were exercised only where the written pages say so, on `flowscribe-test-*` objects; and
+calls that spend money, change the plan, delete or erase data, or act on an enterprise or a team were not
+called at all. The answers of the calls flowscribe uses are described on the written pages.
 Paths written `<computed: …>` are built at run time by the app; their meaning is in the app
 function's name.
 

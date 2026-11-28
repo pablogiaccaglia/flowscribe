@@ -33,7 +33,7 @@ import httpx
 from flowscribe import __version__, hosts
 from flowscribe.auth.app_constants import read_app_constants
 from flowscribe.auth.store import StoredSession, new_session, save_session
-from flowscribe.errors import AuthError
+from flowscribe.errors import AuthError, FlowError
 
 USER_AGENT = f"flowscribe/{__version__}"
 DEVICE_CODE_TTL = 15 * 60  # the app's device code lives 15 minutes
@@ -55,13 +55,20 @@ class DeviceLogin:
         return cls(code, f"{hosts.WEB}/login?{query}", time.time())
 
     def poll_once(self, client: httpx.Client) -> dict | None:
-        """The completed sign-in payload, or None while the person has not finished."""
-        resp = client.get(
-            f"{hosts.API}/device/poll",
-            params={"device_code": self.device_code},
-            headers={"User-Agent": USER_AGENT},
-            timeout=8,
-        )
+        """The completed sign-in payload, or None while the person has not finished.
+
+        A network error counts as "not yet": the next poll tries again, so one dropped connection does not
+        end the sign-in.
+        """
+        try:
+            resp = client.get(
+                f"{hosts.API}/device/poll",
+                params={"device_code": self.device_code},
+                headers={"User-Agent": USER_AGENT},
+                timeout=8,
+            )
+        except httpx.TransportError:
+            return None
         if resp.status_code == 404:
             return None
         if resp.status_code >= 400:
@@ -126,43 +133,49 @@ def refresh(
     own = client is None
     client = client or httpx.Client()
     try:
-        if session.provider == "workos":
-            client_id = session.client_id or session.token.client_id
-            if not client_id:
-                raise AuthError(
-                    "The session has no WorkOS client ID; sign in again with `flowscribe auth login`."
-                )
-            resp = client.post(
-                f"{hosts.WORKOS_API}/user_management/authenticate",
-                json={
-                    "grant_type": "refresh_token",
-                    "client_id": client_id,
-                    "refresh_token": session.refresh_token,
-                },
-                headers={"User-Agent": USER_AGENT},
-                timeout=15,
-            )
-            body = _json(resp)
-            access, refresh_token = body.get("access_token"), body.get("refresh_token")
-        else:
-            consts = read_app_constants()
-            if not (consts["supabase_url"] and consts["supabase_anon_key"]):
-                raise AuthError(
-                    "Refreshing a Supabase session needs the app's Supabase URL and key; install "
-                    "Wispr Flow or set FLOWSCRIBE_SUPABASE_URL and FLOWSCRIBE_SUPABASE_ANON_KEY."
-                )
-            resp = client.post(
-                f"{consts['supabase_url']}/auth/v1/token",
-                params={"grant_type": "refresh_token"},
-                json={"refresh_token": session.refresh_token},
-                headers={"apikey": consts["supabase_anon_key"], "User-Agent": USER_AGENT},
-                timeout=15,
-            )
-            body = _json(resp)
-            access, refresh_token = body.get("access_token"), body.get("refresh_token")
+        return _refresh(session, client, folder)
+    except httpx.TransportError as exc:
+        raise FlowError(f"Token refresh failed: network error ({exc})") from exc
     finally:
         if own:
             client.close()
+
+
+def _refresh(session: StoredSession, client: httpx.Client, folder: Path | None) -> StoredSession:
+    if session.provider == "workos":
+        client_id = session.client_id or session.token.client_id
+        if not client_id:
+            raise AuthError(
+                "The session has no WorkOS client ID; sign in again with `flowscribe auth login`."
+            )
+        resp = client.post(
+            f"{hosts.WORKOS_API}/user_management/authenticate",
+            json={
+                "grant_type": "refresh_token",
+                "client_id": client_id,
+                "refresh_token": session.refresh_token,
+            },
+            headers={"User-Agent": USER_AGENT},
+            timeout=15,
+        )
+        body = _json(resp)
+        access, refresh_token = body.get("access_token"), body.get("refresh_token")
+    else:
+        consts = read_app_constants()
+        if not (consts["supabase_url"] and consts["supabase_anon_key"]):
+            raise AuthError(
+                "Refreshing a Supabase session needs the app's Supabase URL and key; install "
+                "Wispr Flow or set FLOWSCRIBE_SUPABASE_URL and FLOWSCRIBE_SUPABASE_ANON_KEY."
+            )
+        resp = client.post(
+            f"{consts['supabase_url']}/auth/v1/token",
+            params={"grant_type": "refresh_token"},
+            json={"refresh_token": session.refresh_token},
+            headers={"apikey": consts["supabase_anon_key"], "User-Agent": USER_AGENT},
+            timeout=15,
+        )
+        body = _json(resp)
+        access, refresh_token = body.get("access_token"), body.get("refresh_token")
     if not access:
         raise AuthError(
             "The refresh answer held no access token; sign in again with `flowscribe auth login`."

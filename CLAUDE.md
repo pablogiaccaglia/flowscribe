@@ -7,7 +7,8 @@ flowscribe is a public repository, so anyone can read whatever is committed to i
 - Never print, log, commit or paste a token. The tests use fake tokens such as `test-token` instead.
 - flowscribe reads Wispr's sign-in client ID and the legacy backend key from the installed app at run time
   (`src/flowscribe/auth/app_constants.py`). Never write their values into the repository.
-- Code extracted from the app is kept in `~/Library/Caches/flowscribe/` and never in the repository.
+- The extractor reads the app's archive in place and writes none of the app's code to disk. Never copy the
+  app's code into the repository; commit only what the extractor derives (schema, inventory, tables).
 - Never commit audio, transcripts, dictation history or anything read from the user's Wispr account.
   The tests synthesise their audio with `say` each time they run.
 - Before every push, run `uv run python tools/check_tree.py`. The script rejects any token, key, audio
@@ -18,12 +19,17 @@ flowscribe is a public repository, so anyone can read whatever is committed to i
 - Live write tests only create, change and delete objects whose name starts with `flowscribe-test-`, so they leave everything else in the account untouched.
 - Never refresh the desktop app's own token: WorkOS rotates refresh tokens, so an outside refresh would sign
   the app out. flowscribe refreshes only its own, separate session.
-- Calls that spend money, change the account's plan, erase data or leave an enterprise run only when given `confirm=True`, and the
-  MCP server does not expose them at all.
+- Calls that spend money, change the account's plan, use referral, promo or trial codes, erase data, delete
+  the account, or act on an enterprise or a team run only with `confirm=True`, and the MCP server does not
+  expose them. The `GUARDED` pattern in `tools/extract/gen_api.py` decides this for generated methods, and
+  `tests/test_review_fixes.py` checks it.
 - The `sandbox-user/*` endpoints and the staff-only endpoints are documented, but flowscribe never implements them.
 
 ## Done means
 
 - The test suite (`uv run pytest -q`) and the linter (`uv run ruff check src tests tools`) both pass.
+- Generated files are regenerated, never edited: after the inventory or the probe data change, run
+  `uv run python -m tools.extract.gen_api` and `uv run python -m tools.extract.gen_reference`;
+  `tests/test_generated_up_to_date.py` fails otherwise.
 - No unit test reaches the network. Tests that call the live service are marked `live` or `live_write`, and they run only when someone asks for them.
 - Every endpoint you touched has a reference page that says what was observed on the live service and which app version it was observed on.

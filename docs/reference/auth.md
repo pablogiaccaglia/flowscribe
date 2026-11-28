@@ -42,6 +42,13 @@ A session made this way was checked live on 28 Nov 2026. It had its own WorkOS s
 `{"refresh_token": <token>}`, with the project's public key in the `apikey` header. The project URL and the key ship inside the app. flowscribe reads both from the installed app instead of keeping its own copy
 (`src/flowscribe/auth/app_constants.py`).
 
+Because every refresh replaces the refresh token, two programs that share one session must not both refresh
+it from the same old copy: the second would send a token that is already spent. flowscribe's processes (a
+command, the MCP server) share `~/.config/flowscribe/session.json`, so flowscribe refreshes under an exclusive
+lock on that folder and first reads the session again from disk. If another process has already refreshed
+it, flowscribe uses that newer session instead of refreshing a second time
+(`src/flowscribe/auth/__init__.py`).
+
 The app also has a path for migrating a Supabase session to a WorkOS session, made of `POST /api/v1/auth/sessions/migrate`
 and the `x-wispr-migration-attempt-id` header. The live checks on this page did not try that path.
 

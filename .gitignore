@@ -15,7 +15,7 @@ session.json
 .env.*
 config.local.json
 
-# Wispr's app code extracted for analysis (the extractor writes to ~/Library/Caches/flowscribe)
+# Wispr's app code must never be committed (the extractor reads the archive in place; these catch copies)
 app-extract/
 *.asar
 asar-unpacked/
