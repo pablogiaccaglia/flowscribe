@@ -26,3 +26,11 @@ class ProtocolError(FlowError):
 
 class ConfirmationRequired(FlowError):
     """A call that spends money, changes the plan or erases data was made without `confirm=True`."""
+
+
+class NotFound(FlowError):
+    """The object does not exist, or the account cannot see it."""
+
+
+class Conflict(FlowError):
+    """The server refused a write because the object changed meanwhile (HTTP 409)."""

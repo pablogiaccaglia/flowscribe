@@ -83,10 +83,10 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 
 | # | Step | State | Evidence |
 |---|---|---|---|
-| 4.1 | gRPC stream client and a fake gRPC server for tests | todo | |
-| 4.2 | REST client: headers, hosts, error mapping; httpx MockTransport fakes | todo | |
-| 4.3 | SSE reader for `*/stream` endpoints | todo | |
-| 4.4 | Websocket client and fake | todo | |
+| 4.1 | gRPC stream client and a fake gRPC server for tests | done | `transport/grpc.py`; fake server tests; live 28 Nov: synthetic clip transcribed via the generated schema |
+| 4.2 | REST client: headers, hosts, error mapping; httpx MockTransport fakes | done | `transport/rest.py`; header, retry and error tests; live `GET /api/v1/user/profile` 200 |
+| 4.3 | SSE reader for `*/stream` endpoints | done | `parse_sse`, `stream_result`; unit tests; first live use in phase 6 (transform stream) |
+| 4.4 | Websocket client and fake | done | `transport/sockets.py`; local websocket test checks the `access_token, <token>` subprotocol; first live use in phase 10 |
 
 ### Phase 5: dictation
 
@@ -189,8 +189,10 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
 - **App version moves.** The app updated itself from 1.6.1631 to 1.6.1655 on 28 Nov during the work; the
   extractor reads whatever is installed, and `uv run python -m tools.extract --check` shows when the committed
   schema is stale.
-- **Unary `Transcribe`.** The service also has a unary `Transcribe(Request) returns (Response)`. It may avoid the
-  stream's commit deadline for long files; test it in phase 5.
+- **Unary `Transcribe` is switched off.** The schema defines it, but the server answers `UNIMPLEMENTED: only
+  transcribe_stream is supported` (live, 28 Nov). Long files stay on the chunked stream.
+- **The model varies per request.** A synthetic clip on 28 Nov came back with `transcript_origin: external`,
+  where the history dictations gave `canto_2.0`. The client cannot choose.
 - **REST conventions.** Base URL `https://api.wisprflow.ai` (production; the app maps "staging" to
   `api-east.wisprflow.ai` and "local" to `127.0.0.1:8000`). Headers: `Content-Type: application/json`,
   `Authorization: <access token>` with no `Bearer` prefix (the gRPC stream does use `Bearer`), and
