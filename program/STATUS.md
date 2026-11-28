@@ -99,7 +99,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 | 5.1 | File transcription: chunking at pauses, heartbeat coverage, retries | done | `dictation.py`, `audio.py`; fake-server tests; live English and Italian clips pass |
 | 5.2 | Live sessions from microphone or PCM source | doing | `LiveSession` tested on the fake; `flowscribe dictate` (mic extra) written; not yet run with a real microphone (needs a person speaking) |
 | 5.3 | Context, dictionary, replacements, snippets, styles, languages, raw or formatted | done | Settings read from the API (`account/settings.py`); language table generated (105 codes); raw mode live-checked |
-| 5.4 | Opus encoding, if the server accepts it from Python | todo | |
+| 5.4 | Opus encoding, if the server accepts it from Python | dropped | Decision (Claude, 28 Nov): PCM works and is verified; Opus would only save upload bandwidth and needs a native Opus library. Revisit if uploads become the bottleneck |
 | 5.5 | Regression: app-history comparison stays at or above 0.93 on the ten reference dictations | done | 28 Nov, 10 latest dictations: raw 0.981, final 0.967 (worst 0.926), with API settings and the flowscribe identity |
 
 ### Phase 6: text services
@@ -273,7 +273,10 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
 - **Free-form transform returns no steps.** `POST /api/v1/transform/apply/dynamic/stream` with one editable
   block and a `user_prompt` validated and answered `{steps: []}` twice (with and without `source`). Unknown
   cause; candidates: an account feature flag, a block format only the scratchpad uses, or a field the app adds
-  from its scratchpad state. Next step: read the scratchpad's caller of `applyTransformDynamic` in phase 7.
+  from its scratchpad state. The payload is built in the renderer (it arrives over IPC); the renderer reads
+  answers as `chat`/`new_tab` steps (text) and `rewrite`/`replace` steps (documents), which does not explain
+  the empty answer. Next step: capture one request from the app itself (for example with Electron's remote
+  debugging port, if the packaged app allows it).
 - **`/llm/asr` length limit.** Tested on a 4 s clip only; test 1, 5 and 20 minutes before offering it as a
   file route.
 
