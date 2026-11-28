@@ -291,10 +291,11 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   refused handshakes and reconnects after 60 s of silence; `--yes` is refused on unguarded calls; synced
   pages are deduplicated; presigned links stay out of error messages; the read probe no longer records
   server messages; `tools/check_tree.py` also refuses the account's email, name and user UUID.
-- **Already public in git history (low risk, Claude's judgement):** one real meeting id in an earlier README
-  example, the company name used as a test word, and the name of the meeting used for the end-to-end check.
-  None gives access to anything without the account's sign-in. Rewriting public history would need a force
-  push, so it is left to Pablo.
+- **History rewritten (28 Nov, Pablo's decision).** Three small private values that early commits contained
+  were replaced throughout the history with `git filter-repo`, and `main` and `v0.1.0` were force-pushed; the
+  newest content was unchanged. A fresh clone contains none of them. GitHub still serves the replaced commits
+  by their full ids until its garbage collection runs. A backup of the old history is kept outside the
+  repository, at `~/Desktop/flowscribe-history-backup-2026-11-28.bundle`, and must never be pushed.
 
 ## Open questions
 
