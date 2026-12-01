@@ -80,7 +80,6 @@ CHECKS = {
     "POST /llm/voice_profile": "not called: builds and stores a new voice profile, with no way back",
     "POST /api/v1/learned-preferences/generate": "not called: regenerates the learned preferences, with no way back",
     "POST /api/v1/calendar/resync": "not called: re-imports the calendar",
-    "PATCH /api/v1/calendar/events/{id}/notetaker-controls": "not called: needs a calendar event",
     "POST /api/v1/attribution/paywall-viewed": "not called: records a marketing event",
     "POST /api/v1/data-export": "not called: starts an export of all account data",
     "POST /api/v1/data-export/cancel": "not called: there is no export to cancel",

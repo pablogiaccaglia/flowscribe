@@ -3,7 +3,7 @@
 Start with `Flow()`; see the README for the services it gathers.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from flowscribe.client import Flow  # noqa: E402
 from flowscribe.dictation import DictationOptions, TextContext  # noqa: E402

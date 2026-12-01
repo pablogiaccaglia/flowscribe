@@ -121,7 +121,7 @@ function's name.
 
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
-| PATCH | `/api/v1/calendar/events/{id}/notetaker-controls` | `setEventNotetakerControls` |  |  | not called: needs a calendar event |  |
+| PATCH | `/api/v1/calendar/events/{id}/notetaker-controls` | `setEventNotetakerControls` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/calendar/events/{id}/notetaker-policy` | `getNotetakerDomainPolicy` |  |  |  |  |
 | POST | `/api/v1/calendar/notetaker-notices` | `getNotetakerDomainPolicy` | `externalIds`, `trigger` |  | not called (guarded) | guarded |
 | GET | `/api/v1/folders` | `listFolders` |  |  | 200 |  |
@@ -358,7 +358,7 @@ websocket clients and streamed calls. The last column names where flowscribe rea
 | `/api/v1/enterprise/seat-requests` | `getMyDepartmentId` | `flow.account.request_full_seat` (guarded), `flow.account.seat_request_status` |
 | `/api/v1/internal/labs/extensions` | `Jc` | not implemented (staff only) |
 | `/api/v1/internal/labs/extensions/token` | `connection` | not implemented (staff only) |
-| `/api/v1/meetings/shared/{id}/summary-language` | `summaryLanguageCall` | `flow.meetings.summary_language`, `flow.meetings.set_summary_language` |
+| `/api/v1/meetings/shared/{id}/summary-language` | `summaryLanguageCall` | `flow.meetings.summary_language`, `flow.meetings.set_summary_language` (guarded) |
 | `/api/v1/meetings/{id}/audio-uploads/{id}` | `n` | `flow.meetings.upload` with `multipart=True` |
 | `/api/v1/meetings/{id}/live-transcript/upload-url` | `getLiveTranscriptUploadUrl` | `flow.meetings.live_transcript_upload_url` |
 | `/api/v1/meetings/{id}/refine/canary-diagnostics` | `getMeetingRefineCanaryDiagnostics` | `flow.meetings.refine_diagnostics` |

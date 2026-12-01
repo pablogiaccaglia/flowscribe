@@ -123,7 +123,9 @@ def test_summary_language_and_upload_links(tmp_path: Path) -> None:
     with rest(tmp_path, rec) as client:
         meetings = Meetings(client, Endpoints(client))
         meetings.summary_language("m1")
-        meetings.set_summary_language("it", share_slug="abc")
+        with pytest.raises(ConfirmationRequired):
+            meetings.set_summary_language("it", share_slug="abc")
+        meetings.set_summary_language("it", share_slug="abc", confirm=True)
         meetings.live_transcript_upload_url("m1", 120)
         with pytest.raises(ValueError):
             meetings.summary_language()

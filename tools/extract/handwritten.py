@@ -15,7 +15,7 @@ BY_PATH = {
     "/api/v1/enterprise/seat-requests": "`flow.account.request_full_seat` (guarded), `flow.account.seat_request_status`",
     "/api/v1/internal/labs/extensions": "not implemented (staff only)",
     "/api/v1/internal/labs/extensions/token": "not implemented (staff only)",
-    "/api/v1/meetings/shared/{id}/summary-language": "`flow.meetings.summary_language`, `flow.meetings.set_summary_language`",
+    "/api/v1/meetings/shared/{id}/summary-language": "`flow.meetings.summary_language`, `flow.meetings.set_summary_language` (guarded)",
     "/api/v1/meetings/{id}/summary-language": "`flow.meetings.summary_language`, `flow.meetings.set_summary_language`",
     "/api/v1/meetings/{id}/audio-uploads/{id}": "`flow.meetings.upload` with `multipart=True`",
     "/api/v1/meetings/{id}/live-transcript/upload-url": "`flow.meetings.live_transcript_upload_url`",

@@ -78,11 +78,14 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", "/api/v1/calendar/events/batch", query={"ids": ids}, auth=True)
 
-    def set_event_notetaker_controls(self, event_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`PATCH /api/v1/calendar/events/{id}/notetaker-controls`
+    def set_event_notetaker_controls(
+        self, event_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`PATCH /api/v1/calendar/events/{id}/notetaker-controls` (guarded)
 
         App function: setEventNotetakerControls.
         """
+        self._require_confirm(confirm, "PATCH /api/v1/calendar/events/{id}/notetaker-controls")
         return self._call(
             "PATCH",
             f"/api/v1/calendar/events/{event_id}/notetaker-controls",

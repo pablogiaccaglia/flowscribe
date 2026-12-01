@@ -6,8 +6,8 @@ its progress, the decisions and the open questions live. Resume any session from
 
 ## Where things stand (1 Dec 2026)
 
-flowscribe 0.1.0 is released (https://github.com/pablogiaccaglia/flowscribe/releases/tag/v0.1.0), and every
-phase is done. Phase 15 closed the four items left after the release:
+flowscribe 0.2.0 is released (https://github.com/pablogiaccaglia/flowscribe/releases/tag/v0.2.0; 0.1.0 came out
+on 28 Nov), and every phase is done. Phase 15 closed the four items left after the release:
 
 - **5.2.** `flowscribe dictate` works from a real microphone: Pablo's run gave 0.933 word similarity to the
   sentence he read (step 15.1).
@@ -39,6 +39,8 @@ checks passed.
 | Auth | Read the desktop app's token, plus flowscribe's own login and refresh in a separate session | Pablo, 28 Nov |
 | Write tests | On Pablo's account, only `flowscribe-test-*` objects, deleted afterwards | Pablo, 28 Nov |
 | Voice actions | Keep `flowscribe voice-action` and `flow.voice_action`; the live check runs only with `-m live_voice`, because the app keeps the feature behind a flag that is off for the account | Pablo, 1 Dec |
+| Possible reach to others | `set_event_notetaker_controls` and `set_summary_language` on a shared note are guarded, because they may reach other people | Pablo, 1 Dec (second audit) |
+| Release 0.2.0 | Cut after the second audit: version bump, tag `v0.2.0`, GitHub release | Pablo, 1 Dec (second audit) |
 | Account-wide writes | Tested by writing back, unchanged, a value just read (preferences, profile, user context, a contact); uploads are sent empty; calls with no way back are not called | Pablo, 1 Dec |
 | Outward calls | Calls that reach other people or Wispr staff (email, calendar invitations, sharing, folder members and grants, feedback, reports) are guarded and never called live | Pablo, 1 Dec |
 | Install | GitHub only: `uv tool install git+https://github.com/pablogiaccaglia/flowscribe` (PyPI name taken) | Pablo, 28 Nov |
@@ -302,7 +304,7 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   named after the app's functions, one for each absolute path whose placeholders are whole segments. Guarded
   calls (payment, promos, referral, trial, erasure, account deletion, enterprise and team writes, team
   dictionary writes, seat requests, HIPAA agreement, and since 1 Dec the 21 calls that reach other people or
-  Wispr staff) need `confirm=True`; 54 methods in all. The calls made through other
+  Wispr staff, and since the second audit the calendar notetaker controls) need `confirm=True`; 55 methods in all. The calls made through other
   wrappers are hand-written in `src/flowscribe/api/extra.py`, `areas.py`, `text.py` and `dictation.py`, and
   `tools/extract/handwritten.py` maps each to its method for the catalogue.
 - **Default ordering decided (Claude):** CLI and MCP (phase 11) come before writes (phase 8), because they

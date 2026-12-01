@@ -71,7 +71,7 @@ uv tool install git+https://github.com/pablogiaccaglia/flowscribe
 flowscribe --version
 ```
 
-To install one release instead of the latest commit, add its tag: `…/flowscribe@v0.1.0`.
+To install one release instead of the latest commit, add its tag: `…/flowscribe@v0.2.0`.
 
 ## Signing in
 

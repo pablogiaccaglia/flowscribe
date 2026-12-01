@@ -35,6 +35,8 @@ GUARDED = re.compile(
     # members and grants, feedback and reports (Pablo, 1 Dec 2026).
     r"|/automations/(send-email|add-calendar)|/share(/|$)|/members|/grants|/marketing/|/support/"
     r"|/history/report|feedback|/notetaker-notices"
+    # Calls whose reach is unknown but may include other people (Pablo, 1 Dec 2026, second audit).
+    r"|/notetaker-controls"
 )
 
 

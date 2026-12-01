@@ -282,9 +282,20 @@ class Meetings:
         return self.rest.get(self._summary_path(meeting_id, share_slug), supports_name_chips="true")
 
     def set_summary_language(
-        self, language: str, meeting_id: str | None = None, *, share_slug: str | None = None
+        self,
+        language: str,
+        meeting_id: str | None = None,
+        *,
+        share_slug: str | None = None,
+        confirm: bool = False,
     ) -> Any:
-        """Ask for the summary in another language (`PUT …/summary-language {language}`)."""
+        """Ask for the summary in another language (`PUT …/summary-language {language}`).
+
+        On a shared note (`share_slug`) the change may reach the note's owner and recipients, so it needs
+        `confirm=True` (Pablo, 1 Dec 2026). Never called live.
+        """
+        if share_slug:
+            self.api._require_confirm(confirm, f"PUT /api/v1/meetings/shared/{share_slug}/summary-language")
         return self.rest.request(
             "PUT",
             self._summary_path(meeting_id, share_slug),
