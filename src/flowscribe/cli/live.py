@@ -1,4 +1,5 @@
-"""`flowscribe dictate`: dictate from the microphone, streaming the audio while it is recorded.
+"""`flowscribe dictate` (dictate from the microphone, streaming the audio while it is recorded) and
+`flowscribe voice-action` (ask the realtime voice-actions assistant).
 
 Needs the optional `mic` extra (`uv tool install 'flowscribe[mic] @ git+…'`), which brings sounddevice. The
 audio is captured as 16 kHz mono 16-bit PCM, the format the dictation stream takes, and sent through a live
@@ -15,6 +16,7 @@ import argparse
 import array
 import sys
 import threading
+from pathlib import Path
 
 from flowscribe.auth import Credentials
 from flowscribe.dictation import Dictation, DictationOptions, LiveSession
@@ -99,6 +101,24 @@ def dictate(args: argparse.Namespace) -> int:
     return 0
 
 
+def voice_action(args: argparse.Namespace) -> int:
+    from flowscribe.voice_actions import ask
+
+    if (args.text is None) == (args.audio is None):
+        print("error: give a question, or --audio FILE", file=sys.stderr)
+        return 2
+    try:
+        answer = ask(Credentials(args.source), text=args.text, audio_path=args.audio)
+    except FlowError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"({answer.provider} {answer.model})", file=sys.stderr)
+    if answer.transcript:
+        print(f"heard: {answer.transcript}", file=sys.stderr)
+    print(answer.text)
+    return 0
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("dictate", help="dictate from the microphone (needs the `mic` extra)")
     p.add_argument(
@@ -109,3 +129,9 @@ def register(sub: argparse._SubParsersAction) -> None:
         "--seconds", type=float, help="stop after this many seconds (default: Enter, or the 240 s limit)"
     )
     p.set_defaults(func=dictate)
+    p = sub.add_parser(
+        "voice-action", help="ask the realtime voice-actions assistant, typed or from an audio file"
+    )
+    p.add_argument("text", nargs="?", help="the question or request")
+    p.add_argument("--audio", type=Path, metavar="FILE", help="ask with a recording")
+    p.set_defaults(func=voice_action)

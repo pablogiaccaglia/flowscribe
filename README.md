@@ -33,12 +33,15 @@ flowscribe's knowledge of the protocol comes from the desktop app itself, versio
 | Transcribe a short clip in one call | `flowscribe transcribe --http FILE` | `flow.dictation.transcribe_http()` | (not exposed) |
 | Rewrite text with Polish | `flowscribe polish TEXT` | `flow.text.polish()` | `flow_polish` |
 | Apply an instruction ("make it formal") | `flowscribe command INSTR TEXT` | `flow.text.command()` | `flow_command` |
+| Free-form edit, answer or new document | | `flow.text.transform(instr, text, tools=[...])` | (not exposed) |
 | Free instruction (translate, summarise) | `flowscribe instruct INSTR [TEXT]` | `flow.text.instruct()` | `flow_instruct` |
-| Dictate from the microphone | `flowscribe dictate` (needs the `mic` extra) | `flow.dictation.live()` | (not exposed) |
+| Dictate from the microphone | `flowscribe dictate [--seconds N]` (needs the `mic` extra) | `flow.dictation.live()` | (not exposed) |
+| Ask the realtime voice assistant | `flowscribe voice-action TEXT` / `--audio FILE` | `flow.voice_action()` | (not exposed) |
 | List meetings, read a transcript | `flowscribe meetings list` / `show ID` | `flow.meetings` | `flow_meetings_list`, `flow_meeting_transcript` |
 | Upload a recording as a meeting | `flowscribe meetings upload FILE` | `flow.meetings.upload()` | `flow_transcribe_file(speakers=true)` |
 | Read or change the dictionary | `flowscribe dictionary list` / `add` / `remove` | `flow.dictionary` | `flow_dictionary_list`, `flow_dictionary_add` |
 | Read notes | (via `flowscribe api`) | `flow.notes.list()` | `flow_notes_list` |
+| Create or delete notes and todos | | `flow.notes.create()`, `flow.todos.create()`, `delete()` | (not exposed) |
 | Follow account changes live | `flowscribe events` | `flow.events()` | (not exposed) |
 | Read Wispr Memory | `flowscribe memory tree` / `file` / `grep` | `flow.memory` | (not exposed) |
 | Meeting imports from Zoom or Fireflies | `flowscribe imports zoom status` / `catalog` | `flow.imports("zoom")` | (not exposed) |

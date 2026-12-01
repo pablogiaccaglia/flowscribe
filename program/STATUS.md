@@ -12,7 +12,7 @@ are done apart from the items below, each recorded in its step row:
 - **5.2.** `flowscribe dictate` still needs one run with a real microphone and a person speaking.
 - **6.3 (closed 1 Dec).** The free-form transform needs `allowed_tools`; with it, it works (phase 15).
 - **8.1 (closed 1 Dec).** Every unguarded write call is either live-tested or recorded as not called with a reason (step 15.3).
-- **10.2.** The realtime voice-actions socket and the meeting evidence socket are not exercised.
+- **10.2 (closed 1 Dec).** Voice actions work and have a client; the meeting socket is switched off on the server for this account (`not_enabled`), step 15.4.
 - **Quota and deleted meetings.** After seven test meetings were uploaded and deleted on 28 Nov, the weekly
   quota still showed `counted: 0`; deleted meetings appear not to count.
 - **Phase 14 (done 28 Nov).** Every call the app makes outside its API client now has a flowscribe method;
@@ -210,7 +210,7 @@ them "not observed" with the reason.
 | 15.1 | Microphone dictation with a person speaking | doing | `dictate` fixed first: end of input no longer stops the recording, `--seconds` added, the input device is named, and a silent recording fails with the Microphone permission message (`tests/test_dictate_cli.py`); waiting for Pablo's run |
 | 15.2 | Free-form transform returns no steps | done | The scratchpad sends `allowed_tools: ["rewrite"]`; without it the answer is `{steps: []}`. Live 1 Dec: `rewrite`, `replace`, `chat`, `new_tab` answered, `append` gave "Transform did not return a tool result", unknown tools get 422. `text.transform(tools=...)`, live check `test_free_form_transform` |
 | 15.3 | Unguarded write methods: classify all 104, live-test the safe ones | done | 21 outward calls guarded (Pablo), leaving 83; each has a line in `tools/extract/write_checks.py`, shown in the catalogue's Live column, checked by `tests/test_write_checks.py`. New live write tests: skills, notes, todos, folder membership, speaker reassignment, chips, preferences and profile written back, empty uploads; 8 pass, nothing left, other objects unchanged. Model calls checked live (`test_calls_that_compute_and_store_nothing`). Not called, with reasons: calls with no way back, no delete, or a provider not connected. The empty-body probe of `PUT user/profile` was accepted (204) and changed nothing (checked) |
-| 15.4 | Realtime voice-actions and meeting sockets: check what enables them, exercise what the account allows | todo | |
+| 15.4 | Realtime voice-actions and meeting sockets: check what enables them, exercise what the account allows | done | Voice actions: the account's `instruct-mode-experiment` flag is off, yet the server accepted sessions (`gpt-realtime-2`, openai); a typed and a spoken question answered with `text.final` + `done`; no tools offered. New `flowscribe.voice_actions`, `flow.voice_action`, `flowscribe voice-action`, unit tests against a local server, live check. Meeting socket: handshake accepted, `resume` closed with 1008 `not_enabled` for a test meeting, so not observable on this account |
 | 15.5 | Docs, status, commit and push | todo | |
 
 ## Protocol facts established

@@ -33,9 +33,14 @@ def _ffmpeg() -> str:
 
 
 def decode_pcm(
-    path: str | Path, start: float | None = None, duration: float | None = None, *, allow_empty: bool = False
+    path: str | Path,
+    start: float | None = None,
+    duration: float | None = None,
+    *,
+    allow_empty: bool = False,
+    sample_rate: int = SAMPLE_RATE,
 ) -> bytes:
-    """Decode any audio or video file to 16 kHz mono 16-bit little-endian PCM.
+    """Decode any audio or video file to mono 16-bit little-endian PCM, at 16 kHz unless `sample_rate` says.
 
     `start` and `duration` (seconds) decode only that stretch, so a long recording never has to sit in
     memory at once (an hour of PCM is about 115 MB).
@@ -55,7 +60,7 @@ def decode_pcm(
         "-ac",
         "1",
         "-ar",
-        str(SAMPLE_RATE),
+        str(sample_rate),
         "-f",
         "s16le",
         "-",

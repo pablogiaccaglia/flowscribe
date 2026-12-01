@@ -370,12 +370,12 @@ websocket clients and streamed calls. The last column names where flowscribe rea
 | `/api/v1/notetaker-chats/{chat_id}/messages` | `getNotetakerChatMessages` | `flow.api.get_notetaker_chat_messages` |
 | `/api/v1/support/usage-data-erasure/self` | `cancelDataExport` | `flow.account.erase_usage_data` (guarded), `flow.account.usage_data_erasure_status` |
 | `/api/v1/sync/ws` | `dt` | `flow.events` |
-| `/api/v1/sync/ws/meeting` | `connectWithToken` | documented only (used while recording; see sockets.md) |
+| `/api/v1/sync/ws/meeting` | `connectWithToken` | not reached: the server closes it with `not_enabled` for the account tested (1 Dec; sockets.md) |
 | `/api/v1/transform/apply/dynamic/stream` | `applyTransformDynamicStream` | `flow.text.transform` |
 | `/api/v1/transform/apply/stream` | `applyTransformStream` | `flow.text.apply_suggestion_stream` |
 | `/api/v1/user/claim_trial_extension` | `claimTrialExtension` | `flow.account.claim_trial_extension` (guarded) |
 | `/api/v1/user/onboarding_complete` | `completeOnboarding` | `flow.account.complete_onboarding` (guarded) |
-| `/api/v1/voice-actions/realtime` | `p` | documented only (see sockets.md) |
+| `/api/v1/voice-actions/realtime` | `p` | `flow.voice_action` |
 | `/api/v1/wispr-memory` |  | `flow.memory` |
 | `/llm/dictation` | `C` | `flow.dictation.transcribe_http` |
 

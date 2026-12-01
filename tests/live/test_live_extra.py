@@ -113,3 +113,8 @@ def test_calls_that_compute_and_store_nothing(flow: Flow, tmp_path: Path) -> Non
     assert "content" in api.extract_proper_nouns_from_screen_capture(
         image=base64.b64encode(png.read_bytes()).decode()
     )
+
+
+def test_voice_action_by_text(flow: Flow) -> None:
+    answer = flow.voice_action(text="What is two plus two? Answer with a digit.")
+    assert "4" in answer.text and answer.model and "done" in answer.frames

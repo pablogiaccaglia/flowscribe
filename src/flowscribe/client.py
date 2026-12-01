@@ -88,6 +88,12 @@ class Flow:
 
         return MeetingImports(self.rest, provider)
 
+    def voice_action(self, *, text: str | None = None, audio_path=None, **options):
+        """Ask the realtime voice-actions assistant by text or audio file (`flowscribe.voice_actions`)."""
+        from flowscribe.voice_actions import ask
+
+        return ask(self.credentials, text=text, audio_path=audio_path, **options)
+
     def events(self, *, since: int | None = None, include_heartbeats: bool = False):
         """Account change events as an async iterator (see `flowscribe.events`)."""
         from flowscribe.events import account_events
