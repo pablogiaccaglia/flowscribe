@@ -400,3 +400,4 @@ None yet.
 - 1 Dec 2026: phase 15 opened for the four open items; the free-form transform fixed (`allowed_tools`).
 - 1 Dec 2026: phase 15 closed: dictation from the microphone confirmed by Pablo, writes recorded, voice-actions client added, meeting socket off for the account.
 - 1 Dec 2026: second audit (`program/AUDIT-2026-12-01.md`): 9 findings of its own and 17 from an independent review fixed, read probe rerun, two questions for Pablo.
+- 1 Dec 2026: 0.2.0 released (tag `v0.2.0`), after the second audit; `set_event_notetaker_controls` and the shared-note summary language guarded.
