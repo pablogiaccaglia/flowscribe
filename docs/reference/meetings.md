@@ -59,7 +59,9 @@ Live on 28 Nov 2026, a two-voice test recording uploaded this way came back with
   pending_until, body}`, and `PUT` with `{language}` asks for the summary in another language. A shared
   note has the same calls under `/api/v1/meetings/shared/{slug}/summary-language`. On 28 Nov 2026 the server
   answered "Summary language isn't available for this meeting" (HTTP 404) for every meeting tried, including
-  a fresh test meeting, so when the option applies is not known.
+  a fresh test meeting, so when the option applies is not known. Changing a shared note's language may
+  reach the note's owner and recipients, so in flowscribe `set_summary_language(share_slug=...)` needs
+  `confirm=True`.
 - **Upload links.** While recording, the app uploads its own live transcript and its speaker observations
   as NDJSON files. `POST meetings/{id}/live-transcript/upload-url` and `…/speaker-observations/upload-url`,
   with `{content_type: "application/x-ndjson", size_bytes}`, return the upload target. Both answered on a

@@ -286,3 +286,16 @@ def test_send_report_is_a_multipart_form_with_or_without_audio(tmp_path: Path) -
         assert request.headers["content-type"].startswith("multipart/form-data")
         assert b'name="purpose"' in request.content
     assert b'filename="a.ogg"' in rec.requests[1].content
+
+
+def test_a_truncated_web_token_in_an_error_is_scrubbed() -> None:
+    from flowscribe.dictation import _without_token
+    from flowscribe.errors import FlowError
+
+    jwt = "eyJhbGciOiJSUzI1NiJ9." + "eyJzdWIiOiJ1In0" * 40 + ".c2lnbmF0dXJl"  # longer than any message cut
+    cut = jwt[:200]  # what a 300-character error message would keep of it
+    exc = FlowError(
+        f"POST /llm/dictation: HTTP 422 ([{{'input': {{'access_token': '{cut}"[:300], detail={"t": cut}
+    )
+    clean = _without_token(exc, "another-token")
+    assert "eyJ" not in str(clean) and "eyJ" not in str(clean.detail) and "<token>" in str(clean)
