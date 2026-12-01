@@ -8,6 +8,7 @@ method's docstring says what was observed live on 28 Nov 2026.
 from __future__ import annotations
 
 import base64
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -58,13 +59,22 @@ class Suggestion:
     raw: dict
 
 
+# The tools the free-form transform accepts in `allowed_tools` (from the server's validation, 1 Dec 2026).
+TRANSFORM_TOOLS = ("chat", "append", "rewrite", "replace", "new_tab")
+
+
 @dataclass
 class TransformResult:
-    """`documents` maps each editable block's name to its new text, from the `rewrite` steps."""
+    """What a transform returned.
+
+    `documents` maps each editable block's name to its new text, from `rewrite` steps and from `replace` edits
+    applied to the input. `messages` holds the text of `chat` and `new_tab` steps, and `steps` the raw steps.
+    """
 
     documents: dict[str, str]
     steps: list[dict]
     suggestions: list[dict] | None = None
+    messages: list[str] = field(default_factory=list)
 
 
 def content_blocks(text: str | dict[str, str], description: str = "Text to transform") -> list[dict]:
@@ -73,14 +83,22 @@ def content_blocks(text: str | dict[str, str], description: str = "Text to trans
     return [{"name": name, "description": description, "content": body} for name, body in items.items()]
 
 
-def _documents(result: dict) -> TransformResult:
+def _documents(result: dict, original: dict[str, str] | None = None) -> TransformResult:
     steps = result.get("steps") or []
     docs: dict[str, str] = {}
+    messages: list[str] = []
     for step in steps:
         for doc in step.get("documents") or []:
             if doc.get("name") is not None:
                 docs[doc["name"]] = doc.get("text", "")
-    return TransformResult(docs, steps, result.get("suggestions"))
+        for edit in step.get("edits") or []:  # `replace` steps: exact substitutions in a named block
+            name = edit.get("name")
+            current = docs.get(name, (original or {}).get(name))
+            if current is not None and edit.get("old_string") in current:
+                docs[name] = current.replace(edit["old_string"], edit.get("new_string", ""), 1)
+        if step.get("kind") in ("chat", "new_tab") and step.get("text"):
+            messages.append(step["text"])
+    return TransformResult(docs, steps, result.get("suggestions"), messages)
 
 
 class TextTools:
@@ -263,23 +281,31 @@ class TextTools:
         text: str | dict[str, str],
         *,
         read_only: str | dict[str, str] | None = None,
-        source: str | None = None,
+        tools: Sequence[str] = ("rewrite",),
+        source: str | None = "scratchpad_chat",
     ) -> TransformResult:
         """Free-form transform (`POST /api/v1/transform/apply/dynamic/stream`, server-sent events).
 
-        Live 28 Nov: the request validated and the stream answered, but with no steps; what makes the server
-        act is not yet known (see program/STATUS.md).
+        `tools` lists what the model may do (`TRANSFORM_TOOLS`): `rewrite` returns new text for a block,
+        `replace` exact edits, `chat` an answer and `new_tab` a new document. The server returns no steps
+        when the list is empty. Live 1 Dec 2026: `rewrite`, `replace`, `chat` and `new_tab` each answered;
+        `append` answered "Transform did not return a tool result".
         """
+        unknown = [t for t in tools if t not in TRANSFORM_TOOLS]
+        if not tools or unknown:
+            raise ValueError(f"tools must be a non-empty subset of {TRANSFORM_TOOLS}, got {list(tools)}")
+        blocks = {"draft": text} if isinstance(text, str) else dict(text)
         body: dict[str, Any] = {
             "content": {
-                "editable": content_blocks(text),
+                "editable": content_blocks(blocks),
                 "read_only": content_blocks(read_only, "Context") if read_only else [],
             },
             "trajectory": [{"kind": "user_prompt", "message": instruction}],
+            "allowed_tools": list(tools),
         }
         if source:
             body["source"] = source
-        return _documents(self.rest.stream_result("/api/v1/transform/apply/dynamic/stream", body))
+        return _documents(self.rest.stream_result("/api/v1/transform/apply/dynamic/stream", body), blocks)
 
     def apply_suggestion_stream(
         self,

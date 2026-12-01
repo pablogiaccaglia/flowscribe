@@ -17,10 +17,12 @@ In the **Use** column, *guarded* calls need `confirm=True` (or `--yes`); *not im
 listed for completeness only (staff-only, test and throwaway-account endpoints). For a path the app computes
 at run time there is no generated method, and the column names the hand-written one instead.
 
-A blank **Live** cell means no live call was made to that endpoint. The probe calls only reads without
-parameters; writes were exercised only where the written pages say so, on `flowscribe-test-*` objects; and
-calls that spend money, change the plan, delete or erase data, or act on an enterprise or a team were not
-called at all. The answers of the calls flowscribe uses are described on the written pages.
+The **Live** column gives, for a read, the status the live read probe received; the probe calls only reads
+without parameters, so a blank cell on a read means it was not called. For a write it says what was done
+on the live service and when: a live write test on a `flowscribe-test-*` object or an account value written
+back unchanged, a call whose answer was recorded, a validation answer only, or why it was not called
+(`tools/extract/write_checks.py`). Guarded calls are never called. The answers of the calls flowscribe uses
+are described on the written pages.
 Paths written `<computed: …>` are built at run time by the app; their meaning is in the app
 function's name.
 
@@ -46,28 +48,28 @@ function's name.
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
 | GET | `/history/context-stats` | `getContextStats` |  |  | 200 |  |
-| POST | `/history/report` | `reportTranscript` | `userEmail`, `transcriptEntityId`, `status`, `asrText`, `formattedText`, `serverFinalizedText`, `pastedText`, `feedback`, `audio`, `logs`, `usedFallbackAsr`, `usedFallbackFormatting`, `architecture`, `region`, `imageData`, `imageName`, `imageType`, `selectedLanguages` |  |  |  |
+| POST | `/history/report` | `reportTranscript` | `userEmail`, `transcriptEntityId`, `status`, `asrText`, `formattedText`, `serverFinalizedText`, `pastedText`, `feedback`, `audio`, `logs`, `usedFallbackAsr`, `usedFallbackFormatting`, `architecture`, `region`, `imageData`, `imageName`, `imageType`, `selectedLanguages` |  | not called (guarded) | guarded |
 | GET | `/history/stats` | `getUserStats` |  |  | 200 |  |
 | GET | `/history/stats/enterprise` | `getEnterpriseUserStats` |  |  | 404 |  |
 | GET | `/history/stats/enterprise/podiums` | `getEnterprisePodiums` |  |  | 404 |  |
 | GET | `/history/stats/enterprise/weekly-ranks` | `getEnterpriseWeeklyRanks` |  |  | 404 |  |
-| POST | `/history/upload` | `uploadHistory` | `history` | `<computed>` |  |  |
-| POST | `/llm/asr` | `transcribeOpenAI` | `audio`, `language`, `prompt` |  |  |  |
-| POST | `/llm/asr_audio_chunks` | `transcribeOpenAIAudioChunks` |  |  |  |  |
-| POST | `/llm/chat` | `chat` |  |  |  |  |
-| POST | `/llm/check_sensibility` | `checkSensibility` | `transcript`, `before_text`, `after_text`, `app_context` |  |  |  |
-| POST | `/llm/classify_intent` | `classifyIntent` |  |  |  |  |
-| POST | `/llm/command_mode` | `commandMode` | `full_text`, `selected_text`, `instruction` |  |  |  |
-| POST | `/llm/command_mode_route` | `commandModeRoute` | `full_text`, `selected_text`, `instruction` |  |  |  |
-| POST | `/llm/completion` | `completion` |  |  |  |  |
-| POST | `/llm/extract_asr_words` | `extractProperNouns` | `textbox_text` |  |  |  |
-| POST | `/llm/extract_edited_words` | `extractEditedWords` | `potential_words`, `candidates`, `source` |  |  |  |
-| POST | `/llm/format_non_english` | `formatNonEnglish` | `app_type`, `content`, `detected_language`, `user_languages` |  |  |  |
-| POST | `/llm/formatting` | `formatEnglish` | `model_name`, `content` |  |  |  |
-| POST | `/llm/instruct_mode` | `instructMode` | `instruction`, `screen_context`, `provider_config`, `user_voice_preference`, `session_history`, `selected_text`, `before_text`, `after_text`, `app_name`, `app_url` |  |  |  |
-| POST | `/llm/ocr` | `extractProperNounsFromScreenCapture` | `image` |  |  |  |
-| POST | `/llm/polish_text` | `polishText` | `selected_text`, `instructions`, `provider_config`, `writing_samples`, `custom_prompt`, `user_voice_preference` |  |  |  |
-| POST | `/llm/voice_profile` | `createVoiceProfile` |  |  |  |  |
+| POST | `/history/upload` | `uploadHistory` | `history` | `<computed>` | live 1 Dec: an empty batch is refused (400); a record would add history that cannot be deleted |  |
+| POST | `/llm/asr` | `transcribeOpenAI` | `audio`, `language`, `prompt` |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/asr_audio_chunks` | `transcribeOpenAIAudioChunks` |  |  | validation only: the fields of `/llm/dictation` (`dictation.transcribe_http`) |  |
+| POST | `/llm/chat` | `chat` |  |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/check_sensibility` | `checkSensibility` | `transcript`, `before_text`, `after_text`, `app_context` |  | live 1 Dec: `{score}` |  |
+| POST | `/llm/classify_intent` | `classifyIntent` |  |  | validation only: needs `config`, `routes`, `context`; the app builds the route list at run time |  |
+| POST | `/llm/command_mode` | `commandMode` | `full_text`, `selected_text`, `instruction` |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/command_mode_route` | `commandModeRoute` | `full_text`, `selected_text`, `instruction` |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/completion` | `completion` |  |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/extract_asr_words` | `extractProperNouns` | `textbox_text` |  | live 1 Dec: `{content}` |  |
+| POST | `/llm/extract_edited_words` | `extractEditedWords` | `potential_words`, `candidates`, `source` |  | live 1 Dec: `{words, accepted_candidates}`; `source` is `user_edits`, `meeting_summary` or `meeting_transcript` |  |
+| POST | `/llm/format_non_english` | `formatNonEnglish` | `app_type`, `content`, `detected_language`, `user_languages` |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/formatting` | `formatEnglish` | `model_name`, `content` |  | live 28 Nov: HTTP 500 (text-services.md) |  |
+| POST | `/llm/instruct_mode` | `instructMode` | `instruction`, `screen_context`, `provider_config`, `user_voice_preference`, `session_history`, `selected_text`, `before_text`, `after_text`, `app_name`, `app_url` |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/ocr` | `extractProperNounsFromScreenCapture` | `image` |  | live 1 Dec: `{content}` from a PNG |  |
+| POST | `/llm/polish_text` | `polishText` | `selected_text`, `instructions`, `provider_config`, `writing_samples`, `custom_prompt`, `user_voice_preference` |  | live 28 Nov (text-services.md) |  |
+| POST | `/llm/voice_profile` | `createVoiceProfile` |  |  | not called: builds and stores a new voice profile, with no way back |  |
 | GET | `/llm/voice_profile/latest` | `fetchLatestVoiceProfile` |  |  | 200 |  |
 | GET | `/llm/voice_profile{id}` | `fetchVoiceProfileWithStatus` |  |  |  | `flow.text.voice_profile` |
 | GET | `/warmup` | `warmup` |  |  | 200 |  |
@@ -78,28 +80,28 @@ function's name.
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/access` | `getAccess` |  |  | 200 |  |
 | GET | `/api/v1/learned-preferences` | `getLearnedPreferences` |  | `source` | 422 |  |
-| POST | `/api/v1/learned-preferences/generate` | `generateLearnedPreferences` |  | `source` |  |  |
+| POST | `/api/v1/learned-preferences/generate` | `generateLearnedPreferences` |  | `source` | not called: regenerates the learned preferences, with no way back |  |
 | GET | `/api/v1/me/active-cost-center` | `getMyDepartmentId` |  |  | 404 |  |
-| POST | `/api/v1/memory/context` | `getMemoryContext` | `context` |  |  |  |
-| DELETE | `/api/v1/support/users` | `deleteAccount` |  |  |  | guarded |
+| POST | `/api/v1/memory/context` | `getMemoryContext` | `context` |  | live 1 Dec: `{prompt_block}`; `context` is an object |  |
+| DELETE | `/api/v1/support/users` | `deleteAccount` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/sync/check` | `checkSync` |  | `<computed>` | 200 |  |
-| DELETE | `/api/v1/user/hipaa-baa` | `revokeHipaaBaa` |  |  |  | guarded |
+| DELETE | `/api/v1/user/hipaa-baa` | `revokeHipaaBaa` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/user/hipaa-baa` | `getHipaaBaaStatus` |  |  | 200 |  |
-| POST | `/api/v1/user/hipaa-baa` | `signHipaaBaa` | `legal_name` |  |  | guarded |
+| POST | `/api/v1/user/hipaa-baa` | `signHipaaBaa` | `legal_name` |  | not called (guarded) | guarded |
 | GET | `/api/v1/user/mcp_connection` | `getMcpConnection` |  |  | 200 |  |
-| POST | `/api/v1/user/onboarding-answers` | `saveOnboardingAnswers` |  |  |  |  |
+| POST | `/api/v1/user/onboarding-answers` | `saveOnboardingAnswers` |  |  | not called: no call reads the answers back |  |
 | GET | `/api/v1/user/preferences` | `getUserPreferences` |  |  | 200 |  |
-| POST | `/api/v1/user/preferences` | `updateUserPreferences` |  |  |  |  |
+| POST | `/api/v1/user/preferences` | `updateUserPreferences` |  |  | live write test, 1 Dec: the preferences written back unchanged |  |
 | GET | `/api/v1/user/profile` | `getUserProfile` |  |  | 200 |  |
-| PUT | `/api/v1/user/profile` | `updateUserProfile` |  |  |  |  |
-| POST | `/api/v1/user/register_device` | `registerDevice` |  |  |  |  |
+| PUT | `/api/v1/user/profile` | `updateUserProfile` |  |  | live write test, 1 Dec: first and last name written back unchanged |  |
+| POST | `/api/v1/user/register_device` | `registerDevice` |  |  | not called: the device list gives only device types, so no registration can be written back |  |
 | GET | `/api/v1/user/registered_devices` | `getRegisteredDevices` |  |  | 200 |  |
 | GET | `/api/v1/user_context` | `getContext` |  |  | 200 |  |
-| PUT | `/api/v1/user_context` | `updateContext` |  |  |  |  |
-| POST | `/api/v1/user_voice_preferences/upload` | `uploadUserVoicePreferences` | `voice_preferences` |  |  |  |
+| PUT | `/api/v1/user_context` | `updateContext` |  |  | live 1 Dec: 404 "User context not found"; the account has none |  |
+| POST | `/api/v1/user_voice_preferences/upload` | `uploadUserVoicePreferences` | `voice_preferences` |  | live write test, 1 Dec: an empty batch, `{ids, num_rows_saved}` |  |
 | GET | `/geo` (no auth) | `getGeoRegion` |  |  |  |  |
-| POST | `/marketing/mic-quiz/email-results` | `sendMicQuizEmail` |  |  |  |  |
-| POST | `/marketing/mic-quiz/email-results-v2` | `sendMicQuizV2Email` |  |  |  |  |
+| POST | `/marketing/mic-quiz/email-results` | `sendMicQuizEmail` |  |  | not called (guarded) | guarded |
+| POST | `/marketing/mic-quiz/email-results-v2` | `sendMicQuizV2Email` |  |  | not called (guarded) | guarded |
 | POST | `<computed: s>` | `completeOnboarding` |  |  |  | `flow.account.complete_onboarding` (guarded) |
 
 ## Dictionary
@@ -107,129 +109,129 @@ function's name.
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/dictionary/personal` | `getUserDictionary` |  |  | 200 |  |
-| POST | `/api/v1/dictionary/personal` | `updateUserDictionary` |  |  |  |  |
-| POST | `/api/v1/dictionary/team` | `addTeamDictionaryWord` | `word`, `replacement`, `replacement_html`, `is_manual`, `frequency_used`, `source`, `is_snippet` |  |  | guarded |
-| POST | `/api/v1/dictionary/team/bulk` | `bulkCreateTeamDictionaryItems` |  |  |  | guarded |
-| POST | `/api/v1/dictionary/team/update` | `deleteTeamDictionaryWord` | `word_id`, `word`, `replacement`, `replacement_html`, `is_snippet` |  |  | guarded |
-| DELETE | `/api/v1/dictionary/team/{id}` | `deleteTeamDictionaryWord` |  |  |  | guarded |
+| POST | `/api/v1/dictionary/personal` | `updateUserDictionary` |  |  | live write test, 28 Nov |  |
+| POST | `/api/v1/dictionary/team` | `addTeamDictionaryWord` | `word`, `replacement`, `replacement_html`, `is_manual`, `frequency_used`, `source`, `is_snippet` |  | not called (guarded) | guarded |
+| POST | `/api/v1/dictionary/team/bulk` | `bulkCreateTeamDictionaryItems` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/dictionary/team/update` | `deleteTeamDictionaryWord` | `word_id`, `word`, `replacement`, `replacement_html`, `is_snippet` |  | not called (guarded) | guarded |
+| DELETE | `/api/v1/dictionary/team/{id}` | `deleteTeamDictionaryWord` |  |  | not called (guarded) | guarded |
 | GET | `<computed: e>` | `getTeamDictionary` |  |  |  | `flow.dictionary.team` |
 
 ## Meetings and the notetaker
 
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
-| PATCH | `/api/v1/calendar/events/{id}/notetaker-controls` | `setEventNotetakerControls` |  |  |  |  |
+| PATCH | `/api/v1/calendar/events/{id}/notetaker-controls` | `setEventNotetakerControls` |  |  | not called: needs a calendar event |  |
 | GET | `/api/v1/calendar/events/{id}/notetaker-policy` | `getNotetakerDomainPolicy` |  |  |  |  |
-| POST | `/api/v1/calendar/notetaker-notices` | `getNotetakerDomainPolicy` | `externalIds`, `trigger` |  |  |  |
+| POST | `/api/v1/calendar/notetaker-notices` | `getNotetakerDomainPolicy` | `externalIds`, `trigger` |  | not called (guarded) | guarded |
 | GET | `/api/v1/folders` | `listFolders` |  |  | 200 |  |
-| POST | `/api/v1/folders` | `createFolder` | `name`, `description` |  |  |  |
+| POST | `/api/v1/folders` | `createFolder` | `name`, `description` |  | live write test, 28 Nov |  |
 | GET | `/api/v1/folders/grant-targets` | `listFolderGrantTargets` |  |  | 200 |  |
 | GET | `/api/v1/folders/meeting-rule-domain` | `getMeetingRuleDomain` |  | `meeting_id` | 422 |  |
 | GET | `/api/v1/folders/meeting-rules` | `listMeetingRules`, `listSeriesRules`, `listDomainRules` |  | `kinds` | 404 |  |
-| DELETE | `/api/v1/folders/{id}` | `deleteFolder` |  |  |  |  |
-| PATCH | `/api/v1/folders/{id}` | `renameFolder` | `name`, `description` |  |  |  |
-| POST | `/api/v1/folders/{id}/grants` | `addFolderGrant` |  |  |  |  |
-| DELETE | `/api/v1/folders/{id}/grants/{id}` | `removeFolderGrant` |  |  |  |  |
-| DELETE | `/api/v1/folders/{id}/meeting-rules` | `removeMeetingRule`, `removeSeriesRule`, `removeDomainRule` |  | `kind`, `match_value` |  |  |
-| POST | `/api/v1/folders/{id}/meeting-rules` | `addMeetingRule` | `kind`, `match_value`, `ends_at` |  |  |  |
-| POST | `/api/v1/folders/{id}/meeting-rules/domain` | `addDomainRule` | `anchor_meeting_id`, `domain`, `include_past` |  |  |  |
-| POST | `/api/v1/folders/{id}/meeting-rules/series` | `addSeriesRule` | `anchor`, `scope` |  |  |  |
+| DELETE | `/api/v1/folders/{id}` | `deleteFolder` |  |  | live write test, 28 Nov |  |
+| PATCH | `/api/v1/folders/{id}` | `renameFolder` | `name`, `description` |  | live write test, 28 Nov |  |
+| POST | `/api/v1/folders/{id}/grants` | `addFolderGrant` |  |  | not called (guarded) | guarded |
+| DELETE | `/api/v1/folders/{id}/grants/{id}` | `removeFolderGrant` |  |  | not called (guarded) | guarded |
+| DELETE | `/api/v1/folders/{id}/meeting-rules` | `removeMeetingRule`, `removeSeriesRule`, `removeDomainRule` |  | `kind`, `match_value` | not called: no rule could be created |  |
+| POST | `/api/v1/folders/{id}/meeting-rules` | `addMeetingRule` | `kind`, `match_value`, `ends_at` |  | live 1 Dec: 404 "Folder not found" on a new personal folder |  |
+| POST | `/api/v1/folders/{id}/meeting-rules/domain` | `addDomainRule` | `anchor_meeting_id`, `domain`, `include_past` |  | not called: the other rule calls answered 404 on a new personal folder |  |
+| POST | `/api/v1/folders/{id}/meeting-rules/series` | `addSeriesRule` | `anchor`, `scope` |  | live 1 Dec: 404 "Folder not found" on a new personal folder |  |
 | GET | `/api/v1/folders/{id}/meetings` | `listFolderMeetings` |  | `<computed>` |  |  |
-| POST | `/api/v1/folders/{id}/meetings` | `addFolderMeeting` | `meeting_id` |  |  |  |
-| DELETE | `/api/v1/folders/{id}/meetings/{id}` | `removeFolderMeeting` |  |  |  |  |
+| POST | `/api/v1/folders/{id}/meetings` | `addFolderMeeting` | `meeting_id` |  | live write test, 1 Dec |  |
+| DELETE | `/api/v1/folders/{id}/meetings/{id}` | `removeFolderMeeting` |  |  | live write test, 1 Dec |  |
 | GET | `/api/v1/folders/{id}/members` | `listFolderMembers` |  |  |  |  |
-| POST | `/api/v1/folders/{id}/members` | `addFolderMembers` | `emails` |  |  |  |
-| POST | `/api/v1/folders/{id}/members/leave` | `leaveFolder` |  |  |  |  |
-| DELETE | `/api/v1/folders/{id}/members/{id}` | `removeFolderMember` |  |  |  |  |
+| POST | `/api/v1/folders/{id}/members` | `addFolderMembers` | `emails` |  | not called (guarded) | guarded |
+| POST | `/api/v1/folders/{id}/members/leave` | `leaveFolder` |  |  | not called (guarded) | guarded |
+| DELETE | `/api/v1/folders/{id}/members/{id}` | `removeFolderMember` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/insights/meetings` | `getMeetingsInsights` |  |  | 200 |  |
 | GET | `/api/v1/meeting-import/fireflies/catalog{id}` | `getFirefliesImportCatalog` |  |  |  | `flow.imports("fireflies").catalog` |
-| POST | `/api/v1/meeting-import/fireflies/connect` | `connectFirefliesImport` | `api_key` |  |  |  |
+| POST | `/api/v1/meeting-import/fireflies/connect` | `connectFirefliesImport` | `api_key` |  | not called: needs a Fireflies API key |  |
 | GET | `/api/v1/meeting-import/fireflies/connection` | `getFirefliesImportConnection` |  |  |  |  |
-| POST | `/api/v1/meeting-import/fireflies/disconnect` | `disconnectFirefliesImport` |  |  |  |  |
-| POST | `/api/v1/meeting-import/fireflies/runs` | `confirmFirefliesImportRun` |  |  |  |  |
+| POST | `/api/v1/meeting-import/fireflies/disconnect` | `disconnectFirefliesImport` |  |  | not observable: Fireflies is not connected |  |
+| POST | `/api/v1/meeting-import/fireflies/runs` | `confirmFirefliesImportRun` |  |  | not observable: Fireflies is not connected |  |
 | GET | `/api/v1/meeting-import/fireflies/runs/{id}` | `getFirefliesImportRun` |  |  |  |  |
-| POST | `/api/v1/meeting-import/fireflies/runs/{id}/cancel` | `cancelFirefliesImportRun` |  |  |  |  |
+| POST | `/api/v1/meeting-import/fireflies/runs/{id}/cancel` | `cancelFirefliesImportRun` |  |  | not observable: no import run |  |
 | GET | `/api/v1/meeting-import/zoom/catalog{id}` | `getZoomImportCatalog` |  |  |  | `flow.imports("zoom").catalog` |
-| POST | `/api/v1/meeting-import/zoom/connect` | `connectZoomImport` |  |  |  |  |
+| POST | `/api/v1/meeting-import/zoom/connect` | `connectZoomImport` |  |  | not called: starts a Zoom sign-in |  |
 | GET | `/api/v1/meeting-import/zoom/connection` | `getZoomImportConnection` |  |  |  |  |
-| POST | `/api/v1/meeting-import/zoom/disconnect` | `disconnectZoomImport` |  |  |  |  |
-| POST | `/api/v1/meeting-import/zoom/runs` | `confirmZoomImportRun` |  |  |  |  |
+| POST | `/api/v1/meeting-import/zoom/disconnect` | `disconnectZoomImport` |  |  | not observable: Zoom is not connected |  |
+| POST | `/api/v1/meeting-import/zoom/runs` | `confirmZoomImportRun` |  |  | not observable: Zoom is not connected |  |
 | GET | `/api/v1/meeting-import/zoom/runs/{id}` | `getZoomImportRun` |  |  |  |  |
-| POST | `/api/v1/meeting-import/zoom/runs/{id}/cancel` | `cancelZoomImportRun` |  |  |  |  |
+| POST | `/api/v1/meeting-import/zoom/runs/{id}/cancel` | `cancelZoomImportRun` |  |  | not observable: no import run |  |
 | GET | `/api/v1/meetings/shared` | `listSharedMeetingNotes` |  | `<computed>` | 200 |  |
-| POST | `/api/v1/meetings/shared/batch` | `resolveSharedMeetingNotesBatch` | `slugs`, `supports_name_chips` |  |  |  |
+| POST | `/api/v1/meetings/shared/batch` | `resolveSharedMeetingNotesBatch` | `slugs`, `supports_name_chips` |  | live 1 Dec: `{notes, folder_leg_included}`; at least one slug |  |
 | GET | `/api/v1/meetings/shared/{id}` | `resolveSharedMeetingNote` |  | `supports_name_chips` |  |  |
 | GET | `/api/v1/meetings/shared/{id}/share` | `getSharedNoteShareState` |  |  |  |  |
 | GET | `/api/v1/meetings/shared/{id}/transcript` | `getSharedMeetingNoteTranscript` |  |  |  |  |
-| POST | `/api/v1/meetings/sync` | `syncMeetings` |  |  |  |  |
+| POST | `/api/v1/meetings/sync` | `syncMeetings` |  |  | live write test, 28 Nov (meeting upload) |  |
 | GET | `/api/v1/meetings/weekly-quota` | `getNotetakerWeeklyQuota` |  |  | 200 |  |
-| DELETE | `/api/v1/meetings/{id}` | `deleteMeeting` |  |  |  |  |
-| DELETE | `/api/v1/meetings/{id}/candidate-summary` | `clearCandidateSummary` |  | `outcome`, `candidate_position` |  |  |
-| POST | `/api/v1/meetings/{id}/folder-suggestion` | `createMeetingFolderSuggestion` |  |  |  |  |
-| POST | `/api/v1/meetings/{id}/media` | `registerMeetingMedia` |  |  |  |  |
-| POST | `/api/v1/meetings/{id}/media/urls` | `meetingMediaUrls` |  |  |  |  |
-| DELETE | `/api/v1/meetings/{id}/media/{id}` | `deleteMeetingMedia` |  |  |  |  |
-| POST | `/api/v1/meetings/{id}/people` | `searchMeetingPeople` | `query`, `limit` |  |  |  |
-| POST | `/api/v1/meetings/{id}/post-meeting-chips` | `createMeetingPostMeetingChips` |  |  |  |  |
-| POST | `/api/v1/meetings/{id}/quick-summary` | `createMeetingQuickSummary` |  |  |  |  |
+| DELETE | `/api/v1/meetings/{id}` | `deleteMeeting` |  |  | live write test, 28 Nov |  |
+| DELETE | `/api/v1/meetings/{id}/candidate-summary` | `clearCandidateSummary` |  | `outcome`, `candidate_position` | not called: a test meeting has no candidate summary |  |
+| POST | `/api/v1/meetings/{id}/folder-suggestion` | `createMeetingFolderSuggestion` |  |  | validation only: an empty body answers "Invalid folder suggestion request" |  |
+| POST | `/api/v1/meetings/{id}/media` | `registerMeetingMedia` |  |  | validation only: needs `items`, images uploaded first |  |
+| POST | `/api/v1/meetings/{id}/media/urls` | `meetingMediaUrls` |  |  | live 1 Dec: `{items}` |  |
+| DELETE | `/api/v1/meetings/{id}/media/{id}` | `deleteMeetingMedia` |  |  | not called: no media was registered |  |
+| POST | `/api/v1/meetings/{id}/people` | `searchMeetingPeople` | `query`, `limit` |  | live 1 Dec: `{people, has_calendar_event, attendee_total}` |  |
+| POST | `/api/v1/meetings/{id}/post-meeting-chips` | `createMeetingPostMeetingChips` |  |  | live write test, 1 Dec: `{chips, outcome}` (recorded, not asserted) |  |
+| POST | `/api/v1/meetings/{id}/quick-summary` | `createMeetingQuickSummary` |  |  | validation only: an empty body answers "Invalid quick summary request" |  |
 | GET | `/api/v1/meetings/{id}/refined-transcript` | `getRefinedTranscriptUrl` |  |  |  |  |
 | GET | `/api/v1/meetings/{id}/share` | `getMeetingShareState` |  |  |  |  |
-| PUT | `/api/v1/meetings/{id}/share` | `upsertMeetingShare` | `visibility` |  |  |  |
-| POST | `/api/v1/meetings/{id}/share/recipients` | `bulkAddMeetingShareRecipients` | `recipients` |  |  |  |
-| DELETE | `/api/v1/meetings/{id}/share/recipients/{id}` | `deleteMeetingShareRecipient` |  |  |  |  |
-| PUT | `/api/v1/meetings/{id}/speaker-contact` | `assignSpeakerContact` | `refinedSpeakerId`, `contactId`, `current_job_id`, `expected_refined_uploaded_at` |  |  |  |
+| PUT | `/api/v1/meetings/{id}/share` | `upsertMeetingShare` | `visibility` |  | not called (guarded) | guarded |
+| POST | `/api/v1/meetings/{id}/share/recipients` | `bulkAddMeetingShareRecipients` | `recipients` |  | not called (guarded) | guarded |
+| DELETE | `/api/v1/meetings/{id}/share/recipients/{id}` | `deleteMeetingShareRecipient` |  |  | not called (guarded) | guarded |
+| PUT | `/api/v1/meetings/{id}/speaker-contact` | `assignSpeakerContact` | `refinedSpeakerId`, `contactId`, `current_job_id`, `expected_refined_uploaded_at` |  | not called: would attach a speaker to the account's own contact |  |
 | GET | `/api/v1/meetings/{id}/status` | `getMeetingStatus` |  | `client_status` |  |  |
-| POST | `/api/v1/meetings/{id}/summary-feedback` | `submitSummaryFeedback` |  |  |  |  |
-| DELETE | `/api/v1/meetings/{id}/summary-feedback/{id}` | `withdrawSummaryFeedback` |  |  |  |  |
-| PATCH | `/api/v1/meetings/{id}/transcript-speakers` | `reassignMeetingTranscriptSpeakers` |  |  |  |  |
-| POST | `/api/v1/meetings/{id}/transcript-speakers/split` | `splitMeetingTranscriptSpeaker` |  |  |  |  |
+| POST | `/api/v1/meetings/{id}/summary-feedback` | `submitSummaryFeedback` |  |  | not called (guarded) | guarded |
+| DELETE | `/api/v1/meetings/{id}/summary-feedback/{id}` | `withdrawSummaryFeedback` |  |  | not called (guarded) | guarded |
+| PATCH | `/api/v1/meetings/{id}/transcript-speakers` | `reassignMeetingTranscriptSpeakers` |  |  | live write test, 1 Dec (`meetings.reassign_lines`) |  |
+| POST | `/api/v1/meetings/{id}/transcript-speakers/split` | `splitMeetingTranscriptSpeaker` |  |  | validation only: needs `expected_refined_uploaded_at`, `speaker_id`, `partitions` |  |
 | GET | `/api/v1/notetaker-chats` | `listNotetakerChats` |  | `<computed>` | 200 |  |
-| POST | `/api/v1/notetaker-chats/upload` | `uploadNotetakerChats` |  |  |  |  |
+| POST | `/api/v1/notetaker-chats/upload` | `uploadNotetakerChats` |  |  | live 1 Dec: an empty list is refused (at least one chat) |  |
 | GET | `/api/v1/notetaker-chats/{id}/messages` | `getNotetakerChatMessages` |  | `<computed>` |  |  |
 
 ## Notes, todos and shares
 
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
-| POST | `/api/v1/instruct_history/upload` | `uploadPolish` | `user_id`, `instruct_chat_sessions`, `instruct_history_records` |  |  |  |
-| POST | `/api/v1/notes/sync` | `syncNotes` |  |  |  |  |
-| POST | `/api/v1/polish/upload` | `uploadPolish` | `user_id`, `polish_records` |  |  |  |
-| POST | `/api/v1/todos/sync` | `syncTodos` |  |  |  |  |
+| POST | `/api/v1/instruct_history/upload` | `uploadPolish` | `user_id`, `instruct_chat_sessions`, `instruct_history_records` |  | live write test, 1 Dec: an empty batch, `{ids, num_rows_saved, session_ids}` |  |
+| POST | `/api/v1/notes/sync` | `syncNotes` |  |  | live write test, 1 Dec (`notes.create`, `notes.delete`) |  |
+| POST | `/api/v1/polish/upload` | `uploadPolish` | `user_id`, `polish_records` |  | live 1 Dec: an empty batch is refused (400); a record would add history that cannot be deleted |  |
+| POST | `/api/v1/todos/sync` | `syncTodos` |  |  | live write test, 1 Dec (`todos.create`, `todos.delete`) |  |
 | GET | `/api/v1/unread-shares` | `listUnreadShares` |  | `limit` | 200 |  |
-| POST | `/api/v1/unread-shares/announced` | `markUnreadSharesAnnounced` | `meeting_ids` |  |  |  |
-| POST | `/api/v1/unread-shares/read` | `markUnreadSharesRead` | `meeting_ids` |  |  |  |
+| POST | `/api/v1/unread-shares/announced` | `markUnreadSharesAnnounced` | `meeting_ids` |  | live 1 Dec: an empty list is refused; marking a share announced has no way back |  |
+| POST | `/api/v1/unread-shares/read` | `markUnreadSharesRead` | `meeting_ids` |  | live 1 Dec: an empty list is refused; marking a share read has no way back |  |
 
 ## Text transforms
 
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
-| POST | `/api/v1/transform/apply/suggestion` | `applyTransformSuggestion` |  |  |  |  |
-| POST | `/api/v1/transform/suggestions` | `getTransformSuggestions` | `content`, `count` |  |  |  |
+| POST | `/api/v1/transform/apply/suggestion` | `applyTransformSuggestion` |  |  | live 28 Nov (text-services.md) |  |
+| POST | `/api/v1/transform/suggestions` | `getTransformSuggestions` | `content`, `count` |  | live 28 Nov (text-services.md) |  |
 | GET | `/api/v1/transform/transforms-voice-prompts` | `getVoiceProfilePrompts` |  |  | 200 |  |
 
 ## Calendar, contacts and connectors
 
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
-| POST | `/api/v1/automations/add-calendar` | `addAutomationCalendarEvent` | `title`, `start`, `end`, `attendees`, `description` |  |  |  |
-| POST | `/api/v1/automations/send-email` | `sendAutomationEmail` | `to`, `subject`, `body` |  |  |  |
-| POST | `/api/v1/automations/sync` | `syncAutomations` |  |  |  |  |
+| POST | `/api/v1/automations/add-calendar` | `addAutomationCalendarEvent` | `title`, `start`, `end`, `attendees`, `description` |  | not called (guarded) | guarded |
+| POST | `/api/v1/automations/send-email` | `sendAutomationEmail` | `to`, `subject`, `body` |  | not called (guarded) | guarded |
+| POST | `/api/v1/automations/sync` | `syncAutomations` |  |  | live 1 Dec: a pull with no changes, `{automations, sync_time, next_page_cursor}` |  |
 | GET | `/api/v1/calendar/events/batch` | `fetchCalendarEventsByExternalIds` |  | `ids` | 422 |  |
 | GET | `/api/v1/calendar/events/{id}/preread` | `getCalendarEventPreread` |  | `useAgenticPreread`, `trigger` |  |  |
-| POST | `/api/v1/calendar/preread/feedback` | `submitPrereadFeedback` |  |  |  |  |
+| POST | `/api/v1/calendar/preread/feedback` | `submitPrereadFeedback` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/calendar/prereads/agentic_sync` | `syncAgenticPrereads` |  | `<computed>` | 200 |  |
-| POST | `/api/v1/calendar/resync` | `manualCalendarResync` |  |  |  |  |
+| POST | `/api/v1/calendar/resync` | `manualCalendarResync` |  |  | not called: re-imports the calendar |  |
 | GET | `/api/v1/calendar/sync` | `syncCalendar` |  | `<computed>` | 200 |  |
 | GET | `/api/v1/connectors` | `getConnectors` |  |  | 200 |  |
-| POST | `/api/v1/connectors/connect` | `initiateConnectorConnection` | `key` |  |  |  |
+| POST | `/api/v1/connectors/connect` | `initiateConnectorConnection` | `key` |  | not called: starts a connector sign-in |  |
 | GET | `/api/v1/connectors/connection/{id}/status` | `getConnectionRequestStatus` |  |  |  |  |
-| POST | `/api/v1/connectors/disconnect` | `disconnectConnector` | `key` |  |  |  |
-| POST | `/api/v1/contacts` | `createContact` |  |  |  |  |
-| POST | `/api/v1/contacts/batch` | `getContacts` | `contactIds` |  |  |  |
+| POST | `/api/v1/connectors/disconnect` | `disconnectConnector` | `key` |  | not called: disconnects an integration |  |
+| POST | `/api/v1/contacts` | `createContact` |  |  | not called: there is no call that deletes a contact |  |
+| POST | `/api/v1/contacts/batch` | `getContacts` | `contactIds` |  | live 1 Dec: `{contacts}` |  |
 | GET | `/api/v1/contacts/search` | `searchContacts` |  | `<computed>` | 200 |  |
 | GET | `/api/v1/contacts/{id}` | `getContact` |  |  |  |  |
-| PATCH | `/api/v1/contacts/{id}` | `updateContact` |  |  |  |  |
-| POST | `/api/v1/linkedin/disconnect` | `disconnectLinkedIn` |  |  |  |  |
+| PATCH | `/api/v1/contacts/{id}` | `updateContact` |  |  | live 1 Dec: 422 for an empty body and for `email`; the account's one contact has no other field to write back |  |
+| POST | `/api/v1/linkedin/disconnect` | `disconnectLinkedIn` |  |  | not called: disconnects LinkedIn |  |
 | GET | `/api/v1/linkedin/status` | `getLinkedInStatus` |  |  | 200 |  |
 | POST | `<computed: e>` | `sendConnectorAction`, `postConsentNoticeRequest` | `legal_name` |  |  | `flow.account.gmail_send`, `flow.account.consent_notice` (guarded) |
 
@@ -240,8 +242,8 @@ function's name.
 | GET | `/api/v1/insights` | `getInsightsStats` |  |  | 200 |  |
 | GET | `/api/v1/insights/heatmap` | `getInsightsHeatmap` |  | `<computed>` | 200 |  |
 | GET | `/api/v1/notification` | `getNotifications` |  | `<computed>` | 200 |  |
-| POST | `/api/v1/notification/archive` | `archiveNotifications` |  |  |  |  |
-| POST | `/api/v1/notification/archive_all` | `archiveAllNotifications` |  |  |  |  |
+| POST | `/api/v1/notification/archive` | `archiveNotifications` |  |  | live 1 Dec: an empty list answers 404 "Notifications not found"; archiving has no way back |  |
+| POST | `/api/v1/notification/archive_all` | `archiveAllNotifications` |  |  | not called: archives every notification, with no way back |  |
 | POST | `/api/v1/notification/create` | `createNotification` |  |  |  | not implemented |
 | POST | `/api/v1/notification/send-ios` | `sendMobileDownloadLink` | `country_code`, `number` |  |  | not implemented |
 
@@ -251,32 +253,32 @@ function's name.
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/internal/extensions/bundle` | `getInternalExtensionBundle` |  | `version` |  | not implemented |
 | GET | `/api/v1/skills` | `listSkills` |  |  | 200 |  |
-| POST | `/api/v1/skills` | `createSkill` |  |  |  |  |
-| DELETE | `/api/v1/skills/{id}` | `deleteSkill` |  |  |  |  |
-| PATCH | `/api/v1/skills/{id}` | `updateSkill` |  |  |  |  |
-| POST | `/api/v1/skills/{id}/share` | `shareSkill` | `scope` |  |  |  |
+| POST | `/api/v1/skills` | `createSkill` |  |  | live write test, 1 Dec |  |
+| DELETE | `/api/v1/skills/{id}` | `deleteSkill` |  |  | live write test, 1 Dec |  |
+| PATCH | `/api/v1/skills/{id}` | `updateSkill` |  |  | live write test, 1 Dec |  |
+| POST | `/api/v1/skills/{id}/share` | `shareSkill` | `scope` |  | not called (guarded) | guarded |
 
 ## Plan, billing, referral and promotions
 
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
-| POST | `/api/v1/attribution/paywall-viewed` | `trackPaywallViewed` | `platform`, `timestamp` |  |  |  |
-| POST | `/api/v1/payment/create-checkout-session` | `getCheckoutSessionUrl` |  | `<computed>` |  | guarded |
-| POST | `/api/v1/payment/create_enterprise_checkout_session` | `createEnterpriseCheckoutSession` | `plan`, `seats`, `add_billing_info` | `<computed>` |  | guarded |
+| POST | `/api/v1/attribution/paywall-viewed` | `trackPaywallViewed` | `platform`, `timestamp` |  | not called: records a marketing event |  |
+| POST | `/api/v1/payment/create-checkout-session` | `getCheckoutSessionUrl` |  | `<computed>` | not called (guarded) | guarded |
+| POST | `/api/v1/payment/create_enterprise_checkout_session` | `createEnterpriseCheckoutSession` | `plan`, `seats`, `add_billing_info` | `<computed>` | not called (guarded) | guarded |
 | GET | `/api/v1/payment/customer-portal` | `getCustomerPortalUrl` |  |  | 200 |  |
-| POST | `/api/v1/payment/enterprise/adopt` | `adoptEnterprise` |  |  |  | guarded |
+| POST | `/api/v1/payment/enterprise/adopt` | `adoptEnterprise` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/payment/pricing/by-currency` | `pricingByCurrency` |  | `currency` | 422 |  |
 | GET | `/api/v1/payment/pricing/by-ip` | `pricingByIp` |  | `<computed>` | 200 |  |
 | GET | `/api/v1/payment/subscription` | `getSubscription` |  |  | 200 |  |
-| POST | `/api/v1/payment/subscription-watch/start` | `startSubscriptionWatch` |  |  |  | guarded |
-| POST | `/api/v1/payment/subscription/{id}` | `changeSubscriptionCancellation` |  |  |  | guarded |
-| POST | `/api/v1/payment/switch-plan` | `switchPlan` | `plan` |  |  | guarded |
-| POST | `/api/v1/promos/campaign/apply` | `applyPromoCode` | `code` |  |  | guarded |
+| POST | `/api/v1/payment/subscription-watch/start` | `startSubscriptionWatch` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/payment/subscription/{id}` | `changeSubscriptionCancellation` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/payment/switch-plan` | `switchPlan` | `plan` |  | not called (guarded) | guarded |
+| POST | `/api/v1/promos/campaign/apply` | `applyPromoCode` | `code` |  | not called (guarded) | guarded |
 | GET | `/api/v1/promos/campaign/pending` | `getPendingPromo` |  |  | 200 |  |
 | GET | `/api/v1/referral/` | `getReferralsInfo` |  |  | 200 |  |
-| POST | `/api/v1/referral/apply` | `checkEligibility` | `dub_click_id`, `referrer_code`, `check_credits` |  |  | guarded |
-| POST | `/api/v1/referral/refer` | `sendInvites` | `emails` |  |  | guarded |
-| POST | `/api/v1/referral/regenerate` | `regenerateReferralCode` |  |  |  | guarded |
+| POST | `/api/v1/referral/apply` | `checkEligibility` | `dub_click_id`, `referrer_code`, `check_credits` |  | not called (guarded) | guarded |
+| POST | `/api/v1/referral/refer` | `sendInvites` | `emails` |  | not called (guarded) | guarded |
+| POST | `/api/v1/referral/regenerate` | `regenerateReferralCode` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/referral/student-challenge/leaderboard` | `getStudentChallengeLeaderboard` |  |  | 403 |  |
 | POST | `<computed: t>` | `claimTrialExtension` |  |  |  | `flow.account.claim_trial_extension` (guarded) |
 
@@ -285,30 +287,30 @@ function's name.
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/enterprise/` | `getEnterprise` |  |  | 200 |  |
-| POST | `/api/v1/enterprise/check-eligibility` | `checkEligibility` | `email` |  |  | guarded |
-| POST | `/api/v1/enterprise/consent/confirm` | `confirmMeetingConsent` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/contact-admin` | `contactTeamAdmins` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/create` | `createEnterpriseNew` |  |  |  | guarded |
+| POST | `/api/v1/enterprise/check-eligibility` | `checkEligibility` | `email` |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/consent/confirm` | `confirmMeetingConsent` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/contact-admin` | `contactTeamAdmins` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/create` | `createEnterpriseNew` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/enterprise/domain-info` | `getDomainInfo` |  |  | 200 |  |
 | GET | `/api/v1/enterprise/invitations` | `getTeamInvitations` |  |  | 404 |  |
-| POST | `/api/v1/enterprise/invitations` | `inviteToTeam` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/invitations/accept` | `acceptEnterpriseInvite` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/invitations/bulk` | `bulkInviteUsers` |  |  |  | guarded |
+| POST | `/api/v1/enterprise/invitations` | `inviteToTeam` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/invitations/accept` | `acceptEnterpriseInvite` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/invitations/bulk` | `bulkInviteUsers` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/enterprise/invitations/my` | `getMyInvitations` |  |  | 200 |  |
-| DELETE | `/api/v1/enterprise/invitations/{id}` | `revokeInvitation` | `enterprise_id` |  |  | guarded |
+| DELETE | `/api/v1/enterprise/invitations/{id}` | `revokeInvitation` | `enterprise_id` |  | not called (guarded) | guarded |
 | GET | `/api/v1/enterprise/invite-link` | `getTeamInviteLink` |  |  | 404 |  |
-| POST | `/api/v1/enterprise/invite-link/accept` | `acceptTeamInviteLink` | `code` |  |  | guarded |
+| POST | `/api/v1/enterprise/invite-link/accept` | `acceptTeamInviteLink` | `code` |  | not called (guarded) | guarded |
 | GET | `/api/v1/enterprise/join-requests` | `getJoinRequests` |  |  | 404 |  |
-| POST | `/api/v1/enterprise/join-requests/accept` | `acceptJoinRequest` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/join-requests/bulk-accept` | `bulkAcceptJoinRequest` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/join-requests/delete` | `deleteJoinRequest` |  |  |  | guarded |
+| POST | `/api/v1/enterprise/join-requests/accept` | `acceptJoinRequest` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/join-requests/bulk-accept` | `bulkAcceptJoinRequest` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/join-requests/delete` | `deleteJoinRequest` |  |  | not called (guarded) | guarded |
 | GET | `/api/v1/enterprise/join-requests/my` | `getMyJoinRequests` |  |  | 200 |  |
 | GET | `/api/v1/enterprise/members` | `getTeamMembers` |  |  | 404 |  |
-| POST | `/api/v1/enterprise/rejoin` | `rejoin` |  |  |  | guarded |
-| POST | `/api/v1/enterprise/self-invite` | `inviteSelf` |  |  |  | guarded |
-| PATCH | `/api/v1/enterprise/settings` | `updateEnterpriseSettings` | `settings` |  |  | guarded |
+| POST | `/api/v1/enterprise/rejoin` | `rejoin` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/enterprise/self-invite` | `inviteSelf` |  |  | not called (guarded) | guarded |
+| PATCH | `/api/v1/enterprise/settings` | `updateEnterpriseSettings` | `settings` |  | not called (guarded) | guarded |
 | GET | `/api/v1/enterprise/{id}/teams` | `listEnterpriseTeams` |  |  |  |  |
-| POST | `/api/v1/teams/{id}/join` | `joinTeam` |  |  |  | guarded |
+| POST | `/api/v1/teams/{id}/join` | `joinTeam` |  |  | not called (guarded) | guarded |
 | POST | `<computed: Ne.SEAT_REQUESTS_ENDPOINT>` | `requestFullSeat` |  |  |  | `flow.account.request_full_seat` (guarded) |
 | GET | `{id}/me` | `getFullSeatRequest` |  |  |  | `flow.account.seat_request_status` |
 
@@ -317,11 +319,11 @@ function's name.
 | Method | Path | App function | Body fields | Query | Live | Use |
 |---|---|---|---|---|---|---|
 | GET | `/api/v1/data-export` | `getDataExportStatus` |  |  |  |  |
-| POST | `/api/v1/data-export` | `requestDataExport` |  |  |  |  |
-| POST | `/api/v1/data-export/cancel` | `cancelDataExport` |  |  |  |  |
-| POST | `/api/v1/support/image-feedback` | `sendUserFeedback` | `to`, `body`, `attachments`, `comment`, `subject`, `imageData`, `imageType` |  |  |  |
-| POST | `/api/v1/support/instruct-feedback` | `sendInstructFeedback` |  |  |  |  |
-| POST | `/api/v1/support/pre-login-feedback` (no auth) | `sendPreLoginFeedback` | `body`, `name`, `email`, `comment`, `subject`, `imageData`, `imageType`, `platform` |  |  |  |
+| POST | `/api/v1/data-export` | `requestDataExport` |  |  | not called: starts an export of all account data |  |
+| POST | `/api/v1/data-export/cancel` | `cancelDataExport` |  |  | not called: there is no export to cancel |  |
+| POST | `/api/v1/support/image-feedback` | `sendUserFeedback` | `to`, `body`, `attachments`, `comment`, `subject`, `imageData`, `imageType` |  | not called (guarded) | guarded |
+| POST | `/api/v1/support/instruct-feedback` | `sendInstructFeedback` |  |  | not called (guarded) | guarded |
+| POST | `/api/v1/support/pre-login-feedback` (no auth) | `sendPreLoginFeedback` | `body`, `name`, `email`, `comment`, `subject`, `imageData`, `imageType`, `platform` |  | not called (guarded) | guarded |
 | POST | `<computed: Ne.USAGE_DATA_ERASURE_SELF_ENDPOINT>` | `startUsageDataErasure` |  |  |  | `flow.account.erase_usage_data` (guarded) |
 | GET | `<computed: n` | `getUsageDataErasureStatus` |  |  |  | `flow.account.usage_data_erasure_status` |
 

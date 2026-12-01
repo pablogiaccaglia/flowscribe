@@ -10,8 +10,8 @@ flowscribe 0.1.0 is released (https://github.com/pablogiaccaglia/flowscribe/rele
 are done apart from the items below, each recorded in its step row:
 
 - **5.2.** `flowscribe dictate` still needs one run with a real microphone and a person speaking.
-- **6.3.** The free-form transform validates but returns no steps; see [Open items](#open-items).
-- **8.1.** Writes beyond the dictionary and folders are reachable through `flow.api` but not live-tested.
+- **6.3 (closed 1 Dec).** The free-form transform needs `allowed_tools`; with it, it works (phase 15).
+- **8.1 (closed 1 Dec).** Every unguarded write call is either live-tested or recorded as not called with a reason (step 15.3).
 - **10.2.** The realtime voice-actions socket and the meeting evidence socket are not exercised.
 - **Quota and deleted meetings.** After seven test meetings were uploaded and deleted on 28 Nov, the weekly
   quota still showed `counted: 0`; deleted meetings appear not to count.
@@ -35,6 +35,8 @@ checks passed.
 | Scope | Document every service; implement every user-facing call | Pablo, 28 Nov |
 | Auth | Read the desktop app's token, plus flowscribe's own login and refresh in a separate session | Pablo, 28 Nov |
 | Write tests | On Pablo's account, only `flowscribe-test-*` objects, deleted afterwards | Pablo, 28 Nov |
+| Account-wide writes | Tested by writing back, unchanged, a value just read (preferences, profile, user context, a contact); uploads are sent empty; calls with no way back are not called | Pablo, 1 Dec |
+| Outward calls | Calls that reach other people or Wispr staff (email, calendar invitations, sharing, folder members and grants, feedback, reports) are guarded and never called live | Pablo, 1 Dec |
 | Install | GitHub only: `uv tool install git+https://github.com/pablogiaccaglia/flowscribe` (PyPI name taken) | Pablo, 28 Nov |
 | Wispr identifiers | Sign-in client ID and legacy backend key read from the installed app at run time; never committed | Pablo, 28 Nov |
 | Long recordings | `flowscribe transcribe` uses the dictation route; `--speakers` (and `flowscribe meetings upload`) uses the meeting pipeline, keeping the meeting unless `--no-keep` | Pablo, 28 Nov |
@@ -122,7 +124,7 @@ States: `todo`, `doing`, `done`, `blocked`. Evidence names the check that showed
 |---|---|---|---|
 | 6.1 | Command mode | done | `text.command`, `route_command`; live 28 Nov |
 | 6.2 | Polish | done | `text.polish` with toggle instructions; live 28 Nov (custom toggle followed in 1 of 2 calls) |
-| 6.3 | Transform: apply, stream, suggestions, voice prompts | doing | Suggestions and apply work live; the free-form stream validates but returned no steps (open item below) |
+| 6.3 | Transform: apply, stream, suggestions, voice prompts | done | Suggestions and apply work live; the free-form stream works once `allowed_tools` is sent (found 1 Dec in the scratchpad's request, step 15.2) |
 | 6.4 | Instruct mode and the remaining `llm/*` endpoints | done | instruct, format_non_english, check_sensibility, completion, demo chat, `/llm/asr` live; `/llm/formatting` answers 500; `classify_intent`, `asr_audio_chunks`, `voice_profile` not yet exercised |
 
 ### Phase 7: account data, read paths
@@ -200,6 +202,16 @@ them "not observed" with the reason.
 | 14.7 | `wispr-memory`; onboarding completion; trial extension (guarded) | done | `flow.memory` (16 calls) and `flowscribe memory`; live: onboarding, tree, runs, artifacts, grep answered, events 403; onboarding and trial guarded, never called |
 | 14.8 | Gmail send; enterprise consent notices and seat requests (guarded) | done | `flow.account.gmail_send`, `consent_notice`, `request_full_seat` guarded and never called; `seat_request_status` live: 403 outside an enterprise |
 | 14.9 | CLI and docs: reference pages, README, catalogue marks these calls as reached | done | `memory.md` added; meetings, text-services, dictation-stream pages extended; catalogue column "In flowscribe": 0 not reached, 0 without a method; README counts 228 calls, 211 methods |
+
+### Phase 15: the open items (Pablo, 1 Dec: "lets tackle the open things, guide me step by step")
+
+| # | Step | State | Evidence |
+|---|---|---|---|
+| 15.1 | Microphone dictation with a person speaking | doing | `dictate` fixed first: end of input no longer stops the recording, `--seconds` added, the input device is named, and a silent recording fails with the Microphone permission message (`tests/test_dictate_cli.py`); waiting for Pablo's run |
+| 15.2 | Free-form transform returns no steps | done | The scratchpad sends `allowed_tools: ["rewrite"]`; without it the answer is `{steps: []}`. Live 1 Dec: `rewrite`, `replace`, `chat`, `new_tab` answered, `append` gave "Transform did not return a tool result", unknown tools get 422. `text.transform(tools=...)`, live check `test_free_form_transform` |
+| 15.3 | Unguarded write methods: classify all 104, live-test the safe ones | done | 21 outward calls guarded (Pablo), leaving 83; each has a line in `tools/extract/write_checks.py`, shown in the catalogue's Live column, checked by `tests/test_write_checks.py`. New live write tests: skills, notes, todos, folder membership, speaker reassignment, chips, preferences and profile written back, empty uploads; 8 pass, nothing left, other objects unchanged. Model calls checked live (`test_calls_that_compute_and_store_nothing`). Not called, with reasons: calls with no way back, no delete, or a provider not connected. The empty-body probe of `PUT user/profile` was accepted (204) and changed nothing (checked) |
+| 15.4 | Realtime voice-actions and meeting sockets: check what enables them, exercise what the account allows | todo | |
+| 15.5 | Docs, status, commit and push | todo | |
 
 ## Protocol facts established
 
@@ -345,13 +357,6 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
 
 ## Open items
 
-- **Free-form transform returns no steps.** `POST /api/v1/transform/apply/dynamic/stream` with one editable
-  block and a `user_prompt` validated and answered `{steps: []}` twice (with and without `source`). Unknown
-  cause; candidates: an account feature flag, a block format only the scratchpad uses, or a field the app adds
-  from its scratchpad state. The payload is built in the renderer (it arrives over IPC); the renderer reads
-  answers as `chat`/`new_tab` steps (text) and `rewrite`/`replace` steps (documents), which does not explain
-  the empty answer. Next step: capture one request from the app itself (for example with Electron's remote
-  debugging port, if the packaged app allows it).
 - **`/llm/asr` length limit.** Tested on a 4 s clip only; test 1, 5 and 20 minutes before offering it as a
   file route.
 
@@ -376,3 +381,4 @@ None yet.
 
 - 28 Nov 2026: plan approved (plan file `~/.claude/plans/then-lets-deeply-plan-hazy-frog.md`); repo created
   locally.
+- 1 Dec 2026: phase 15 opened for the four open items; the free-form transform fixed (`allowed_tools`).

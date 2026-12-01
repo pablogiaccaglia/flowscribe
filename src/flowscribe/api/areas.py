@@ -59,10 +59,13 @@ def pull_all(rest: RestClient, path: str, key: str, items_key: str = "pull") -> 
 
 @dataclass
 class TranscriptLine:
+    """One utterance. `entry_id` is the line's id in the refined transcript, which the speaker edits name."""
+
     timestamp: str
     text: str
     speaker_id: int | None
     speaker: str
+    entry_id: str | None = None
 
 
 @dataclass
@@ -144,7 +147,11 @@ def parse_meeting(raw: dict, http: httpx.Client | None = None) -> Meeting:
             or names.get(sid if isinstance(sid, int) else -1)
             or (f"Speaker {sid}" if sid is not None else "Speaker")
         )
-        lines.append(TranscriptLine(item.get("timestamp", ""), (item.get("text") or "").strip(), sid, label))
+        lines.append(
+            TranscriptLine(
+                item.get("timestamp", ""), (item.get("text") or "").strip(), sid, label, item.get("id")
+            )
+        )
     summary = re.sub(
         r"<@speaker:(\d+)>",
         lambda m: names.get(int(m.group(1)), f"Speaker {m.group(1)}"),
@@ -348,6 +355,22 @@ class Meetings:
 
     def delete(self, meeting_id: str) -> None:
         self.rest.delete(f"/api/v1/meetings/{meeting_id}")
+
+    def reassign_lines(self, meeting: Meeting, entry_ids: list[str], speaker_id: int) -> dict:
+        """Move transcript lines to another speaker (`PATCH /api/v1/meetings/{id}/transcript-speakers`).
+
+        `entry_ids` are `TranscriptLine.entry_id` values and `speaker_id` a speaker number of the meeting. The
+        request names the transcript version it edits (`refined_uploaded_at` from `meeting`), so `meeting`
+        must be freshly read. The answer has `changed_entry_count`, `target_speaker_id` and the new
+        `refined_uploaded_at`. Live 1 Dec 2026: one line of a test meeting moved to the other speaker.
+        """
+        body = {
+            "expected_refined_uploaded_at": meeting.raw.get("refined_uploaded_at"),
+            "current_job_id": meeting.raw.get("current_job_id"),
+            "entry_ids": list(entry_ids),
+            "target_refined_speaker_id": speaker_id,
+        }
+        return self.api.reassign_meeting_transcript_speakers(meeting.id, body=body)
 
     def upload(
         self,
@@ -557,7 +580,14 @@ class Dictionary:
 # Notes, todos, folders --------------------------------------------------------------------------------
 
 
+def _now_ms() -> str:
+    """Synced notes and todos carry their times as milliseconds since 1970, in a string."""
+    return str(int(time.time() * 1000))
+
+
 class Notes:
+    """Scratchpad notes, synced through `POST /api/v1/notes/sync` as the app does."""
+
     def __init__(self, rest: RestClient) -> None:
         self.rest = rest
 
@@ -565,14 +595,79 @@ class Notes:
         rows = pull_all(self.rest, "/api/v1/notes/sync", "notes")
         return [n for n in rows if include_deleted or not n.get("is_deleted")]
 
+    def _push(self, note: dict) -> dict:
+        body = {
+            "notes": [note],
+            "last_sync_time": _now_ms(),
+            "hard_refresh": False,
+            "image_uploads": [],
+            "refresh_image_ids": [],
+        }
+        return self.rest.post("/api/v1/notes/sync", body) or {}
+
+    def create(self, title: str, content: str = "") -> dict:
+        """Create a note; returns the record sent, whose `id` names the note. Live 1 Dec 2026."""
+        now = _now_ms()
+        note = {
+            "id": str(uuid.uuid4()),
+            "title": title,
+            "content": content,
+            "created_at": now,
+            "modified_at": now,
+            "is_deleted": False,
+        }
+        self._push(note)
+        return note
+
+    def delete(self, note: dict) -> None:
+        """Mark a note deleted (the app keeps deleted notes as tombstones). `note` is a record from `list`."""
+        self._push(
+            {
+                **{k: note.get(k) for k in ("id", "title", "content", "created_at")},
+                "modified_at": _now_ms(),
+                "is_deleted": True,
+            }
+        )
+
 
 class Todos:
+    """Meeting and personal todos, synced through `POST /api/v1/todos/sync` as the app does."""
+
+    STATUSES = ("open", "in_progress", "done")
+
     def __init__(self, rest: RestClient) -> None:
         self.rest = rest
 
     def list(self, include_deleted: bool = False) -> list[dict]:
         rows = pull_all(self.rest, "/api/v1/todos/sync", "todos", items_key="todos")
         return [t for t in rows if include_deleted or not t.get("is_deleted")]
+
+    def _push(self, todo: dict) -> dict:
+        body = {"todos": [todo], "last_sync_time": _now_ms(), "page_cursor": None, "hard_refresh": False}
+        return self.rest.post("/api/v1/todos/sync", body) or {}
+
+    def create(self, title: str, *, status: str = "open", meeting_id: str | None = None) -> dict:
+        """Create a todo; returns the record sent. `status` is one of `STATUSES`. Live 1 Dec 2026."""
+        if status not in self.STATUSES:
+            raise ValueError(f"status must be one of {self.STATUSES}")
+        now = _now_ms()
+        todo = {
+            "id": str(uuid.uuid4()),
+            "meeting_id": meeting_id,
+            "title": title,
+            "status": status,
+            "is_archived": False,
+            "is_deleted": False,
+            "created_at": now,
+            "modified_at": now,
+        }
+        self._push(todo)
+        return todo
+
+    def delete(self, todo: dict) -> None:
+        """Mark a todo deleted. `todo` is a record from `list` or `create`."""
+        keep = ("id", "meeting_id", "title", "status", "is_archived", "created_at")
+        self._push({**{k: todo.get(k) for k in keep}, "modified_at": _now_ms(), "is_deleted": True})
 
 
 class Folders:

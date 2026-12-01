@@ -34,24 +34,28 @@ class Endpoints(EndpointGroup):
             "POST", "/api/v1/attribution/paywall-viewed", query=None, body=body, fields=fields, auth=True
         )
 
-    def add_automation_calendar_event(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/automations/add-calendar`
+    def add_automation_calendar_event(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/automations/add-calendar` (guarded)
 
         App function: addAutomationCalendarEvent.
 
         Body fields the app sends: title, start, end, attendees, description.
         """
+        self._require_confirm(confirm, "POST /api/v1/automations/add-calendar")
         return self._call(
             "POST", "/api/v1/automations/add-calendar", query=None, body=body, fields=fields, auth=True
         )
 
-    def send_automation_email(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/automations/send-email`
+    def send_automation_email(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`POST /api/v1/automations/send-email` (guarded)
 
         App function: sendAutomationEmail.
 
         Body fields the app sends: to, subject, body.
         """
+        self._require_confirm(confirm, "POST /api/v1/automations/send-email")
         return self._call(
             "POST", "/api/v1/automations/send-email", query=None, body=body, fields=fields, auth=True
         )
@@ -113,22 +117,28 @@ class Endpoints(EndpointGroup):
             auth=True,
         )
 
-    def post_calendar_notetaker_notices(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/calendar/notetaker-notices`
+    def post_calendar_notetaker_notices(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/calendar/notetaker-notices` (guarded)
 
         App function: getNotetakerDomainPolicy.
 
         Body fields the app sends: externalIds, trigger.
         """
+        self._require_confirm(confirm, "POST /api/v1/calendar/notetaker-notices")
         return self._call(
             "POST", "/api/v1/calendar/notetaker-notices", query=None, body=body, fields=fields, auth=True
         )
 
-    def submit_preread_feedback(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/calendar/preread/feedback`
+    def submit_preread_feedback(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/calendar/preread/feedback` (guarded)
 
         App function: submitPrereadFeedback.
         """
+        self._require_confirm(confirm, "POST /api/v1/calendar/preread/feedback")
         return self._call(
             "POST", "/api/v1/calendar/preread/feedback", query=None, body=body, fields=fields, auth=True
         )
@@ -661,22 +671,26 @@ class Endpoints(EndpointGroup):
             "PATCH", f"/api/v1/folders/{folder_id}", query=None, body=body, fields=fields, auth=True
         )
 
-    def add_folder_grant(self, folder_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/folders/{id}/grants`
+    def add_folder_grant(
+        self, folder_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/folders/{id}/grants` (guarded)
 
         App function: addFolderGrant.
         """
+        self._require_confirm(confirm, "POST /api/v1/folders/{id}/grants")
         return self._call(
             "POST", f"/api/v1/folders/{folder_id}/grants", query=None, body=body, fields=fields, auth=True
         )
 
     def remove_folder_grant(
-        self, folder_id: str, grant_id: str, *, body: dict | None = None, **fields: Any
+        self, folder_id: str, grant_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
     ) -> Any:
-        """`DELETE /api/v1/folders/{id}/grants/{id}`
+        """`DELETE /api/v1/folders/{id}/grants/{id}` (guarded)
 
         App function: removeFolderGrant.
         """
+        self._require_confirm(confirm, "DELETE /api/v1/folders/{id}/grants/{id}")
         return self._call(
             "DELETE",
             f"/api/v1/folders/{folder_id}/grants/{grant_id}",
@@ -799,22 +813,28 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", f"/api/v1/folders/{folder_id}/members", query=None, auth=True)
 
-    def add_folder_members(self, folder_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/folders/{id}/members`
+    def add_folder_members(
+        self, folder_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/folders/{id}/members` (guarded)
 
         App function: addFolderMembers.
 
         Body fields the app sends: emails.
         """
+        self._require_confirm(confirm, "POST /api/v1/folders/{id}/members")
         return self._call(
             "POST", f"/api/v1/folders/{folder_id}/members", query=None, body=body, fields=fields, auth=True
         )
 
-    def leave_folder(self, folder_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/folders/{id}/members/leave`
+    def leave_folder(
+        self, folder_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/folders/{id}/members/leave` (guarded)
 
         App function: leaveFolder.
         """
+        self._require_confirm(confirm, "POST /api/v1/folders/{id}/members/leave")
         return self._call(
             "POST",
             f"/api/v1/folders/{folder_id}/members/leave",
@@ -825,12 +845,19 @@ class Endpoints(EndpointGroup):
         )
 
     def remove_folder_member(
-        self, folder_id: str, member_id: str, *, body: dict | None = None, **fields: Any
+        self,
+        folder_id: str,
+        member_id: str,
+        *,
+        body: dict | None = None,
+        confirm: bool = False,
+        **fields: Any,
     ) -> Any:
-        """`DELETE /api/v1/folders/{id}/members/{id}`
+        """`DELETE /api/v1/folders/{id}/members/{id}` (guarded)
 
         App function: removeFolderMember.
         """
+        self._require_confirm(confirm, "DELETE /api/v1/folders/{id}/members/{id}")
         return self._call(
             "DELETE",
             f"/api/v1/folders/{folder_id}/members/{member_id}",
@@ -1265,26 +1292,30 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", f"/api/v1/meetings/{meeting_id}/share", query=None, auth=True)
 
-    def upsert_meeting_share(self, meeting_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`PUT /api/v1/meetings/{id}/share`
+    def upsert_meeting_share(
+        self, meeting_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`PUT /api/v1/meetings/{id}/share` (guarded)
 
         App function: upsertMeetingShare.
 
         Body fields the app sends: visibility.
         """
+        self._require_confirm(confirm, "PUT /api/v1/meetings/{id}/share")
         return self._call(
             "PUT", f"/api/v1/meetings/{meeting_id}/share", query=None, body=body, fields=fields, auth=True
         )
 
     def bulk_add_meeting_share_recipients(
-        self, meeting_id: str, *, body: dict | None = None, **fields: Any
+        self, meeting_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
     ) -> Any:
-        """`POST /api/v1/meetings/{id}/share/recipients`
+        """`POST /api/v1/meetings/{id}/share/recipients` (guarded)
 
         App function: bulkAddMeetingShareRecipients.
 
         Body fields the app sends: recipients.
         """
+        self._require_confirm(confirm, "POST /api/v1/meetings/{id}/share/recipients")
         return self._call(
             "POST",
             f"/api/v1/meetings/{meeting_id}/share/recipients",
@@ -1295,12 +1326,19 @@ class Endpoints(EndpointGroup):
         )
 
     def delete_meeting_share_recipient(
-        self, meeting_id: str, recipient_id: str, *, body: dict | None = None, **fields: Any
+        self,
+        meeting_id: str,
+        recipient_id: str,
+        *,
+        body: dict | None = None,
+        confirm: bool = False,
+        **fields: Any,
     ) -> Any:
-        """`DELETE /api/v1/meetings/{id}/share/recipients/{id}`
+        """`DELETE /api/v1/meetings/{id}/share/recipients/{id}` (guarded)
 
         App function: deleteMeetingShareRecipient.
         """
+        self._require_confirm(confirm, "DELETE /api/v1/meetings/{id}/share/recipients/{id}")
         return self._call(
             "DELETE",
             f"/api/v1/meetings/{meeting_id}/share/recipients/{recipient_id}",
@@ -1338,11 +1376,14 @@ class Endpoints(EndpointGroup):
             "GET", f"/api/v1/meetings/{meeting_id}/status", query={"client_status": client_status}, auth=True
         )
 
-    def submit_summary_feedback(self, meeting_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/meetings/{id}/summary-feedback`
+    def submit_summary_feedback(
+        self, meeting_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/meetings/{id}/summary-feedback` (guarded)
 
         App function: submitSummaryFeedback.
         """
+        self._require_confirm(confirm, "POST /api/v1/meetings/{id}/summary-feedback")
         return self._call(
             "POST",
             f"/api/v1/meetings/{meeting_id}/summary-feedback",
@@ -1353,12 +1394,19 @@ class Endpoints(EndpointGroup):
         )
 
     def withdraw_summary_feedback(
-        self, meeting_id: str, feedback_id: str, *, body: dict | None = None, **fields: Any
+        self,
+        meeting_id: str,
+        feedback_id: str,
+        *,
+        body: dict | None = None,
+        confirm: bool = False,
+        **fields: Any,
     ) -> Any:
-        """`DELETE /api/v1/meetings/{id}/summary-feedback/{id}`
+        """`DELETE /api/v1/meetings/{id}/summary-feedback/{id}` (guarded)
 
         App function: withdrawSummaryFeedback.
         """
+        self._require_confirm(confirm, "DELETE /api/v1/meetings/{id}/summary-feedback/{id}")
         return self._call(
             "DELETE",
             f"/api/v1/meetings/{meeting_id}/summary-feedback/{feedback_id}",
@@ -1714,39 +1762,48 @@ class Endpoints(EndpointGroup):
             "PATCH", f"/api/v1/skills/{skill_id}", query=None, body=body, fields=fields, auth=True
         )
 
-    def share_skill(self, skill_id: str, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/skills/{id}/share`
+    def share_skill(
+        self, skill_id: str, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/skills/{id}/share` (guarded)
 
         App function: shareSkill.
 
         Body fields the app sends: scope.
         """
+        self._require_confirm(confirm, "POST /api/v1/skills/{id}/share")
         return self._call(
             "POST", f"/api/v1/skills/{skill_id}/share", query=None, body=body, fields=fields, auth=True
         )
 
-    def send_user_feedback(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/support/image-feedback`
+    def send_user_feedback(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`POST /api/v1/support/image-feedback` (guarded)
 
         App function: sendUserFeedback.
 
         Body fields the app sends: to, body, attachments, comment, subject, imageData, imageType.
         """
+        self._require_confirm(confirm, "POST /api/v1/support/image-feedback")
         return self._call(
             "POST", "/api/v1/support/image-feedback", query=None, body=body, fields=fields, auth=True
         )
 
-    def send_instruct_feedback(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/support/instruct-feedback`
+    def send_instruct_feedback(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/support/instruct-feedback` (guarded)
 
         App function: sendInstructFeedback.
         """
+        self._require_confirm(confirm, "POST /api/v1/support/instruct-feedback")
         return self._call(
             "POST", "/api/v1/support/instruct-feedback", query=None, body=body, fields=fields, auth=True
         )
 
-    def send_pre_login_feedback(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /api/v1/support/pre-login-feedback`
+    def send_pre_login_feedback(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /api/v1/support/pre-login-feedback` (guarded)
 
         App function: sendPreLoginFeedback.
 
@@ -1754,6 +1811,7 @@ class Endpoints(EndpointGroup):
 
         Sent without authentication.
         """
+        self._require_confirm(confirm, "POST /api/v1/support/pre-login-feedback")
         return self._call(
             "POST", "/api/v1/support/pre-login-feedback", query=None, body=body, fields=fields, auth=False
         )
@@ -2005,8 +2063,8 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", "/history/context-stats", query=None, auth=True)
 
-    def report_transcript(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /history/report`
+    def report_transcript(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`POST /history/report` (guarded)
 
         App function: reportTranscript.
 
@@ -2014,6 +2072,7 @@ class Endpoints(EndpointGroup):
         serverFinalizedText, pastedText, feedback, audio, logs, usedFallbackAsr, usedFallbackFormatting,
         architecture, region, imageData, imageName, imageType, selectedLanguages.
         """
+        self._require_confirm(confirm, "POST /history/report")
         return self._call("POST", "/history/report", query=None, body=body, fields=fields, auth=True)
 
     def get_user_stats(self) -> Any:
@@ -2208,20 +2267,24 @@ class Endpoints(EndpointGroup):
         """
         return self._call("GET", "/llm/voice_profile/latest", query=None, auth=True)
 
-    def send_mic_quiz_email(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /marketing/mic-quiz/email-results`
+    def send_mic_quiz_email(self, *, body: dict | None = None, confirm: bool = False, **fields: Any) -> Any:
+        """`POST /marketing/mic-quiz/email-results` (guarded)
 
         App function: sendMicQuizEmail.
         """
+        self._require_confirm(confirm, "POST /marketing/mic-quiz/email-results")
         return self._call(
             "POST", "/marketing/mic-quiz/email-results", query=None, body=body, fields=fields, auth=True
         )
 
-    def send_mic_quiz_v2_email(self, *, body: dict | None = None, **fields: Any) -> Any:
-        """`POST /marketing/mic-quiz/email-results-v2`
+    def send_mic_quiz_v2_email(
+        self, *, body: dict | None = None, confirm: bool = False, **fields: Any
+    ) -> Any:
+        """`POST /marketing/mic-quiz/email-results-v2` (guarded)
 
         App function: sendMicQuizV2Email.
         """
+        self._require_confirm(confirm, "POST /marketing/mic-quiz/email-results-v2")
         return self._call(
             "POST", "/marketing/mic-quiz/email-results-v2", query=None, body=body, fields=fields, auth=True
         )

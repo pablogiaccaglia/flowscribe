@@ -16,6 +16,7 @@ from pathlib import Path
 
 from tools.extract.gen_api import EXCLUDE, GUARDED, generatable
 from tools.extract.handwritten import BY_FUNCTION, BY_PATH
+from tools.extract.write_checks import CHECKS
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "docs/reference/generated"
@@ -103,10 +104,12 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
         "listed for completeness only (staff-only, test and throwaway-account endpoints). For a path the app computes",
         "at run time there is no generated method, and the column names the hand-written one instead.",
         "",
-        "A blank **Live** cell means no live call was made to that endpoint. The probe calls only reads without",
-        "parameters; writes were exercised only where the written pages say so, on `flowscribe-test-*` objects; and",
-        "calls that spend money, change the plan, delete or erase data, or act on an enterprise or a team were not",
-        "called at all. The answers of the calls flowscribe uses are described on the written pages.",
+        "The **Live** column gives, for a read, the status the live read probe received; the probe calls only reads",
+        "without parameters, so a blank cell on a read means it was not called. For a write it says what was done",
+        "on the live service and when: a live write test on a `flowscribe-test-*` object or an account value written",
+        "back unchanged, a call whose answer was recorded, a validation answer only, or why it was not called",
+        "(`tools/extract/write_checks.py`). Guarded calls are never called. The answers of the calls flowscribe uses",
+        "are described on the written pages.",
         "Paths written `<computed: …>` are built at run time by the app; their meaning is in the app",
         "function's name.",
         "",
@@ -128,12 +131,16 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
         for e in rows:
             seen = reads.get(e["path"]) if e["method"] == "GET" else None
             live = str(seen["status"]) if seen else ""
+            if e["method"] != "GET":
+                key = f"{e['method']} {re.sub(r'\{[^}]*\}', '{id}', e['path'])}"
+                live = CHECKS.get(key, "")
             if EXCLUDE.search(e["path"]):
                 use = "not implemented"
             elif not generatable(e["path"]):
                 use = next((BY_FUNCTION[f] for f in e["app_functions"] if f in BY_FUNCTION), "no method")
             elif (GUARDED.search(e["path"]) and e["method"] != "GET") or FN_GUARDED & set(e["app_functions"]):
                 use = "guarded"
+                live = live or "not called (guarded)"
             else:
                 use = ""
             auth = "" if e["auth"] else " (no auth)"

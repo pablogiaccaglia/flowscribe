@@ -27,6 +27,28 @@ def flow():
         yield f
 
 
+def other_objects(flow: Flow) -> dict[str, set[str]]:
+    """Ids of the objects that are not test objects, to check that the tests leave them alone."""
+    skills = flow.api.list_skills() or {}
+    return {
+        "dictionary": {e.word for e in flow.dictionary.list() if not e.word.startswith(PREFIX)},
+        "meetings": {m.id for m in flow.meetings.list() if not m.title.startswith(PREFIX)},
+        "folders": {
+            x["id"] for x in flow.folders.list()["folders"] if not str(x.get("name", "")).startswith(PREFIX)
+        },
+        "notes": {n["id"] for n in flow.notes.list() if not str(n.get("title") or "").startswith(PREFIX)},
+        "todos": {t["id"] for t in flow.todos.list() if not str(t.get("title") or "").startswith(PREFIX)},
+        "skills": {
+            k["id"] for k in skills.get("skills") or [] if not str(k.get("name") or "").startswith(PREFIX)
+        },
+    }
+
+
+@pytest.fixture(scope="module", autouse=True)
+def baseline(flow):
+    return other_objects(flow)
+
+
 def test_dictionary_round_trip(flow: Flow) -> None:
     word = f"{PREFIX}word-{uuid.uuid4().hex[:6]}"
     try:
@@ -113,12 +135,6 @@ def test_meeting_upload_gives_two_speakers(flow: Flow, tmp_path: Path) -> None:
     assert "antenna" in meeting.transcript_text().lower()
 
 
-def test_nothing_left_behind(flow: Flow) -> None:
-    assert not [e.word for e in flow.dictionary.list() if e.word.startswith(PREFIX)]
-    assert not [m.id for m in flow.meetings.list() if m.title.startswith(PREFIX)]
-    assert not [x for x in flow.folders.list()["folders"] if str(x.get("name", "")).startswith(PREFIX)]
-
-
 def test_multipart_upload_and_meeting_calls(flow: Flow, tmp_path: Path) -> None:
     clip = two_voices(tmp_path)
     seen: dict = {}
@@ -142,5 +158,89 @@ def test_multipart_upload_and_meeting_calls(flow: Flow, tmp_path: Path) -> None:
         except Exception as exc:  # recorded, not asserted: the server answered 404 on other meetings
             seen["summary_language"] = repr(exc)
         print("summary language:", str(seen["summary_language"])[:200])
+
+        # Folder membership, speaker reassignment and meeting chips on the same test meeting.
+        folder_id = flow.api.create_folder(name=f"{PREFIX}meeting-folder", description="live test")["folder"][
+            "id"
+        ]
+        try:
+            added = flow.api.add_folder_meeting(folder_id, meeting_id=meeting.id)
+            assert added.get("added") is True or added.get("slug"), added
+            flow.api.remove_folder_meeting(folder_id, meeting.id)
+        finally:
+            flow.api.delete_folder(folder_id)
+        first = meeting.lines[0]
+        other = next(line.speaker_id for line in meeting.lines if line.speaker_id != first.speaker_id)
+        moved = flow.meetings.reassign_lines(meeting, [first.entry_id], other)
+        assert moved["changed_entry_count"] == 1 and moved["refined_uploaded_at"]
+        try:
+            chips = flow.api.create_meeting_post_meeting_chips(meeting.id)
+            print("post-meeting chips:", sorted(chips) if isinstance(chips, dict) else chips)
+        except Exception as exc:  # recorded, not asserted: the feature may be off for the account
+            print("post-meeting chips:", repr(exc)[:200])
     finally:
         flow.meetings.delete(meeting.id)
+
+
+def test_skill_round_trip(flow: Flow) -> None:
+    skill_id = str(uuid.uuid4())
+    name = f"{PREFIX}skill"
+
+    def find() -> dict | None:
+        return next(
+            (k for k in (flow.api.list_skills() or {}).get("skills") or [] if k["id"] == skill_id), None
+        )
+
+    flow.api.create_skill(
+        body={"id": skill_id, "name": name, "command": PREFIX + "skill", "instructions": "Reply with ok."}
+    )
+    try:
+        assert find() and find()["name"] == name
+        flow.api.update_skill(skill_id, body={"instructions": "Reply with yes."})
+        assert find()["instructions"] == "Reply with yes."
+    finally:
+        flow.api.delete_skill(skill_id)
+    assert find() is None
+
+
+def test_note_and_todo_round_trips(flow: Flow) -> None:
+    note = flow.notes.create(f"{PREFIX}note", "Written by the flowscribe live tests.")
+    try:
+        assert any(n["id"] == note["id"] for n in flow.notes.list())
+    finally:
+        flow.notes.delete(note)
+    assert not any(n["id"] == note["id"] for n in flow.notes.list())
+    todo = flow.todos.create(f"{PREFIX}todo")
+    try:
+        assert any(t["id"] == todo["id"] and t["status"] == "open" for t in flow.todos.list())
+    finally:
+        flow.todos.delete(todo)
+    assert not any(t["id"] == todo["id"] for t in flow.todos.list())
+
+
+def test_account_values_written_back_unchanged(flow: Flow) -> None:
+    prefs = flow.account.preferences()
+    flow.api.update_user_preferences(body={"preferences": prefs["preferences"]})
+    assert flow.account.preferences()["preferences"] == prefs["preferences"]
+    profile = flow.account.profile()
+    flow.api.update_user_profile(
+        body={"first_name": profile["first_name"], "last_name": profile["last_name"]}
+    )
+    assert flow.account.profile() == profile
+    user_id = profile["user_id"]
+    saved = flow.api.post_instruct_history_upload(
+        body={"user_id": user_id, "instruct_chat_sessions": [], "instruct_history_records": []}
+    )
+    assert saved["num_rows_saved"] == 0
+    assert flow.api.upload_user_voice_preferences(body={"voice_preferences": []})["num_rows_saved"] == 0
+
+
+def test_nothing_left_behind(flow: Flow, baseline: dict[str, set[str]]) -> None:
+    assert not [e.word for e in flow.dictionary.list() if e.word.startswith(PREFIX)]
+    assert not [m.id for m in flow.meetings.list() if m.title.startswith(PREFIX)]
+    assert not [x for x in flow.folders.list()["folders"] if str(x.get("name", "")).startswith(PREFIX)]
+    assert not [n["id"] for n in flow.notes.list() if str(n.get("title") or "").startswith(PREFIX)]
+    assert not [t["id"] for t in flow.todos.list() if str(t.get("title") or "").startswith(PREFIX)]
+    # Every object that was there before the tests is still there (new ones may appear from the app itself).
+    now = other_objects(flow)
+    assert {kind: sorted(baseline[kind] - now[kind]) for kind in baseline} == {kind: [] for kind in baseline}

@@ -47,6 +47,30 @@ def test_parse_meeting_renders_transcript() -> None:
     meeting = parse_meeting(raw)
     assert meeting.transcript_text() == "[00:01:02] Ada: Hello\n[00:01:15] Speaker 3: Hi\nLinus T: Bye"
     assert meeting.summary == "(Ada) sends quotes; Speaker 3 approves"
+    assert [line.entry_id for line in meeting.lines] == ["a", "b", "c"]
+
+
+def test_reassign_lines_names_the_transcript_version(tmp_path: Path) -> None:
+    from flowscribe.api.areas import Meetings
+
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"changed_entry_count": 1})
+
+    meeting = parse_meeting(
+        {"id": "m1", "refined_uploaded_at": "2026-12-01T10:00:00Z", "current_job_id": "j1"}
+    )
+    with rest(tmp_path, handler) as client:
+        Meetings(client, Endpoints(client)).reassign_lines(meeting, ["a"], 2)
+    assert seen[0].method == "PATCH" and seen[0].url.path == "/api/v1/meetings/m1/transcript-speakers"
+    assert json.loads(seen[0].content) == {
+        "expected_refined_uploaded_at": "2026-12-01T10:00:00Z",
+        "current_job_id": "j1",
+        "entry_ids": ["a"],
+        "target_refined_speaker_id": 2,
+    }
 
 
 def test_pull_all_follows_cursors_and_stops_on_repeats(tmp_path: Path) -> None:

@@ -31,6 +31,10 @@ EXCLUDE = re.compile(
 GUARDED = re.compile(
     r"/payment/|/promos/|/referral/|claim_trial|usage-data-erasure|/enterprise|seat-request"
     r"|/sandbox|hipaa-baa|/support/users|/teams/|/dictionary/team"
+    # Calls that reach other people or Wispr staff: email, calendar invitations and notices, sharing, folder
+    # members and grants, feedback and reports (Pablo, 1 Dec 2026).
+    r"|/automations/(send-email|add-calendar)|/share(/|$)|/members|/grants|/marketing/|/support/"
+    r"|/history/report|feedback|/notetaker-notices"
 )
 
 

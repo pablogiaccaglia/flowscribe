@@ -166,7 +166,8 @@ def dictionary_remove(args):
 
 @_guard
 def cleanup_tests(args):
-    """Remove objects the live tests create (`flowscribe-test-*`): dictionary words, meetings, folders."""
+    """Remove objects the live tests create (`flowscribe-test-*`): dictionary words, meetings, folders,
+    notes, todos and skills."""
     f = _flow(args)
     words = [e for e in f.dictionary.list() if e.word.startswith("flowscribe-test-")]
     meetings = [m for m in f.meetings.list() if m.title.startswith("flowscribe-test-")]
@@ -190,7 +191,27 @@ def cleanup_tests(args):
         )
         if not args.dry_run:
             f.api.delete_folder(x["id"])
-    if not (words or meetings or folders):
+    notes = [n for n in f.notes.list() if str(n.get("title") or "").startswith("flowscribe-test-")]
+    todos = [t for t in f.todos.list() if str(t.get("title") or "").startswith("flowscribe-test-")]
+    skills = [
+        k
+        for k in (f.api.list_skills() or {}).get("skills") or []
+        if str(k.get("name") or "").startswith("flowscribe-test-")
+    ]
+    verb = "would delete" if args.dry_run else "deleting"
+    for n in notes:
+        print(f"{verb} note {n['id']} ({n.get('title')})", file=sys.stderr)
+        if not args.dry_run:
+            f.notes.delete(n)
+    for t in todos:
+        print(f"{verb} todo {t['id']} ({t.get('title')})", file=sys.stderr)
+        if not args.dry_run:
+            f.todos.delete(t)
+    for k in skills:
+        print(f"{verb} skill {k['id']} ({k.get('name')})", file=sys.stderr)
+        if not args.dry_run:
+            f.api.delete_skill(k["id"])
+    if not (words or meetings or folders or notes or todos or skills):
         print("nothing to clean up", file=sys.stderr)
 
 

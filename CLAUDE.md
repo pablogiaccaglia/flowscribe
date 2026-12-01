@@ -16,7 +16,8 @@ flowscribe is a public repository, so anyone can read whatever is committed to i
 
 ## Account safety
 
-- Live write tests only create, change and delete objects whose name starts with `flowscribe-test-`, so they leave everything else in the account untouched.
+- Live write tests only create, change and delete objects whose name starts with `flowscribe-test-`, so they leave everything else in the account untouched. The one exception is account-wide state (preferences, profile, user context, an existing contact): a test may write back, unchanged, a value it has just read, and an upload call may be sent with an empty batch. A call with no way back, such as one that regenerates, archives or disconnects something, is not called.
+- Calls that reach other people or Wispr staff (email, calendar invitations and notices, sharing, folder members and grants, feedback and reports) are guarded like the calls below and are never called live.
 - Never refresh the desktop app's own token: WorkOS rotates refresh tokens, so an outside refresh would sign
   the app out. flowscribe refreshes only its own, separate session.
 - Calls that spend money, change the account's plan, use referral, promo or trial codes, erase data, delete

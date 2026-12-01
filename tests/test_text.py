@@ -94,9 +94,26 @@ def test_free_form_transform_streams(tmp_path: Path) -> None:
     sse = b"event: result\ndata: " + json.dumps(result).encode() + b"\n\n"
     t = tools(tmp_path, {"/api/v1/transform/apply/dynamic/stream": sse}, seen)
     assert t.transform("shorten", {"a": "long"}).documents == {"a": "B"}
-    assert seen["/api/v1/transform/apply/dynamic/stream"]["trajectory"] == [
-        {"kind": "user_prompt", "message": "shorten"}
-    ]
+    body = seen["/api/v1/transform/apply/dynamic/stream"]
+    assert body["trajectory"] == [{"kind": "user_prompt", "message": "shorten"}]
+    assert body["allowed_tools"] == ["rewrite"] and body["source"] == "scratchpad_chat"
+
+
+def test_free_form_transform_replace_and_chat_steps(tmp_path: Path) -> None:
+    result = {
+        "steps": [
+            {"kind": "replace", "edits": [{"name": "draft", "old_string": "nine", "new_string": "ten"}]},
+            {"kind": "chat", "text": "Moved to ten."},
+        ]
+    }
+    sse = b"event: result\ndata: " + json.dumps(result).encode() + b"\n\n"
+    t = tools(tmp_path, {"/api/v1/transform/apply/dynamic/stream": sse}, {})
+    out = t.transform("move it", "meet at nine", tools=["replace", "chat"])
+    assert out.documents == {"draft": "meet at ten"} and out.messages == ["Moved to ten."]
+    with pytest.raises(ValueError):
+        t.transform("x", "y", tools=[])
+    with pytest.raises(ValueError):
+        t.transform("x", "y", tools=["bogus"])
 
 
 def test_transcribe_wav_sends_base64(tmp_path: Path) -> None:

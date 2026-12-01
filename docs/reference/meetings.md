@@ -87,6 +87,24 @@ The notetaker can import meetings recorded by Zoom or Fireflies. In flowscribe t
 Only the connection status was called live, because connecting needs an account at the provider and
 importing creates meetings.
 
+## Editing a meeting
+
+- **Moving lines to another speaker.** `PATCH /api/v1/meetings/{id}/transcript-speakers` takes `entry_ids`
+  (the `id` of each line in the refined transcript), the target speaker as `target_refined_speaker_id`, and
+  two fields that name the version being edited: `expected_refined_uploaded_at` and `current_job_id`, both
+  from the meeting record. The server answers `{changed_entry_count, target_speaker_id, refined_uploaded_at}`
+  and the app reads HTTP 409 as a stale version (not seen live). In flowscribe this is `flow.meetings.reassign_lines(meeting,
+  entry_ids, speaker_id)`, and `TranscriptLine.entry_id` holds each line's id. On 1 Dec 2026 one line of a
+  two-speaker test meeting moved to the other speaker.
+- **Splitting a speaker.** `POST …/transcript-speakers/split` takes the same version fields, `speaker_id` and
+  `partitions` (groups of voices). It was not called live.
+- **Folders.** `POST /api/v1/folders/{id}/meetings` with `{meeting_id}` puts a meeting in a folder and
+  `DELETE /api/v1/folders/{id}/meetings/{meeting_id}` takes it out; both worked on test objects on 1 Dec.
+  The folder rule calls (`/meeting-rules`, `/meeting-rules/series`) answered 404 "Folder not found" on a new
+  personal folder, so what kind of folder they need is not known.
+- **Post-meeting chips.** `POST meetings/{id}/post-meeting-chips` takes no body and answered
+  `{chips, outcome}` on a test meeting.
+
 ## Other meeting calls
 
 The meeting area of the API has 68 REST calls in all, listed in [rest-api.md](rest-api.md#meetings-and-the-notetaker). They cover sharing and recipients, reassigning and splitting speakers, quick summaries, folder suggestions, media images, the imports and the notetaker chat, and flowscribe reaches each of them through `flow.api` or the methods above. Only the calls described on this page have been exercised live.

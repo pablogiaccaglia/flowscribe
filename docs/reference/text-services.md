@@ -19,7 +19,7 @@ live calls on 28 Nov 2026 with app version 1.6.1655.
 | `POST /llm/check_sensibility` | `transcript` | `{score}` between 0 and 1 | `text.sensibility()` |
 | `POST /api/v1/transform/suggestions` | `content`, `count` | `{suggestions: [{id, label, category, prompt, ...}]}` | `text.suggestions()` |
 | `POST /api/v1/transform/apply/suggestion` | `content`, `trajectory`, `suggestion_id` | `{steps, suggestions, toast}` | `text.apply_suggestion()` |
-| `POST /api/v1/transform/apply/dynamic/stream` | `content`, `trajectory` | server-sent events; see below | `text.transform()` |
+| `POST /api/v1/transform/apply/dynamic/stream` | `content`, `trajectory`, `allowed_tools` | server-sent events; see below | `text.transform()` |
 | `POST /api/v1/transform/apply/stream` | `source`, `editable_content`, `read_only_content`, `suggestion_id`, `suggestions_count` (at least 1) | server-sent events: `{steps, transformed_text, suggestions, ...}` | `text.apply_suggestion_stream()` |
 | `GET /llm/voice_profile` | optional `word_count_milestone` | the voice profile | `text.voice_profile()` |
 | `POST /llm/completion` | `model`, `messages` | `{content}` | `text.completion()` |
@@ -53,10 +53,23 @@ and takes an empty trajectory. On 28 Nov it returned the shortened block as
 
 The `apply/dynamic/stream` call is the free-form variant. It answers with server-sent events, and the last
 event is `event: result`, whose data is `{steps, ...}` (the format is described in
-[sockets.md](sockets.md#server-sent-events)). On 28 Nov the server accepted a request with one block and one
-`user_prompt` item but returned no steps, both with and without a `source` field. The cause is unknown. It
-could be an account flag, a block format that only the app's scratchpad uses, or a field that the app fills
-in from the scratchpad's state.
+[sockets.md](sockets.md#server-sent-events)). Besides `content` and `trajectory`, the request needs
+`allowed_tools`, the list of step kinds the model may return. Without it the server answers with an empty
+`steps` list. The app's scratchpad sends `allowed_tools: ["rewrite"]` and `source: "scratchpad_chat"`; the
+`source` field is optional. The server accepts five tools, and each returns a different step:
+
+| Tool | Step returned | Observed on 1 Dec 2026 |
+|---|---|---|
+| `rewrite` | `{kind: "rewrite", documents: [{name, text}]}`, the new text of a block | "Make this more formal" rewrote the block |
+| `replace` | `{kind: "replace", edits: [{name, old_string, new_string}]}`, exact substitutions in a block | "Replace nine with ten" returned one edit |
+| `chat` | `{kind: "chat", text}`, an answer that leaves the blocks alone | a one-sentence answer about the text |
+| `new_tab` | `{kind: "new_tab", text, ...}`, a new document | a Markdown meeting agenda |
+| `append` | not observed | the server answered "Transform did not return a tool result" to the one prompt tried |
+
+When several tools are allowed, the model picks one: with `rewrite` and `chat` allowed, a question about the
+text came back as a `chat` step. Any other tool name is refused with HTTP 422. In flowscribe,
+`text.transform(instruction, text, tools=[...])` sends the list (default `["rewrite"]`), applies `replace`
+edits to the input text, and returns `chat` and `new_tab` text in `messages`.
 
 `apply/stream` applies a suggestion through a stream, with the blocks in an older format: `editable_content`
 and `read_only_content` instead of `content.editable` and `content.read_only`. `suggestions_count` must be

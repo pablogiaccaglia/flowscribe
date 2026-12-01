@@ -48,6 +48,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 # The page generators hold long Markdown strings; wrapping them only obscures the output.
 "tools/extract/gen_*.py" = ["E501"]
 "tools/extract/handwritten.py" = ["E501"]
+"tools/extract/write_checks.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
