@@ -2,7 +2,8 @@
 
 Every object these tests create is named `flowscribe-test-…` and is deleted before the test ends; the last
 test checks that nothing is left (`flowscribe cleanup-tests` removes leftovers of an interrupted run). The
-meeting test uses one unit of the account's weekly meeting quota.
+meeting test uses one unit of the account's weekly meeting quota. Notes and todos are deleted the way the app
+deletes them, so each run leaves one deleted note and one deleted todo on the server, marked `is_deleted`.
 """
 
 from __future__ import annotations
@@ -241,6 +242,8 @@ def test_nothing_left_behind(flow: Flow, baseline: dict[str, set[str]]) -> None:
     assert not [x for x in flow.folders.list()["folders"] if str(x.get("name", "")).startswith(PREFIX)]
     assert not [n["id"] for n in flow.notes.list() if str(n.get("title") or "").startswith(PREFIX)]
     assert not [t["id"] for t in flow.todos.list() if str(t.get("title") or "").startswith(PREFIX)]
+    skills = (flow.api.list_skills() or {}).get("skills") or []
+    assert not [k["id"] for k in skills if str(k.get("name") or "").startswith(PREFIX)]
     # Every object that was there before the tests is still there (new ones may appear from the app itself).
     now = other_objects(flow)
     assert {kind: sorted(baseline[kind] - now[kind]) for kind in baseline} == {kind: [] for kind in baseline}

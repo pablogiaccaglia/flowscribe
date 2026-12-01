@@ -54,7 +54,8 @@ def test_http_dictation(flow: Flow, tmp_path: Path) -> None:
         ["say", "-o", str(clip), "Please move the design review to Thursday afternoon."], check=True
     )
     out = flow.dictation.transcribe_http(clip)
-    # One run in five on 1 Dec 2026 came back without the formatted text, so the raw text also counts.
+    # One run in five on 1 Dec 2026 failed a check on the formatted text alone; its answer was not recorded,
+    # so the raw text also counts.
     print("status:", out.get("status"))
     assert "thursday" in (out.get("llm_text") or out.get("asr_text") or "").lower(), out.get("status")
 
@@ -113,8 +114,3 @@ def test_calls_that_compute_and_store_nothing(flow: Flow, tmp_path: Path) -> Non
     assert "content" in api.extract_proper_nouns_from_screen_capture(
         image=base64.b64encode(png.read_bytes()).decode()
     )
-
-
-def test_voice_action_by_text(flow: Flow) -> None:
-    answer = flow.voice_action(text="What is two plus two? Answer with a digit.")
-    assert "4" in answer.text and answer.model and "done" in answer.frames

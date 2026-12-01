@@ -164,7 +164,7 @@ all 228 REST calls. Each page says what was observed live and when. The wire sch
 ## Safety rules built in
 
 - **The app's session is never refreshed.** A refresh from flowscribe would sign the desktop app out, as [Signing in](#signing-in) explains.
-- **Guarded calls need confirmation.** Calls that spend money, change the plan, use referral, promo or trial codes, erase data or act on an enterprise run only with `confirm=True` (or `--yes` on the command line), and the MCP server does not offer them at all.
+- **Guarded calls need confirmation.** Calls that spend money, change the plan, use referral, promo or trial codes, erase data, act on an enterprise, or reach other people or Wispr staff (email, calendar invitations, sharing, folder members, feedback and reports) run only with `confirm=True` (or `--yes` on the command line), and the MCP server does not offer them at all.
 - **Two kinds of endpoint have no client code.** Endpoints that create throwaway accounts and endpoints reserved for Wispr's staff appear in the inventory, but flowscribe has no code that calls them.
 - **flowscribe names itself as the client.** It sends its own name, `flowscribe`, and uses the platform value that the server's own schema provides for programmatic clients.
 - **The repository holds nothing of Wispr's.** flowscribe reads Wispr's sign-in identifiers from the installed app when it needs them, so neither those identifiers nor any of the app's code is in the repository.

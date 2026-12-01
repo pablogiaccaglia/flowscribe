@@ -38,6 +38,7 @@ checks passed.
 | Scope | Document every service; implement every user-facing call | Pablo, 28 Nov |
 | Auth | Read the desktop app's token, plus flowscribe's own login and refresh in a separate session | Pablo, 28 Nov |
 | Write tests | On Pablo's account, only `flowscribe-test-*` objects, deleted afterwards | Pablo, 28 Nov |
+| Voice actions | Keep `flowscribe voice-action` and `flow.voice_action`; the live check runs only with `-m live_voice`, because the app keeps the feature behind a flag that is off for the account | Pablo, 1 Dec |
 | Account-wide writes | Tested by writing back, unchanged, a value just read (preferences, profile, user context, a contact); uploads are sent empty; calls with no way back are not called | Pablo, 1 Dec |
 | Outward calls | Calls that reach other people or Wispr staff (email, calendar invitations, sharing, folder members and grants, feedback, reports) are guarded and never called live | Pablo, 1 Dec |
 | Install | GitHub only: `uv tool install git+https://github.com/pablogiaccaglia/flowscribe` (PyPI name taken) | Pablo, 28 Nov |
@@ -213,7 +214,7 @@ them "not observed" with the reason.
 | 15.1 | Microphone dictation with a person speaking | done | `dictate` fixed first: end of input no longer stops the recording, `--seconds` added, the input device is named, a silent recording fails with the Microphone permission message (`tests/test_dictate_cli.py`). Pablo's run on 1 Dec: 15.0 s from the headset, 0.933 word similarity to the sentence read (14 of 16 words) |
 | 15.2 | Free-form transform returns no steps | done | The scratchpad sends `allowed_tools: ["rewrite"]`; without it the answer is `{steps: []}`. Live 1 Dec: `rewrite`, `replace`, `chat`, `new_tab` answered, `append` gave "Transform did not return a tool result", unknown tools get 422. `text.transform(tools=...)`, live check `test_free_form_transform` |
 | 15.3 | Unguarded write methods: classify all 104, live-test the safe ones | done | 21 outward calls guarded (Pablo), leaving 83; each has a line in `tools/extract/write_checks.py`, shown in the catalogue's Live column, checked by `tests/test_write_checks.py`. New live write tests: skills, notes, todos, folder membership, speaker reassignment, chips, preferences and profile written back, empty uploads; 8 pass, nothing left, other objects unchanged. Model calls checked live (`test_calls_that_compute_and_store_nothing`). Not called, with reasons: calls with no way back, no delete, or a provider not connected. The empty-body probe of `PUT user/profile` was accepted (204) and changed nothing (checked) |
-| 15.4 | Realtime voice-actions and meeting sockets: check what enables them, exercise what the account allows | done | Voice actions: the account's `instruct-mode-experiment` flag is off, yet the server accepted sessions (`gpt-realtime-2`, openai); a typed and a spoken question answered with `text.final` + `done`; no tools offered. New `flowscribe.voice_actions`, `flow.voice_action`, `flowscribe voice-action`, unit tests against a local server, live check. Meeting socket: handshake accepted, `resume` closed with 1008 `not_enabled` for a test meeting, so not observable on this account |
+| 15.4 | Realtime voice-actions and meeting sockets: check what enables them, exercise what the account allows | done | Voice actions: the account's `instruct-mode-experiment` flag is off, yet the server accepted sessions (`gpt-realtime-2`, openai); a typed and a spoken question answered with `text.final` + `done`; no tools offered. New `flowscribe.voice_actions`, `flow.voice_action`, `flowscribe voice-action`, unit tests against a local server, live check. Meeting socket: the app opens it only when `notetaker-streaming-speaker-labels-desktop` or `ask-anything-nudges` is on, and both are off for the account; the server closed `resume` with 1008 `not_enabled` for a finished test meeting and for one registered as recording, so not observable on this account. `cleanup-tests` checked on a real test note, todo and skill (all removed) |
 | 15.5 | Docs, status, commit and push | done | `87f309b`, `c6c1ee1` and the commit closing 15.1 |
 
 ## Protocol facts established
@@ -300,7 +301,8 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   methods (since phase 14 taught the extractor the app's `meetingImportCall` and `dataExportCall` wrappers)
   named after the app's functions, one for each absolute path whose placeholders are whole segments. Guarded
   calls (payment, promos, referral, trial, erasure, account deletion, enterprise and team writes, team
-  dictionary writes, seat requests, HIPAA agreement) need `confirm=True`. The calls made through other
+  dictionary writes, seat requests, HIPAA agreement, and since 1 Dec the 21 calls that reach other people or
+  Wispr staff) need `confirm=True`; 54 methods in all. The calls made through other
   wrappers are hand-written in `src/flowscribe/api/extra.py`, `areas.py`, `text.py` and `dictation.py`, and
   `tools/extract/handwritten.py` maps each to its method for the catalogue.
 - **Default ordering decided (Claude):** CLI and MCP (phase 11) come before writes (phase 8), because they
