@@ -193,7 +193,7 @@ About 30 calls the app makes through wrapper code instead of its standard reques
 F2). Each is read from the app's code, implemented in `src/flowscribe/api/extra.py`, unit-tested on a mock
 transport, and checked live where that is safe. Calls that send email, file a report with Wispr, claim a
 trial, change the onboarding state or confirm an import get client code but no live call; the reference marks
-them "not observed" with the reason.
+them "not called" with the reason.
 
 | # | Step | State | Evidence |
 |---|---|---|---|
@@ -360,11 +360,6 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
     `POST|GET /api/v1/enterprise/seat-requests[/me]` (live `/me`: 403), `POST /api/v1/enterprise/consent/
     notice/{claim,confirm,release}` (body from the caller), `POST /api/v1/automations/actions/gmail/send`.
 
-## Open items
-
-- **`/llm/asr` length limit.** Tested on a 4 s clip only; test 1, 5 and 20 minutes before offering it as a
-  file route.
-
 - **Review fixes (28 Nov).** `delete_account` (`DELETE /api/v1/support/users`), team joins and team-dictionary
   writes are now guarded; generated methods exist only for absolute paths with whole-segment placeholders;
   a full live session finishes with the audio up to the limit; refreshes take a file lock and reuse a session
@@ -378,6 +373,20 @@ Observed on Wispr Flow 1.6.1631 for macOS, 28 Nov 2026, with Pablo's account.
   by their full ids until its garbage collection runs. A backup of the old history is kept outside the
   repository, at `~/Desktop/flowscribe-history-backup-2026-11-28.bundle`, and must never be pushed.
 
+## Open items
+
+Nothing here waits on Pablo. Each item says what it would take to close it.
+
+- **`/llm/asr` and `/llm/dictation` length limits.** Both were tested on clips of a few seconds only; test 1, 5
+  and 20 minutes before offering either as a file route.
+- **The `append` transform tool.** The server accepts it but answered "Transform did not return a tool result"
+  to the one prompt tried; a request that asks to add text at the end of a block may show what it needs.
+- **Summary language.** The read answered 404 "isn't available for this meeting" for every meeting tried, and the
+  write was not tried; a meeting recorded in the app, or a longer one, may be needed.
+- **Folder rules.** The meeting-rule calls answered 404 "Folder not found" on a new personal folder; a shared or
+  team folder may be what they need.
+- **Calls not called.** The REST catalogue's Live column gives, for each write call never made, why not.
+
 ## Open questions
 
 None yet.
@@ -388,3 +397,4 @@ None yet.
   locally.
 - 1 Dec 2026: phase 15 opened for the four open items; the free-form transform fixed (`allowed_tools`).
 - 1 Dec 2026: phase 15 closed: dictation from the microphone confirmed by Pablo, writes recorded, voice-actions client added, meeting socket off for the account.
+- 1 Dec 2026: second audit (`program/AUDIT-2026-12-01.md`): 9 findings of its own and 17 from an independent review fixed, read probe rerun, two questions for Pablo.

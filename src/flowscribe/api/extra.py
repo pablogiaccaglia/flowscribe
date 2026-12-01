@@ -1,10 +1,12 @@
 """Calls the desktop app makes through wrapper code instead of its standard request method.
 
 The extractor cannot read these calls' method and path from one standard place, so they were read from the
-app's code (1.6.1655) one by one and written here. Each docstring says what a live call returned on
-28 Nov 2026, or why no live call was made. Calls that send data to Wispr or to other people, change the
-account's onboarding or trial state, or act on an enterprise need `confirm=True`, like the guarded
-generated methods.
+app's code (1.6.1655) one by one and written here. The class docstrings say which calls were made live on
+28 Nov 2026 and what they returned; the guarded methods say they were never called. The guard follows the
+same rules as the generated methods: Gmail sending, consent notices, seat requests, trial claims, completing
+the account's onboarding and erasing Wispr Memory need `confirm=True`. The other writes here (starting
+Memory's onboarding, Memory commits, a curator run, connecting or running an import) act only on the
+account's own data and are not guarded.
 """
 
 from __future__ import annotations

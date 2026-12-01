@@ -22,7 +22,8 @@ def text() -> TextTools:
 
 
 def test_command(text: TextTools) -> None:
-    assert "9" in text.command("make it formal", SAMPLE) or "nine" in text.command("make it formal", SAMPLE)
+    out = text.command("make it formal", SAMPLE)
+    assert "9" in out or "nine" in out.lower(), out
 
 
 def test_route_command(text: TextTools) -> None:

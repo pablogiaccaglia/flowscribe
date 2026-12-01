@@ -105,7 +105,8 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
         "at run time there is no generated method, and the column names the hand-written one instead.",
         "",
         "The **Live** column gives, for a read, the status the live read probe received; the probe calls only reads",
-        "without parameters, so a blank cell on a read means it was not called. For a write it says what was done",
+        "without parameters, so a blank cell on a read means the probe did not call it (the written pages and the live",
+        "tests call some of these, and say so). For a write it says what was done",
         "on the live service and when: a live write test on a `flowscribe-test-*` object or an account value written",
         "back unchanged, a call whose answer was recorded, a validation answer only, or why it was not called",
         "(`tools/extract/write_checks.py`). Guarded calls are never called. The answers of the calls flowscribe uses",
@@ -136,8 +137,11 @@ def rest_page(inv: dict, observed: dict, meta: dict) -> str:
                 live = CHECKS.get(key, "")
             if EXCLUDE.search(e["path"]):
                 use = "not implemented"
+                live = live or ("" if e["method"] == "GET" else "not called (not implemented)")
             elif not generatable(e["path"]):
                 use = next((BY_FUNCTION[f] for f in e["app_functions"] if f in BY_FUNCTION), "no method")
+                if e["method"] != "GET" and "(guarded)" in use:
+                    live = live or "not called (guarded)"
             elif (GUARDED.search(e["path"]) and e["method"] != "GET") or FN_GUARDED & set(e["app_functions"]):
                 use = "guarded"
                 live = live or "not called (guarded)"

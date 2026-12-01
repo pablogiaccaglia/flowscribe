@@ -21,15 +21,19 @@ import base64
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from websockets.exceptions import ConnectionClosed, InvalidStatus, WebSocketException
+
 from flowscribe import audio
 from flowscribe.auth import Credentials
-from flowscribe.errors import FlowError, ProtocolError
-from flowscribe.transport.sockets import connect
+from flowscribe.errors import AuthError, FlowError, ProtocolError
+from flowscribe.transport.sockets import JsonSocket, connect
 
 PATH = "/api/v1/voice-actions/realtime"
 SAMPLE_RATE = 24000
 CHUNK_BYTES = SAMPLE_RATE * 2 // 10  # 100 ms of audio per `audio.append` frame
 DEFAULT_INSTRUCTIONS = "Answer the request in a short, plain reply."
+# Everything that means the connection failed (as in `flowscribe.events`).
+CONNECTION_ERRORS = (OSError, TimeoutError, WebSocketException)
 
 
 @dataclass
@@ -63,55 +67,84 @@ async def ask_async(
     base: str | None = None,
 ) -> VoiceAnswer:
     """Run one voice action: `text`, or `pcm` (24 kHz mono 16-bit audio). `context` describes the text field
-    (`app_name`, `app_url`, `before_text`, `selected_text`, `after_text`)."""
+    (`app_name`, `app_url`, `before_text`, `selected_text`, `after_text`).
+
+    Every failure is a `FlowError`: a refused connection (an `AuthError` for HTTP 401), a session the server
+    closes, no frame within `timeout` seconds, or an `error` frame.
+    """
     if (text is None) == (pcm is None):
         raise ValueError("give either text or pcm")
-    sock = await connect(PATH, credentials.token().value, **({"base": base} if base else {}))
     try:
-        await sock.send("session.start", instructions=instructions, tools=[], context=_context(context))
-        ready = await asyncio.wait_for(sock.receive(), timeout)
-        if ready.get("type") == "error":
-            raise FlowError(
-                f"voice action refused: {ready.get('message') or ready.get('code')}", detail=ready
-            )
-        if ready.get("type") != "session.ready":
-            raise ProtocolError(f"voice action: expected session.ready, got {ready.get('type')!r}")
-        if text is not None:
-            await sock.send("text.input", text=text)
-        else:
-            assert pcm is not None
-            for i in range(0, len(pcm), CHUNK_BYTES):
-                chunk = base64.b64encode(pcm[i : i + CHUNK_BYTES]).decode()
-                await sock.send(
-                    "audio.append", audio=chunk, encoding="pcm16", sample_rate=SAMPLE_RATE, channels=1
-                )
-            await sock.send("audio.commit")
-        frames: list[str] = []
-        deltas: list[str] = []
-        final: str | None = None
-        transcript: str | None = None
-        while True:
-            frame = await asyncio.wait_for(sock.receive(), timeout)
-            kind = frame.get("type") or ""
-            frames.append(kind)
-            if kind == "text.delta":
-                deltas.append(frame.get("text") or frame.get("delta") or "")
-            elif kind == "text.final":
-                final = frame.get("text")
-            elif kind == "transcript.final":
-                transcript = frame.get("text")
-            elif kind == "error":
-                raise FlowError(
-                    f"voice action failed: {frame.get('message') or frame.get('code')}", detail=frame
-                )
-            elif kind == "done":
-                break
-        try:
-            await sock.send("session.close")
-        except Exception:  # the server may already have closed after `done`
-            pass
+        sock = await connect(PATH, credentials.token().value, **({"base": base} if base else {}))
+    except InvalidStatus as exc:
+        code = exc.response.status_code
+        error = AuthError if code == 401 else FlowError
+        raise error(f"voice action: the server refused the connection (HTTP {code})", status=code) from None
+    except CONNECTION_ERRORS as exc:
+        raise FlowError(f"voice action: could not connect ({type(exc).__name__})") from exc
+    try:
+        return await _exchange(sock, text, pcm, instructions, context, timeout)
+    except ConnectionClosed as exc:
+        code, reason = (exc.rcvd.code, exc.rcvd.reason) if exc.rcvd else (None, "")
+        raise FlowError(
+            f"voice action: the server closed the session ({code} {reason})".rstrip(), status=code
+        ) from None
+    except TimeoutError:
+        raise FlowError(f"voice action: no answer within {timeout:.0f} s") from None
+    except CONNECTION_ERRORS as exc:
+        raise FlowError(f"voice action: the connection failed ({type(exc).__name__})") from exc
     finally:
         await sock.close()
+
+
+async def _exchange(
+    sock: JsonSocket,
+    text: str | None,
+    pcm: bytes | None,
+    instructions: str,
+    context: dict | None,
+    timeout: float,
+) -> VoiceAnswer:
+    await sock.send("session.start", instructions=instructions, tools=[], context=_context(context))
+    ready = await asyncio.wait_for(sock.receive(), timeout)
+    if ready.get("type") == "error":
+        raise FlowError(f"voice action refused: {ready.get('message') or ready.get('code')}", detail=ready)
+    if ready.get("type") != "session.ready":
+        raise ProtocolError(f"voice action: expected session.ready, got {ready.get('type')!r}")
+    if text is not None:
+        await sock.send("text.input", text=text)
+    else:
+        assert pcm is not None
+        for i in range(0, len(pcm), CHUNK_BYTES):
+            chunk = base64.b64encode(pcm[i : i + CHUNK_BYTES]).decode()
+            await sock.send(
+                "audio.append", audio=chunk, encoding="pcm16", sample_rate=SAMPLE_RATE, channels=1
+            )
+        await sock.send("audio.commit")
+    frames: list[str] = []
+    deltas: list[str] = []
+    final: str | None = None
+    transcript: str | None = None
+    while True:
+        frame = await asyncio.wait_for(sock.receive(), timeout)
+        kind = frame.get("type") or ""
+        frames.append(kind)
+        if kind == "text.delta":
+            deltas.append(frame.get("text") or frame.get("delta") or "")
+        elif kind == "text.final":
+            final = frame.get("text")
+        elif kind == "transcript.final":
+            transcript = frame.get("text")
+        elif kind == "tool.call":  # flowscribe offers no tools, so it never runs one
+            raise ProtocolError("voice action: the server asked to run a tool although none was offered")
+        elif kind == "error":
+            raise FlowError(f"voice action failed: {frame.get('message') or frame.get('code')}", detail=frame)
+        elif kind == "done":
+            break
+    try:
+        await sock.send("session.close")
+    except CONNECTION_ERRORS:  # the server may already have closed after `done`
+        pass
     return VoiceAnswer(
         final if final is not None else "".join(deltas),
         transcript,

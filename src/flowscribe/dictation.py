@@ -27,7 +27,7 @@ from pathlib import Path
 from flowscribe import __version__, audio
 from flowscribe.account.settings import DictationSettings, load_settings
 from flowscribe.auth import Credentials
-from flowscribe.errors import FlowError, ProtocolError
+from flowscribe.errors import AuthError, FlowError, ProtocolError
 from flowscribe.proto import flow_api_pb2 as pb
 from flowscribe.transport.grpc import TRANSIENT, GrpcTarget, TranscriptionChannel
 from flowscribe.transport.rest import RestClient
@@ -410,14 +410,18 @@ class Dictation:
         with the audio as a base64 WAV. The answer has `status`, `asr_text` (raw), `llm_text` (formatted) and
         `detected_language`. Live 28 Nov: a 3 s clip came back formatted. Length limits are untested, so use
         `transcribe_file` for recordings.
+
+        The access token travels in the body, as the app sends it. It is never part of an error: a refused
+        request is retried once with a fresh token in the body, and any token text is removed from the error
+        message and detail.
         """
         import base64
         import subprocess
 
         options = options or DictationOptions()
-        wav = subprocess.run(
+        proc = subprocess.run(
             [
-                "ffmpeg",
+                audio._ffmpeg(),
                 "-v",
                 "error",
                 "-nostdin",
@@ -433,13 +437,14 @@ class Dictation:
                 "-",
             ],
             capture_output=True,
-        ).stdout
-        if not wav:
-            raise FlowError(f"ffmpeg could not decode {path}")
+        )
+        wav = proc.stdout
+        if proc.returncode != 0 or not wav:
+            raise FlowError(f"ffmpeg could not decode {path}: {proc.stderr.decode(errors='replace')[-300:]}")
         settings = self.settings
         pipeline = ["transcribe", "align"] + (["format"] if options.formatting else [])
         request = {
-            "access_token": self.credentials.token().value,
+            "access_token": "",
             "audio": base64.b64encode(wav).decode(),
             "audio_packets": None,
             "pipeline": pipeline,
@@ -459,7 +464,21 @@ class Dictation:
             "user": {"uuid": settings.user_id},
             "metadata": {"session_id": self._session_id, "environment": "production"},
         }
-        return self.rest.post("/llm/dictation", {"request": request}, timeout=300) or {}
+
+        def send() -> dict:
+            token = self.credentials.token().value
+            try:
+                answer = self.rest.post(
+                    "/llm/dictation", {"request": {**request, "access_token": token}}, timeout=300
+                )
+            except FlowError as exc:
+                raise _without_token(exc, token) from None
+            return answer if isinstance(answer, dict) else {}
+
+        try:
+            return send()
+        except AuthError:  # the REST client refreshed its own session; the body must carry the new token too
+            return send()
 
     def live(
         self, options: DictationOptions | None = None, on_message: Callable[[pb.Response], None] | None = None
@@ -469,6 +488,24 @@ class Dictation:
 
 
 _ABORT = object()  # queued by LiveSession.abort(): end the request stream without a commit
+
+
+_JWT = re.compile(r"eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*){0,2}")
+
+
+def _without_token(exc: FlowError, token: str) -> FlowError:
+    """The same error with the token, or any piece of a JSON Web Token, replaced by `<token>`."""
+
+    def scrub(value):
+        if isinstance(value, str):
+            return _JWT.sub("<token>", value.replace(token, "<token>") if token else value)
+        if isinstance(value, dict):
+            return {k: scrub(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [scrub(v) for v in value]
+        return value
+
+    return type(exc)(scrub(str(exc)), status=exc.status, detail=scrub(exc.detail))
 
 
 class LiveSession:

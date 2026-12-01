@@ -375,7 +375,8 @@ def register(sub: argparse._SubParsersAction) -> None:
 
     add("account", account, "who is signed in, how, and the meeting quota")
     p = sub.add_parser(
-        "cleanup-tests", help="remove flowscribe-test-* words, meetings and folders left by live tests"
+        "cleanup-tests",
+        help="remove flowscribe-test-* words, meetings, folders, notes, todos and skills left by live tests",
     )
     p.add_argument("--dry-run", action="store_true", help="only list what would be removed")
     p.set_defaults(func=cleanup_tests)

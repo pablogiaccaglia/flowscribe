@@ -219,3 +219,68 @@ def test_http_dictation_body(tmp_path: Path) -> None:
     request = rec.body()["request"]
     assert request["pipeline"] == ["transcribe", "align"] and request["language"] == ["it"]
     assert request["user"] == {"uuid": "u-1"} and base64.b64decode(request["audio"])[:4] == b"RIFF"
+
+
+def test_http_dictation_errors_never_carry_the_token(tmp_path: Path) -> None:
+    from flowscribe.account.settings import DictationSettings
+    from flowscribe.dictation import Dictation
+    from flowscribe.errors import FlowError
+
+    clip = tmp_path / "c.wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=1", str(clip)], check=True
+    )
+
+    def echo(request: httpx.Request) -> httpx.Response:  # a validation answer that echoes the request back
+        sent = json.loads(request.content)["request"]
+        return httpx.Response(422, json={"detail": [{"loc": ["body"], "msg": "bad", "input": sent}]})
+
+    with rest(tmp_path, Recorder(echo)) as client:
+        token = client.credentials.token().value
+        d = Dictation(client.credentials, client, settings=DictationSettings(user_id="u-1"))
+        with pytest.raises(FlowError) as caught:
+            d.transcribe_http(clip)
+    assert token not in str(caught.value) and token not in json.dumps(caught.value.detail)
+    assert "<token>" in json.dumps(caught.value.detail)
+
+
+def test_http_dictation_retries_once_after_a_refused_sign_in(tmp_path: Path) -> None:
+    from flowscribe.account.settings import DictationSettings
+    from flowscribe.dictation import Dictation
+    from flowscribe.errors import AuthError
+
+    clip = tmp_path / "c.wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=1", str(clip)], check=True
+    )
+    rec = Recorder(lambda r: httpx.Response(401, json={"detail": "expired"}))
+    with rest(tmp_path, rec) as client:
+        d = Dictation(client.credentials, client, settings=DictationSettings(user_id="u-1"))
+        with pytest.raises(AuthError):
+            d.transcribe_http(clip)
+    assert len(rec.requests) == 2  # the app's token is never refreshed, so one retry and then the error
+
+
+def test_http_dictation_without_ffmpeg_names_the_fix(tmp_path: Path, monkeypatch) -> None:
+    from flowscribe import audio
+    from flowscribe.dictation import Dictation
+    from flowscribe.errors import FlowError
+
+    monkeypatch.setattr(audio.shutil, "which", lambda name: None)
+    with rest(tmp_path, Recorder()) as client:
+        with pytest.raises(FlowError, match="ffmpeg is needed"):
+            Dictation(client.credentials, client).transcribe_http(tmp_path / "missing.wav")
+
+
+def test_send_report_is_a_multipart_form_with_or_without_audio(tmp_path: Path) -> None:
+    rec = Recorder()
+    clip = tmp_path / "a.ogg"
+    clip.write_bytes(b"OggS")
+    with rest(tmp_path, rec) as client:
+        meetings = Meetings(client, Endpoints(client))
+        meetings.send_report("m1", {"purpose": "feedback"}, confirm=True)
+        meetings.send_report("m1", {"purpose": "feedback"}, audio=str(clip), confirm=True)
+    for request in rec.requests:
+        assert request.headers["content-type"].startswith("multipart/form-data")
+        assert b'name="purpose"' in request.content
+    assert b'filename="a.ogg"' in rec.requests[1].content

@@ -1,13 +1,16 @@
 """Live write checks on the signed-in account. Run with `uv run pytest -m live_write tests/live_write`.
 
 Every object these tests create is named `flowscribe-test-…` and is deleted before the test ends; the last
-test checks that nothing is left (`flowscribe cleanup-tests` removes leftovers of an interrupted run). The
-meeting test uses one unit of the account's weekly meeting quota. Notes and todos are deleted the way the app
-deletes them, so each run leaves one deleted note and one deleted todo on the server, marked `is_deleted`.
+test checks that nothing is left and that every other object is still there, and a teardown then runs
+`flowscribe cleanup-tests` in case a failure left something. Two tests upload a test meeting and delete it
+(deleted meetings did not count against the weekly quota when checked on 28 Nov). Notes and todos are deleted
+the way the app deletes them, so each run leaves one deleted note and one deleted todo on the server, marked
+`is_deleted`. Account-wide values (preferences, profile) are only written back unchanged.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import shutil
 import subprocess
@@ -48,6 +51,15 @@ def other_objects(flow: Flow) -> dict[str, set[str]]:
 @pytest.fixture(scope="module", autouse=True)
 def baseline(flow):
     return other_objects(flow)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def sweep(flow):
+    """After the last test (which reports any leftover), remove whatever test object a failure left behind."""
+    yield
+    from flowscribe.cli.groups import cleanup_tests
+
+    cleanup_tests(argparse.Namespace(source="auto", dry_run=False))
 
 
 def test_dictionary_round_trip(flow: Flow) -> None:

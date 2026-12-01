@@ -1,7 +1,7 @@
 {
  "app_version": "1.6.1655",
  "note": "Structure only (field names and types, statuses); values and messages are never recorded.",
- "observed": "2026-11-28",
+ "observed": "2026-12-01",
  "reads": {
   "/api/v1/access": {
    "shape": {
@@ -73,6 +73,21 @@
     ],
     "hasMore": "bool",
     "rooms": []
+   },
+   "status": 200
+  },
+  "/api/v1/data-export": {
+   "shape": {
+    "artifact_available": "bool",
+    "artifact_expires_at": null,
+    "categories": null,
+    "failure_code": null,
+    "per_step": null,
+    "request_id": null,
+    "requested_at": null,
+    "state": "str",
+    "terminal_at": null,
+    "warning_codes": []
    },
    "status": 200
   },
@@ -148,6 +163,9 @@
   },
   "/api/v1/insights": {
    "shape": {
+    "combined_current_streak": "int",
+    "combined_longest_streak": "int",
+    "combined_streak_last_date": "str",
     "current_streak": "int",
     "desktop_total_apps_used": "int",
     "desktop_total_dictionary_replacements": "int",
@@ -166,8 +184,8 @@
     "mobile_total_dictionary_replacements": "int",
     "mobile_total_words": "int",
     "mobile_total_words_corrected": "int",
-    "monthly_word_delta_percent": "float",
-    "previous_month_total_words": "int",
+    "monthly_word_delta_percent": null,
+    "previous_month_total_words": null,
     "total_words": "int",
     "words_per_minute": "float",
     "wpm_bucket_quantiles": [
@@ -193,7 +211,8 @@
       "mobile_apps": null,
       "mobile_words": "int"
      }
-    ]
+    ],
+    "meeting_days": []
    },
    "status": 200
   },
@@ -201,6 +220,8 @@
    "shape": {
     "chart_meeting_count": "int",
     "meeting_count": "int",
+    "notes_recorded_count": "int",
+    "notes_recorded_ms": "int",
     "top_people": [],
     "topics": [],
     "total_meeting_count": "int",
@@ -230,6 +251,18 @@
   },
   "/api/v1/me/active-cost-center": {
    "status": 404
+  },
+  "/api/v1/meeting-import/fireflies/connection": {
+   "shape": {
+    "status": "str"
+   },
+   "status": 200
+  },
+  "/api/v1/meeting-import/zoom/connection": {
+   "shape": {
+    "status": "str"
+   },
+   "status": 200
   },
   "/api/v1/meetings/shared": {
    "shape": {

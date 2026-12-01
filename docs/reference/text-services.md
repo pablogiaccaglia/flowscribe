@@ -74,7 +74,9 @@ edits to the input text, and returns `chat` and `new_tab` text in `messages`.
 `apply/stream` applies a suggestion through a stream, with the blocks in an older format: `editable_content`
 and `read_only_content` instead of `content.editable` and `content.read_only`. `suggestions_count` must be
 at least 1. On 28 Nov 2026 the `concise` suggestion answered with a `rewrite` step, the `transformed_text`
-and a list of follow-up suggestions.
+and a list of follow-up suggestions. On 1 Dec, 1 of 9 identical calls answered with an `error` event,
+`{"detail": "Transform request failed"}`, and the tenth call within the same minute got HTTP 429 with a
+`Retry-After` of 38 s; a caller should retry such an error once and keep to a few calls a minute.
 
 The voice profile (`GET /llm/voice_profile`) describes how the person writes. The app asks for it at
 word-count milestones, and the server accepts only 2,000, 12,000, 37,000, 87,000, 162,000, 262,000,

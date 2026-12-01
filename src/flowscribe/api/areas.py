@@ -224,7 +224,9 @@ class Meetings:
         """S3 multipart upload through `meetings/{id}/audio-uploads/{start,urls,complete}`, as the app does.
 
         Each part is sent with `PUT` and its base64 SHA-256 in `x-amz-checksum-sha256`; the `etag` S3 returns
-        for each part goes into the final `complete` call, which answers with an `outcome`.
+        for each part goes into the final `complete` call, which answers with an `outcome`; an answer without
+        one is taken as success. When a part fails, the S3 upload is left open, because no call to abort it is
+        known in the app; whether Wispr's bucket removes unfinished uploads is not known.
         """
         base = f"/api/v1/meetings/{meeting_id}/audio-uploads"
         common = {"job_id": job_id, "content_type": "audio/ogg", "mode": "primary"}
@@ -250,8 +252,10 @@ class Meetings:
             except httpx.TransportError as exc:
                 raise FlowError(f"part {part['number']} failed: network error ({exc})") from exc
             etag = resp.headers.get("etag")
-            if resp.status_code >= 300 or not etag:
+            if resp.status_code >= 300:
                 raise ProtocolError(f"part {part['number']} failed with HTTP {resp.status_code}")
+            if not etag:
+                raise ProtocolError(f"part {part['number']} was stored but S3 returned no ETag for it")
             etags.append({"number": part["number"], "etag": etag})
         done = (
             self.rest.post(
@@ -319,7 +323,7 @@ class Meetings:
         meeting_id: str,
         fields: dict[str, str],
         *,
-        audio: Path | None = None,
+        audio: str | Path | None = None,
         audio_content_type: str = "audio/ogg",
         confirm: bool = False,
     ) -> Any:
@@ -330,15 +334,18 @@ class Meetings:
         `confirm=True`; never called live. `fields` are the form fields: `report_id`, `purpose`,
         `reported_at`, and for feedback `feedback` and `report_category`, then `context_envelope`,
         `client_live_transcript`, `client_refined_transcript`, `client_notes`, `client_todos`, `client_meta`.
+        The form is always multipart, with or without audio. A refused sign-in is not retried.
         """
         self.api._require_confirm(confirm, f"POST /api/v1/meetings/{meeting_id}/report")
         token = self.rest.credentials.token().value
-        files = {"audio": (audio.name, audio.read_bytes(), audio_content_type)} if audio else None
+        parts: list[tuple[str, tuple]] = [(name, (None, str(value))) for name, value in fields.items()]
+        if audio is not None:
+            path = Path(audio)
+            parts.append(("audio", (path.name, path.read_bytes(), audio_content_type)))
         try:
             resp = self.rest.http.post(
                 f"{self.rest.base_url}/api/v1/meetings/{meeting_id}/report",
-                data=fields,
-                files=files,
+                files=parts,
                 timeout=300,
                 headers={"Authorization": token, "Cache-Control": "no-cache"},
             )
@@ -580,6 +587,13 @@ class Dictionary:
 # Notes, todos, folders --------------------------------------------------------------------------------
 
 
+def _acked(answer: dict, record_id: str, kind: str) -> dict:
+    """A sync answer lists in `acked` the ids of the records it took; anything else was refused."""
+    if record_id not in (answer.get("acked") or []):
+        raise ProtocolError(f"the server did not accept the {kind} {record_id}: {answer.get('rejected')}")
+    return answer
+
+
 def _now_ms() -> str:
     """Synced notes and todos carry their times as milliseconds since 1970, in a string."""
     return str(int(time.time() * 1000))
@@ -603,7 +617,7 @@ class Notes:
             "image_uploads": [],
             "refresh_image_ids": [],
         }
-        return self.rest.post("/api/v1/notes/sync", body) or {}
+        return _acked(self.rest.post("/api/v1/notes/sync", body) or {}, note["id"], "note")
 
     def create(self, title: str, content: str = "") -> dict:
         """Create a note; returns the record sent, whose `id` names the note. Live 1 Dec 2026."""
@@ -644,7 +658,7 @@ class Todos:
 
     def _push(self, todo: dict) -> dict:
         body = {"todos": [todo], "last_sync_time": _now_ms(), "page_cursor": None, "hard_refresh": False}
-        return self.rest.post("/api/v1/todos/sync", body) or {}
+        return _acked(self.rest.post("/api/v1/todos/sync", body) or {}, todo["id"], "todo")
 
     def create(self, title: str, *, status: str = "open", meeting_id: str | None = None) -> dict:
         """Create a todo; returns the record sent. `status` is one of `STATUSES`. Live 1 Dec 2026."""

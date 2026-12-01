@@ -2,7 +2,7 @@
 
 This reference describes the services the Wispr Flow desktop app talks to: the dictation stream, the REST
 API with its streamed responses, the websockets, and the sign-in. Its facts come from version 1.6.1655 of
-the desktop app for macOS and from live calls made on 28 Nov 2026 with one paid account. Wispr publishes
+the desktop app for macOS and from live calls made between 28 Nov and 1 Dec 2026 with one paid account. Wispr publishes
 no documentation for any of these services, and the app can change them with any update, so every page
 says which app version and which observation each fact comes from.
 
@@ -37,7 +37,10 @@ Every fact here comes from one of two sources, and each page keeps the two apart
   `tools/probe_reads.py`, called the read endpoints without parameters and kept only the structure of each
   answer. The required request fields come from the server's own validation messages, because the backend
   rejects an incomplete body with HTTP 422 and names each missing field. Write endpoints were called only
-  on objects named `flowscribe-test-…`, and those objects were deleted afterwards.
+  on objects named `flowscribe-test-…`, and those objects were deleted afterwards (deleted notes and todos stay
+  on the server marked `is_deleted`, as the app's do). Account-wide values such as preferences were only
+  written back unchanged, upload calls were sent empty batches, and calls that reach other people were never
+  made; the REST catalogue's Live column says, for every write call, which of these applied.
 
 An endpoint counts as fully described when the code gives its method, host, path, request fields and
 authentication, and its answer has either been seen live or is marked as not observed, with the reason.

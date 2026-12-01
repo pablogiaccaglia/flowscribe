@@ -25,7 +25,8 @@ class ProtocolError(FlowError):
 
 
 class ConfirmationRequired(FlowError):
-    """A call that spends money, changes the plan or erases data was made without `confirm=True`."""
+    """A guarded call (money, plan, codes, erasure, enterprise or team, or one that reaches other people) was
+    made without `confirm=True`."""
 
 
 class NotFound(FlowError):

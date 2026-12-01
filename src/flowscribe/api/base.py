@@ -37,6 +37,7 @@ class EndpointGroup:
     def _require_confirm(confirm: bool, what: str) -> None:
         if not confirm:
             raise ConfirmationRequired(
-                f"{what} spends money, changes the plan, uses a referral, promo or trial code, erases "
-                "data or acts on an enterprise. Pass confirm=True to run it."
+                f"{what} is guarded: calls that spend money, change the plan, use a referral, promo or "
+                "trial code, erase data, act on an enterprise or a team, or reach other people or Wispr "
+                "staff run only when asked for explicitly. Pass confirm=True to run it."
             )

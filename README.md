@@ -107,7 +107,7 @@ flowscribe api list
 flowscribe api get_notetaker_weekly_quota
 ```
 
-Most commands print machine-readable output when you add `--json`. A call that spends money, changes the plan or erases data refuses to run unless you also add `--yes`.
+Most commands print machine-readable output when you add `--json`. A guarded call, one that spends money, changes the plan, erases data or reaches other people (see [Safety rules built in](#safety-rules-built-in)), refuses to run unless you also add `--yes`.
 
 ## Using it from Python
 
@@ -125,7 +125,7 @@ with Flow() as flow:
         print(meeting.transcript_text())
 ```
 
-The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders`, `account` and `memory`, and `imports("zoom")` or `imports("fireflies")` reaches the meeting imports. The `api` area has 211 methods, one for each REST call whose path is fixed (the few calls whose path the app builds at run time have none), and each method's docstring gives its HTTP method and path, the fields the app sends, and what a live call returned. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
+The `Flow` object gives you every area of the account through a single sign-in. The main areas are `dictation`, `text`, `meetings`, `dictionary`, `notes`, `todos`, `folders`, `account` and `memory`; `imports("zoom")` or `imports("fireflies")` reaches the meeting imports, `voice_action()` asks the realtime voice assistant, and `events()` follows account changes. The `api` area has 211 methods, one for each REST call whose path is fixed (the few calls whose path the app builds at run time have hand-written methods instead). Each method's docstring gives its HTTP method and path and the fields the app sends, and for the reads the probe called, what the answer contained; the [REST catalogue](docs/reference/rest-api.md) says for every call what was done with it live. Every error is a subclass of `FlowError` (`AuthError`, `QuotaError`, `NotFound`, `Conflict`, `ProtocolError`, `ConfirmationRequired`), and its message says what to do next.
 
 ## Using it with coding agents
 
@@ -192,11 +192,12 @@ uv sync
 uv run pytest -q                  # unit tests, against in-process fakes; no network
 uv run pytest -m live tests/live  # live checks on the signed-in account; changes nothing in it
 uv run pytest -m live_write tests/live_write  # live writes on flowscribe-test-* objects, deleted after
+uv run pytest -m live_voice tests/live  # the voice-assistant check, only when asked for by name
 uv run ruff check src tests tools
 uv run python tools/check_tree.py # run before every push
 ```
 
-The unit tests run against an in-process gRPC server, a mock HTTP transport and a local websocket server, so they need neither the network nor an account. Before each push, `tools/check_tree.py` checks the tracked files and refuses the push if it finds tokens, Wispr's identifiers, the account's email, name or user UUID, audio files or extracted app code. The live write checks use one unit of the weekly meeting quota per run. The plan, the decisions behind it
+The unit tests run against an in-process gRPC server, a mock HTTP transport and a local websocket server, so they need neither the network nor an account. Before each push, `tools/check_tree.py` checks the tracked files and refuses the push if it finds tokens, Wispr's identifiers, the account's email, name or user UUID, audio files or extracted app code. The live write checks upload two test meetings per run and delete them; deleted meetings did not count against the weekly meeting quota when this was checked on 28 Nov. They also write the account's preferences and profile back unchanged, send two upload calls an empty batch, and leave one deleted note and one deleted todo on the server, marked `is_deleted` as the app leaves its own. The plan, the decisions behind it
 and the open items live in [program/STATUS.md](program/STATUS.md).
 
 ## Layout
@@ -205,6 +206,7 @@ and the open items live in [program/STATUS.md](program/STATUS.md).
 |---|---|
 | `src/flowscribe/client.py` | `Flow`, the entry point |
 | `src/flowscribe/events.py` | Live account change events from the sync websocket |
+| `src/flowscribe/voice_actions.py` | The realtime voice assistant over its websocket |
 | `src/flowscribe/appbundle.py` | Reading the installed desktop app's code archive in place |
 | `src/flowscribe/dictation.py`, `audio.py` | File and live transcription over the gRPC stream |
 | `src/flowscribe/text.py` | Polish, command mode, instruct, transforms, completion |
@@ -213,10 +215,10 @@ and the open items live in [program/STATUS.md](program/STATUS.md).
 | `src/flowscribe/transport/` | REST with server-sent events, the gRPC stream, websockets |
 | `src/flowscribe/proto/` | The wire schema rebuilt from the app, and the language codes |
 | `src/flowscribe/cli/`, `mcp_server.py` | The `flowscribe` command and the `flowscribe-mcp` server |
-| `tools/extract/` | The extractor that rebuilds schema and inventory from the installed app |
+| `tools/extract/` | The extractor that rebuilds schema and inventory from the installed app, and the record of hand-written and write calls |
 | `tools/probe_reads.py`, `tools/check_tree.py` | The live read probe (structure only) and the pre-push check |
 | `docs/reference/generated/` | Endpoint inventory, observed reads, app version |
-| `tests/` | Unit tests with fakes; `tests/live/` holds the opt-in live checks |
+| `tests/` | Unit tests with fakes; `tests/live/` and `tests/live_write/` hold the opt-in live checks |
 | `program/STATUS.md` | Plan, decisions, protocol facts and open items |
 
 flowscribe is released under the MIT licence, whose full text is in [LICENSE](LICENSE).

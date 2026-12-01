@@ -257,3 +257,22 @@ def test_dictionary_add_and_remove_upsert_single_entries(tmp_path: Path) -> None
         assert [e.word for e in d.list()] == ["Contoso"] and not d.remove("missing")
         with pytest.raises(ValueError):
             d.add("x", snippet=True)
+
+
+@pytest.mark.parametrize(("area", "path"), [("notes", "/api/v1/notes/sync"), ("todos", "/api/v1/todos/sync")])
+def test_note_and_todo_writes_need_the_server_to_ack(tmp_path: Path, area: str, path: str) -> None:
+    from flowscribe.api.areas import Notes, Todos
+
+    acked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        record = json.loads(request.content)[area][0]
+        return httpx.Response(200, json={"acked": [record["id"]] if acked else [], "rejected": None})
+
+    with rest(tmp_path, handler) as client:
+        kind = Notes(client) if area == "notes" else Todos(client)
+        with pytest.raises(ProtocolError, match="did not accept"):
+            kind.create("flowscribe-test-x")
+        acked.append("yes")
+        record = kind.create("flowscribe-test-x")
+        kind.delete(record)

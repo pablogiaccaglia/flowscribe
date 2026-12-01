@@ -2,7 +2,7 @@
 
 Every call here sends text to Wispr's servers and returns text; none changes data stored in the account.
 The request fields follow the desktop app (1.6.1655) and the server's own validation answers, and each
-method's docstring says what was observed live on 28 Nov 2026.
+method's docstring says what was observed live and when (28 Nov or 1 Dec 2026).
 """
 
 from __future__ import annotations
@@ -77,9 +77,14 @@ class TransformResult:
     messages: list[str] = field(default_factory=list)
 
 
+def _blocks(text: str | dict[str, str]) -> dict[str, str]:
+    """The editable text as named blocks; a plain string is the block `draft`."""
+    return {"draft": text} if isinstance(text, str) else dict(text)
+
+
 def content_blocks(text: str | dict[str, str], description: str = "Text to transform") -> list[dict]:
     """Transform endpoints take named blocks: `{name, description, content}`."""
-    items = {"draft": text} if isinstance(text, str) else text
+    items = _blocks(text)
     return [{"name": name, "description": description, "content": body} for name, body in items.items()]
 
 
@@ -92,10 +97,18 @@ def _documents(result: dict, original: dict[str, str] | None = None) -> Transfor
             if doc.get("name") is not None:
                 docs[doc["name"]] = doc.get("text", "")
         for edit in step.get("edits") or []:  # `replace` steps: exact substitutions in a named block
-            name = edit.get("name")
+            name, old, new = edit.get("name"), edit.get("old_string"), edit.get("new_string")
             current = docs.get(name, (original or {}).get(name))
-            if current is not None and edit.get("old_string") in current:
-                docs[name] = current.replace(edit["old_string"], edit.get("new_string", ""), 1)
+            # An edit that cannot be applied exactly (no such block, a missing or empty `old_string`, a
+            # missing `new_string`, text not found) is left out of `documents`; it stays in `steps`.
+            if (
+                isinstance(current, str)
+                and isinstance(old, str)
+                and isinstance(new, str)
+                and old
+                and old in current
+            ):
+                docs[name] = current.replace(old, new, 1)
         if step.get("kind") in ("chat", "new_tab") and step.get("text"):
             messages.append(step["text"])
     return TransformResult(docs, steps, result.get("suggestions"), messages)
@@ -273,7 +286,9 @@ class TextTools:
             "suggestion_id": suggestion_id,
             "source": source,
         }
-        return _documents(self.rest.post("/api/v1/transform/apply/suggestion", body, timeout=120) or {})
+        return _documents(
+            self.rest.post("/api/v1/transform/apply/suggestion", body, timeout=120) or {}, _blocks(text)
+        )
 
     def transform(
         self,
@@ -294,7 +309,7 @@ class TextTools:
         unknown = [t for t in tools if t not in TRANSFORM_TOOLS]
         if not tools or unknown:
             raise ValueError(f"tools must be a non-empty subset of {TRANSFORM_TOOLS}, got {list(tools)}")
-        blocks = {"draft": text} if isinstance(text, str) else dict(text)
+        blocks = _blocks(text)
         body: dict[str, Any] = {
             "content": {
                 "editable": content_blocks(blocks),
@@ -329,7 +344,7 @@ class TextTools:
             "suggestion_id": suggestion_id,
             "suggestions_count": max(1, suggestions_count),
         }
-        return _documents(self.rest.stream_result("/api/v1/transform/apply/stream", body))
+        return _documents(self.rest.stream_result("/api/v1/transform/apply/stream", body), _blocks(text))
 
     def voice_profile(self, word_count_milestone: int | None = None) -> Any:
         """The account's voice profile (`GET /llm/voice_profile`), optionally the one built at a milestone.

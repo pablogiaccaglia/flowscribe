@@ -25,6 +25,16 @@ from flowscribe.errors import FlowError
 # Peak sample value (of 32,767) below which the recording counts as silence. macOS delivers exact zeros when
 # the terminal app lacks Microphone permission; 16 (about -66 dBFS) sits below any real room noise.
 SILENCE_PEAK = 16
+# A recording shorter than this (Enter pressed at once, for example) holds nothing to transcribe.
+MIN_SECONDS = 0.3
+
+
+def positive_seconds(value: str) -> float:
+    """`--seconds` must be a number above zero."""
+    seconds = float(value)
+    if not seconds > 0:
+        raise argparse.ArgumentTypeError("must be more than 0")
+    return seconds
 
 
 def recording_limit(seconds: float | None) -> float:
@@ -75,7 +85,7 @@ def dictate(args: argparse.Namespace) -> int:
         with sounddevice.RawInputStream(
             samplerate=16000, channels=1, dtype="int16", blocksize=1600, callback=capture
         ):
-            how = f"for {limit:.0f} s" if args.seconds else f"at most {limit:.0f} s; press Enter to stop"
+            how = f"for {limit:g} s" if args.seconds else f"at most {limit:g} s; press Enter to stop"
             print(f"Recording from {device} ({how}).", file=sys.stderr)
             threading.Thread(target=wait_for_enter, daemon=True).start()
             stop.wait(limit)
@@ -83,6 +93,12 @@ def dictate(args: argparse.Namespace) -> int:
         if errors:
             raise errors[0]
         seconds = level["bytes"] / 32000
+        if seconds < MIN_SECONDS:
+            session.abort()
+            print(
+                f"error: the recording stopped after {seconds:.1f} s; nothing to transcribe.", file=sys.stderr
+            )
+            return 1
         if level["peak"] < SILENCE_PEAK:
             session.abort()
             print(
@@ -95,6 +111,14 @@ def dictate(args: argparse.Namespace) -> int:
     except FlowError as exc:
         session.abort()
         print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        session.abort()
+        print("stopped; nothing was sent for transcription.", file=sys.stderr)
+        return 130
+    except Exception as exc:  # the sound library's own errors: no input device, device busy, ...
+        session.abort()
+        print(f"error: the microphone could not be used: {exc}", file=sys.stderr)
         return 1
     print(f"Captured {seconds:.1f} s.", file=sys.stderr)
     print(piece.text)
@@ -126,7 +150,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     p.add_argument("--raw", action="store_true", help="skip Wispr's formatting pass")
     p.add_argument(
-        "--seconds", type=float, help="stop after this many seconds (default: Enter, or the 240 s limit)"
+        "--seconds",
+        type=positive_seconds,
+        help="stop after this many seconds (default: Enter, or the 240 s limit)",
     )
     p.set_defaults(func=dictate)
     p = sub.add_parser(

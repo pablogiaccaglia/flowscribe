@@ -133,3 +133,27 @@ def test_completion_and_demo_chat(tmp_path: Path) -> None:
     assert t.demo_chat("chat_gpt_demo", [{"speaker": "user", "message": "hello"}]) == "hi"
     with pytest.raises(ValueError):
         t.demo_chat("nope", [])
+
+
+def test_replace_edits_that_cannot_apply_are_left_out() -> None:
+    from flowscribe.text import _documents
+
+    edits = [
+        {"name": "draft", "new_string": "X"},  # no old_string
+        {"name": "draft", "old_string": "", "new_string": "X"},  # empty old_string
+        {"name": "draft", "old_string": "b", "new_string": None},  # missing new_string
+        {"name": "other", "old_string": "a", "new_string": "Y"},  # no such block
+        {"name": "draft", "old_string": "c", "new_string": "Z"},  # the one edit that applies
+    ]
+    out = _documents({"steps": [{"kind": "replace", "edits": edits}]}, {"draft": "a b c"})
+    assert out.documents == {"draft": "a b Z"} and len(out.steps) == 1
+
+
+def test_apply_suggestion_applies_replace_edits_to_the_input(tmp_path: Path) -> None:
+    answer = {
+        "steps": [
+            {"kind": "replace", "edits": [{"name": "draft", "old_string": "nine", "new_string": "ten"}]}
+        ]
+    }
+    t = tools(tmp_path, {"/api/v1/transform/apply/suggestion": answer}, {})
+    assert t.apply_suggestion("fix", "meet at nine").documents == {"draft": "meet at ten"}

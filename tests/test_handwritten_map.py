@@ -24,11 +24,15 @@ AREAS = {
 
 
 def test_named_methods_exist() -> None:
-    names = re.findall(r"`flow\.(\w+)(?:\.(\w+))?", " ".join([*BY_PATH.values(), *BY_FUNCTION.values()]))
+    text = " ".join([*BY_PATH.values(), *BY_FUNCTION.values()])
+    imports = re.findall(r'`flow\.imports\("(\w+)"\)\.(\w+)', text)
+    assert imports
+    for provider, method in imports:
+        assert provider in ("zoom", "fireflies") and hasattr(MeetingImports, method), method
+    names = re.findall(r"`flow\.(\w+)(?:\.(\w+))?", text)
     assert names
     for area, method in names:
         if area == "imports":
-            assert hasattr(MeetingImports, "catalog")
             continue
         if not method:
             assert hasattr(Flow, area), area

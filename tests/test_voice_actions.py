@@ -25,8 +25,9 @@ def run(tmp_path: Path, script, **kwargs):
 
         async with websockets.serve(handler, "localhost", 0, subprotocols=["access_token"]) as server:
             port = server.sockets[0].getsockname()[1]
+            kwargs.setdefault("timeout", 5)
             return await voice_actions.ask_async(
-                fake_credentials(tmp_path), base=f"ws://localhost:{port}", timeout=5, **kwargs
+                fake_credentials(tmp_path), base=f"ws://localhost:{port}", **kwargs
             )
 
     return asyncio.run(scenario()), received
@@ -76,3 +77,40 @@ def test_error_frame_raises(tmp_path: Path) -> None:
 def test_needs_exactly_one_input(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         voice_actions.ask(fake_credentials(tmp_path))
+
+
+def test_server_closing_the_session_is_a_flow_error(tmp_path: Path) -> None:
+    async def script(ws, received):
+        received.append(json.loads(await ws.recv()))
+        await ws.close(code=1008, reason="not_enabled")
+
+    with pytest.raises(FlowError, match="1008 not_enabled"):
+        run(tmp_path, script, text="x")
+
+
+def test_silence_is_a_flow_error_not_a_bare_timeout(tmp_path: Path) -> None:
+    async def script(ws, received):
+        received.append(json.loads(await ws.recv()))
+        await asyncio.sleep(1)
+
+    with pytest.raises(FlowError, match="no answer"):
+        run(tmp_path, script, text="x", timeout=0.3)
+
+
+def test_a_tool_call_is_refused(tmp_path: Path) -> None:
+    frames = [{"type": "tool.call", "call_id": "c1", "name": "send_email", "arguments": "{}"}]
+    with pytest.raises(FlowError, match="none was offered"):
+        run(tmp_path, lambda ws, r: answer(ws, r, frames=frames), text="x")
+
+
+def test_refused_handshake_is_a_flow_error(tmp_path: Path) -> None:
+    async def scenario():
+        def refuse(connection, request):
+            return connection.respond(403, "forbidden\\n")
+
+        async with websockets.serve(lambda ws: None, "localhost", 0, process_request=refuse) as server:
+            port = server.sockets[0].getsockname()[1]
+            await voice_actions.ask_async(fake_credentials(tmp_path), base=f"ws://localhost:{port}", text="x")
+
+    with pytest.raises(FlowError, match="HTTP 403"):
+        asyncio.run(scenario())
