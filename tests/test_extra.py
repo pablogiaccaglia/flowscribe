@@ -141,6 +141,11 @@ def test_summary_language_and_upload_links(tmp_path: Path) -> None:
     assert json.loads(link.content) == {"content_type": "application/x-ndjson", "size_bytes": 120}
 
 
+def test_multipart_part_size_is_the_servers_limit() -> None:
+    # Wispr's server refuses parts over 5,242,880 bytes and S3 refuses smaller non-final parts.
+    assert areas.MULTIPART_PART_BYTES == 5_242_880
+
+
 def test_multipart_upload_sends_checksums_and_etags(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(areas, "MULTIPART_PART_BYTES", 1000)
     audio = bytes(range(256)) * 10  # 2,560 bytes: three parts

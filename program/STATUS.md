@@ -387,6 +387,14 @@ Nothing here waits on Pablo. Each item says what it would take to close it.
   write was not tried; a meeting recorded in the app, or a longer one, may be needed.
 - **Folder rules.** The meeting-rule calls answered 404 "Folder not found" on a new personal folder; a shared or
   team folder may be what they need.
+- **Meeting uploads longer than 3 h 5 min.** The app stops its own recordings at 2 h 58 min (10,800 s minus
+  120 s, in the app's code), and Wispr's help pages give the same cap, but that cap is the app's: on 18 Dec 2026
+  the server processed an uploaded 3 h 5 min recording in full, with four speakers. The help pages also name an
+  upload size limit without a number. A longer test file (5 or 8 hours) would show where the server stops; if it
+  refuses or cuts one, flowscribe would need to split the file into meetings and join the transcripts, with
+  speaker numbers that do not carry across pieces.
+- **Choosing the upload route automatically.** `--multipart` is still opt-in; the single-form route has not been
+  tried on a file above a few MB. Making multipart the default above one part (5 MiB) would match the app.
 - **Calls not called.** The REST catalogue's Live column gives, for each write call never made, why not.
 
 ## Open questions
@@ -401,3 +409,4 @@ None yet.
 - 1 Dec 2026: phase 15 closed: dictation from the microphone confirmed by Pablo, writes recorded, voice-actions client added, meeting socket off for the account.
 - 1 Dec 2026: second audit (`program/AUDIT-2026-12-01.md`): 9 findings of its own and 17 from an independent review fixed, read probe rerun, two questions for Pablo.
 - 1 Dec 2026: 0.2.0 released (tag `v0.2.0`), after the second audit; `set_event_notetaker_controls` and the shared-note summary language guarded.
+- 18 Dec 2026: multipart part size fixed to 5 MiB (the server refused 8 MiB parts with HTTP 422); a 3 h 5 min recording then went through the meeting pipeline in full. Two open items added on meeting length and the upload route.

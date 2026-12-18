@@ -29,7 +29,9 @@ from flowscribe.errors import FlowError, ProtocolError
 from flowscribe.transport.rest import RestClient
 
 MAX_SYNC_PAGES = 50
-MULTIPART_PART_BYTES = 8 * 1024 * 1024  # S3 needs at least 5 MB per part, except the last
+# Every part but the last is exactly 5 MiB: S3 needs at least that much, Wispr's `audio-uploads/urls` refuses
+# more (HTTP 422, live 18 Dec 2026), and the app uses the same size (`partBytes: 5242880`, app 1.6.1869).
+MULTIPART_PART_BYTES = 5 * 1024 * 1024
 KEEP = object()  # "leave this field as it is" in Dictionary.update
 
 

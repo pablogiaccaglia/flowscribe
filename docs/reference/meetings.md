@@ -42,9 +42,7 @@ three calls:
 
 1. `POST /api/v1/meetings/{id}/audio-uploads/start` with `{job_id, content_type: "audio/ogg", mode:
    "primary"}` answers `{s3_upload_id}`.
-2. `POST …/audio-uploads/urls` with the same fields, the `s3_upload_id` and `parts: [{number, sha256_b64,
-   size}]` answers a presigned `url` for each part. S3 needs at least 5 MB per part, except the last;
-   flowscribe uses 8 MB.
+2. To get an upload link for each part, send `POST …/audio-uploads/urls` with the same fields, the `s3_upload_id` and `parts: [{number, sha256_b64, size}]`. The server answers with a presigned `url` for each part. Every part except the last must be exactly 5 MiB (5,242,880 bytes). S3 requires parts of at least that size, and in a live test on 18 Dec 2026 Wispr's server answered HTTP 422 to a larger part. The app (version 1.6.1869) uses the same part size, and so does flowscribe.
 3. Each part is sent with `PUT` to its link, with its base64 SHA-256 in the `x-amz-checksum-sha256` header.
    S3 answers with an `etag`. `POST …/audio-uploads/complete` then sends `content_type`, `size_bytes`,
    `job_id`, `audio_snapshot_identity`, `s3_upload_id` and `parts: [{number, etag}]`, and answers with an
