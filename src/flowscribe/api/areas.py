@@ -159,6 +159,8 @@ def parse_meeting(raw: dict, http: httpx.Client | None = None) -> Meeting:
         lambda m: names.get(int(m.group(1)), f"Speaker {m.group(1)}"),
         raw.get("summary") or "",
     )
+    # A person the summary names who is not a speaker comes as `<@personN:n=Name>` (seen 18 Dec 2026).
+    summary = re.sub(r"<@person\d+:n=([^>]+)>", r"\1", summary)
     return Meeting(
         raw.get("id", ""),
         raw.get("title") or "",

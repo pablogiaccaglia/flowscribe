@@ -42,11 +42,11 @@ def test_parse_meeting_renders_transcript() -> None:
         "title": "Sync",
         "refined_transcript": "\n".join(json.dumps(x) for x in lines) + "\n",
         "speaker_map": SPEAKER_MAP,
-        "summary": "(<@speaker:1>) sends quotes; <@speaker:3> approves",
+        "summary": "(<@speaker:1>) sends quotes; <@speaker:3> approves; ask <@person3:n=Grace>",
     }
     meeting = parse_meeting(raw)
     assert meeting.transcript_text() == "[00:01:02] Ada: Hello\n[00:01:15] Speaker 3: Hi\nLinus T: Bye"
-    assert meeting.summary == "(Ada) sends quotes; Speaker 3 approves"
+    assert meeting.summary == "(Ada) sends quotes; Speaker 3 approves; ask Grace"
     assert [line.entry_id for line in meeting.lines] == ["a", "b", "c"]
 
 
